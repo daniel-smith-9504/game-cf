@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=60203550644224;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="icon" type="image/png" href="./assets/star-navigation-brand.png" />
+    <link rel="apple-touch-icon" href="./assets/star-navigation-brand.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <meta name="application-name" content="星际导航" />
+    <meta name="apple-mobile-web-app-title" content="星际导航" />
+    <meta property="og:title" content="星际导航" />
+    <meta
+      name="description"
+      content="星际导航：驾驶飞船，从地球前往恒星、星云与遥远星系。"
+    />
+    <title>星际导航</title>
+    <script src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-theme="starport" data-nav-style="amap">
+    <div class="stage">
+      <div class="phone" id="phone">
+        <canvas id="spaceCanvas" class="space-canvas" aria-label="可缩放的星际航线地图"></canvas>
+        <div class="map-shade" aria-hidden="true"></div>
+
+        <header class="statusbar" id="statusbar" aria-label="设备状态">
+          <span id="statusTime">20:18</span>
+          <span class="status-island"></span>
+          <span class="status-icons" aria-hidden="true">
+            <svg width="18" height="12" viewBox="0 0 18 12">
+              <rect x="0" y="8" width="3" height="4" rx="1" />
+              <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+              <rect x="10" y="3" width="3" height="9" rx="1" />
+              <rect x="15" y="0" width="3" height="12" rx="1" />
+            </svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M1.5 4.5a9.5 9.5 0 0 1 13 0M4 7.2a6 6 0 0 1 8 0" />
+              <circle cx="8" cy="10" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+            <span class="battery"><i></i></span>
+          </span>
+        </header>
+
+        <main id="app" class="app-shell">
+          <section id="homeScreen" class="screen-view home-screen is-active" aria-label="星际导航首页">
+            <div class="topbar">
+              <button class="search-pill" id="homeSearchButton" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+                <span>搜索星球、恒星、星云</span>
+              </button>
+              <button class="round-button language-button" id="languageButton" type="button" aria-label="切换语言">EN</button>
+              <button class="round-button avatar-button" id="profileButton" type="button" aria-label="我的">
+                <img class="profile-avatar-image" id="profileHeaderImage" alt="" hidden />
+                <svg class="icon profile-avatar-fallback" id="profileHeaderFallback" aria-hidden="true"><use href="#i-user"></use></svg>
+                <span class="profile-online-dot" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <nav class="category-chips" id="categoryChips" aria-label="地图范围">
+              <button class="rank active" type="button" data-category="rank"><span>扫星榜</span></button>
+              <button type="button" data-category="solar">太阳系</button>
+              <button type="button" data-category="near" class="active">近邻恒星</button>
+              <button type="button" data-category="bright">亮星</button>
+              <button type="button" data-category="nebula">星云</button>
+              <button type="button" data-category="cluster">星团</button>
+              <button type="button" data-category="blackhole">黑洞</button>
+              <button type="button" data-category="exoplanet">系外行星</button>
+              <button type="button" data-category="scifi">三体</button>
+              <button type="button" data-category="easteregg">科幻彩蛋</button>
+              <button type="button" data-category="arm">旋臂</button>
+              <button type="button" data-category="galaxy">河外星系</button>
+            </nav>
+
+            <aside class="map-tools home-tools" aria-label="地图工具">
+              <button class="map-tool" id="layersButton" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+                <span>图层</span>
+              </button>
+              <button class="map-tool is-on" id="trafficButton" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-traffic"></use></svg>
+                <span>路况</span>
+              </button>
+              <button class="map-tool" id="reachableButton" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>
+                <span>可达</span>
+              </button>
+              <div class="zoom-control">
+                <button id="zoomInButton" type="button" aria-label="放大">
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                </button>
+                <button id="zoomOutButton" type="button" aria-label="缩小">
+                  <svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
+                </button>
+              </div>
+            </aside>
+
+            <div class="map-scale">
+              <button class="scale-select" id="scaleSelectButton" type="button">
+                <span id="scaleName">近邻恒星</span>
+                <svg class="icon tiny" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+              </button>
+              <div class="scale-bar"><span id="scaleLabel">5光年</span><i></i></div>
+            </div>
+
+            <button class="locate-fab" id="locateButton" type="button" aria-label="定位到地球">
+              <svg class="icon" aria-hidden="true"><use href="#i-locate"></use></svg>
+            </button>
+
+            <section class="home-sheet bottom-sheet" id="homeSheet" aria-label="快捷出行">
+              <button class="sheet-grabber" id="homeSheetGrabber" type="button" aria-label="展开快捷面板"><i></i></button>
+              <div class="quick-row">
+                <button class="quick-card" type="button" data-quick-target="earth">
+                  <span class="quick-icon blue"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg></span>
+                  <span><b>回家</b><em>地球</em></span>
+                </button>
+                <button class="quick-card" type="button" id="workCard">
+                  <span class="quick-icon orange"><svg class="icon" aria-hidden="true"><use href="#i-briefcase"></use></svg></span>
+                  <span><b>去公司</b><em>设置公司</em></span>
+                </button>
+              </div>
+              <div class="modes-row" id="homeModes">
+                <button type="button" data-mode="drive">
+                  <span class="mode-icon pink"><svg class="icon" aria-hidden="true"><use href="#i-rocket"></use></svg></span>
+                  <b>驾船</b>
+                </button>
+                <button type="button" data-mode="taxi">
+                  <span class="mode-icon orange"><svg class="icon" aria-hidden="true"><use href="#i-saucer"></use></svg></span>
+                  <b>搭飞船</b>
+                </button>
+                <button type="button" data-mode="carpool">
+                  <span class="mode-icon green"><svg class="icon" aria-hidden="true"><use href="#i-people"></use></svg></span>
+                  <b>顺风船</b>
+                </button>
+                <button type="button" data-mode="transit">
+                  <span class="mode-icon purple"><svg class="icon" aria-hidden="true"><use href="#i-bus"></use></svg></span>
+                  <b>公共航行</b>
+                </button>
+              </div>
+              <div class="nearby-extra">
+                <p class="section-kicker">距离地球最近的航线</p>
+                <button type="button" data-destination="acen">
+                  <span class="dest-icon star"><svg class="icon"><use href="#i-star"></use></svg></span>
+                  <span><b>半人马座α</b><em>4.37 光年 · 全程畅通</em></span>
+                  <span class="go-pill">路线</span>
+                </button>
+                <button type="button" data-destination="sirius">
+                  <span class="dest-icon star blue-star"><svg class="icon"><use href="#i-star"></use></svg></span>
+                  <span><b>天狼星</b><em>8.60 光年 · 主航道优先</em></span>
+                  <span class="go-pill">路线</span>
+                </button>
+              </div>
+            </section>
+
+            <nav class="tabbar" aria-label="主导航">
+              <button class="is-active" type="button" data-tab="home">
+                <svg class="icon"><use href="#i-pin"></use></svg><span>首页</span>
+              </button>
+              <button type="button" data-tab="route">
+                <svg class="icon"><use href="#i-navigation"></use></svg><span>路线</span>
+              </button>
+              <button type="button" data-tab="mine">
+                <svg class="icon"><use href="#i-user"></use></svg><span>我的</span>
+              </button>
+            </nav>
+          </section>
+
+          <section id="routeScreen" class="screen-view route-screen" aria-label="路线规划" hidden>
+            <div class="route-top">
+              <div class="route-endpoints">
+                <button class="route-back" id="routeBackButton" type="button" aria-label="返回首页">
+                  <svg class="icon"><use href="#i-chevron-left"></use></svg>
+                </button>
+                <div class="endpoint-list">
+                  <button class="endpoint" id="originEndpoint" type="button">
+                    <i class="endpoint-dot green"></i><span id="originText">我的位置（地球）</span>
+                  </button>
+                  <button class="endpoint" id="destinationEndpoint" type="button">
+                    <i class="endpoint-dot red"></i><span id="destinationText" class="placeholder">输入终点</span>
+                  </button>
+                </div>
+                <div class="endpoint-tools">
+                  <button id="swapButton" type="button" aria-label="交换起终点">
+                    <svg class="icon"><use href="#i-swap"></use></svg>
+                  </button>
+                  <button id="addStopButton" type="button" aria-label="添加途经点">
+                    <svg class="icon"><use href="#i-plus"></use></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="mode-tabs" id="routeModeTabs" role="tablist" aria-label="出行方式">
+                <button class="is-active" type="button" data-route-mode="drive" id="driveModeTab">
+                  <svg class="icon"><use href="#i-rocket"></use></svg>
+                  <span id="driveModeLabel">驾船·曲率飞船</span>
+                  <svg class="icon caret"><use href="#i-chevron-down"></use></svg>
+                </button>
+                <button type="button" data-route-mode="taxi">搭飞船</button>
+                <button type="button" data-route-mode="carpool">顺风船</button>
+                <button type="button" data-route-mode="transit">公共航行</button>
+              </div>
+            </div>
+
+            <aside class="map-tools route-tools" aria-label="路线地图工具">
+              <button class="map-tool" id="routeLayersButton" type="button">
+                <svg class="icon"><use href="#i-layers"></use></svg><span>图层</span>
+              </button>
+              <button class="map-tool is-on" id="routeTrafficButton" type="button">
+                <svg class="icon"><use href="#i-traffic"></use></svg><span>路况</span>
+              </button>
+            </aside>
+            <button class="preference-button" id="preferenceButton" type="button">
+              <svg class="icon"><use href="#i-sliders"></use></svg><span>偏好</span>
+            </button>
+            <div class="map-scale route-scale">
+              <button class="scale-select" id="routeScaleButton" type="button">
+                <span id="routeScaleName">近邻恒星</span>
+                <svg class="icon tiny"><use href="#i-chevron-down"></use></svg>
+              </button>
+              <div class="scale-bar"><span id="routeScaleLabel">1光年</span><i></i></div>
+            </div>
+            <button class="locate-fab route-locate" id="routeLocateButton" type="button" aria-label="回到路线全览">
+              <svg class="icon"><use href="#i-locate"></use></svg>
+            </button>
+
+            <section class="route-sheet bottom-sheet is-empty" id="routeSheet" aria-label="路线结果">
+              <div class="route-empty" id="routeEmptyState">
+                <h2>要去哪里？</h2>
+                <button class="search-pill inset" id="routeSearchButton" type="button">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <span>输入终点，例如“半人马座α”</span>
+                </button>
+                <div class="quick-destinations">
+                  <button type="button" data-destination="acen">半人马座α</button>
+                  <button type="button" data-destination="mars">火星</button>
+                  <button type="button" data-destination="sgra">人马座A*</button>
+                  <button type="button" data-destination="m42">猎户座大星云</button>
+                  <button type="button" data-destination="trisolaris">三体行星</button>
+                  <button type="button" data-destination="sirius">天狼星</button>
+                </div>
+              </div>
+
+              <div class="route-results" id="routeResults" hidden>
+                <div class="route-cards" id="routeCards" aria-label="推荐路线"></div>
+                <div class="ai-tip">
+                  <span class="ai-badge"><svg class="icon"><use href="#i-ai"></use></svg></span>
+                  <div>
+                    <b id="aiTipTitle">AI 航路规划：已为您避开高辐射区，全程畅通</b>
+                    <em id="aiTipDetail">船上时间约2小时30分，地球上已过去4年5个月</em>
+                  </div>
+                </div>
+                <div class="route-actions">
+                  <button class="circle-action" id="routeShareButton" type="button" aria-label="分享航线">
+                    <svg class="icon"><use href="#i-share"></use></svg>
+                  </button>
+                  <button class="button soft grow" id="stepsButton" type="button">航段详情</button>
+                  <button class="button primary grow" id="startNavigationButton" type="button">
+                    <svg class="icon arrow"><use href="#i-navigation"></use></svg>开始导航
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <nav class="tabbar route-tabbar" id="routeTabbar" aria-label="主导航">
+              <button type="button" data-tab="home">
+                <svg class="icon"><use href="#i-pin"></use></svg><span>首页</span>
+              </button>
+              <button class="is-active" type="button" data-tab="route">
+                <svg class="icon"><use href="#i-navigation"></use></svg><span>路线</span>
+              </button>
+              <button type="button" data-tab="mine">
+                <svg class="icon"><use href="#i-user"></use></svg><span>我的</span>
+              </button>
+            </nav>
+          </section>
+
+          <section id="navScreen" class="screen-view nav-screen" aria-label="星际导航中" hidden>
+            <div class="warp-fx" id="warpFx" aria-hidden="true"></div>
+            <header class="nav-head">
+              <div class="nav-top">
+                <span class="nav-turn" id="navTurnIcon">
+                  <svg class="icon"><use href="#i-up"></use></svg>
+                </span>
+                <div class="nav-main">
+                  <b><span id="navAheadValue">48.81</span><small id="navAheadUnit">亿公里</small><span class="after-word">后</span></b>
+                  <span id="navInstruction">穿越柯伊伯带</span>
+                </div>
+              </div>
+              <div class="nav-sub">
+                <span class="lane" id="navLane">太阳—半人马座α航道</span>
+                <span class="then">随后 <svg class="icon"><use href="#i-up" id="navThenIcon"></use></svg></span>
+              </div>
+            </header>
+
+            <div class="nav-cards" id="navCards" aria-live="polite"></div>
+
+            <div class="nav-speed" aria-label="飞船速度">
+              <div class="speedometer"><b id="speedValue">1.00</b><em id="speedUnit">c</em></div>
+              <div class="limit-sign" title="宇宙限速">c</div>
+            </div>
+
+            <aside class="nav-side">
+              <button id="voiceToggleButton" type="button" aria-label="语音播报">
+                <svg class="icon" id="voiceIcon"><use href="#i-volume"></use></svg>
+              </button>
+              <button id="playbackButton" type="button" aria-label="导航倍速"><b id="playbackLabel">1×</b></button>
+              <button id="overviewButton" type="button" aria-label="路线全览">
+                <svg class="icon"><use href="#i-overview"></use></svg>
+              </button>
+            </aside>
+
+            <button class="resume-button" id="resumeButton" type="button" hidden>
+              <svg class="icon"><use href="#i-navigation"></use></svg>继续导航
+            </button>
+
+            <footer class="nav-bottom">
+              <button class="nav-exit" id="exitNavigationButton" type="button">
+                <svg class="icon"><use href="#i-close"></use></svg><span>退出</span>
+              </button>
+              <div class="nav-info">
+                <b>剩余 <span id="navRemaining">4.37光年</span> <i id="navRemainingTime">4年5个月</i></b>
+                <em id="navModeInfo">驾船导航 · 2031年5月到达</em>
+              </div>
+            </footer>
+            <div class="nav-progress" aria-hidden="true"><i id="navProgressBar"></i></div>
+          </section>
+
+          <section id="mineScreen" class="screen-view mine-screen" aria-label="我的与设置" hidden>
+            <header class="mine-header">
+              <button class="mine-back" id="mineBackButton" type="button" aria-label="返回首页">
+                <svg class="icon"><use href="#i-chevron-left"></use></svg>
+              </button>
+              <div class="mine-avatar" id="mineAvatar">
+                <img class="mine-avatar-image" id="mineAvatarImage" alt="" hidden />
+                <svg class="icon mine-avatar-fallback" id="mineAvatarFallback"><use href="#i-user"></use></svg>
+                <span class="avatar-check-dot" aria-hidden="true"><svg class="icon"><use href="#i-check"></use></svg></span>
+              </div>
+              <div class="mine-title">
+                <button class="mine-user-button" id="mineUsernameButton" type="button">
+                  <b id="mineUsername">B站用户</b>
+                  <svg class="icon"><use href="#i-chevron-right"></use></svg>
+                </button>
+                <em id="mineSubtitle">点击授权昵称与头像</em>
+              </div>
+              <span class="level-pill" id="identityStatePill">B站</span>
+            </header>
+            <div class="mine-body">
+              <section class="settings-card">
+                <div class="settings-title">
+                  <span><svg class="icon"><use href="#i-palette"></use></svg>界面风格</span>
+                  <em>即时预览</em>
+                </div>
+                <div class="theme-options">
+                  <button type="button" data-theme-value="starport" class="is-active">
+                    <span class="theme-swatch starport"></span><b>星港蓝</b>
+                  </button>
+                  <button type="button" data-theme-value="aurora">
+                    <span class="theme-swatch aurora"></span><b>极光青</b>
+                  </button>
+                  <button type="button" data-theme-value="nebula">
+                    <span class="theme-swatch nebula"></span><b>星云紫</b>
+                  </button>
+                </div>
+              </section>
+
+              <section class="settings-card">
+                <div class="setting-row">
+                  <span class="setting-icon blue"><svg class="icon"><use href="#i-navigation"></use></svg></span>
+                  <span class="setting-label"><b>导航风格</b><em>控制地图与提示的显示方式</em></span>
+                  <select id="navStyleSelect" aria-label="导航风格">
+                    <option value="amap">高德式</option>
+                    <option value="immersive">沉浸式</option>
+                    <option value="minimal">极简式</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-icon purple"><svg class="icon"><use href="#i-ruler"></use></svg></span>
+                  <span class="setting-label"><b>距离单位</b><em>用于航线里程和剩余距离</em></span>
+                  <select id="distanceUnitSelect" aria-label="距离单位">
+                    <option value="ly">光年</option>
+                    <option value="au">天文单位</option>
+                    <option value="km">公里</option>
+                  </select>
+                </div>
+              </section>
+
+              <section class="settings-card">
+                <div class="setting-row">
+                  <span class="setting-icon green"><svg class="icon"><use href="#i-volume"></use></svg></span>
+                  <span class="setting-label"><b>语音播报</b><em>内置语音包 · 适配 B站 App 与 iOS</em></span>
+                  <label class="switch"><input id="voiceEnabledInput" type="checkbox" checked /><i></i></label>
+                </div>
+                <div class="setting-select-row">
+                  <span>播报音色</span>
+                  <select id="voiceSelect" aria-label="语音音色"></select>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-icon orange"><svg class="icon"><use href="#i-volume"></use></svg></span>
+                  <span class="setting-label"><b>语音速度</b><em><span id="voiceRateLabel">1.0×</span></em></span>
+                  <input class="rate-range" id="voiceRateInput" type="range" min="0.7" max="1.3" step="0.1" value="1" aria-label="语音速度" />
+                </div>
+                <button class="test-voice-button" id="testVoiceButton" type="button">
+                  <svg class="icon"><use href="#i-play"></use></svg>试听语音
+                </button>
+              </section>
+
+              <section class="settings-card">
+                <div class="setting-row">
+                  <span class="setting-icon blue"><svg class="icon"><use href="#i-shield"></use></svg></span>
+                  <span class="setting-label"><b>深空预警</b><em>只随机播报必要风险，不会全部出现</em></span>
+                  <select id="warningLevelSelect" aria-label="预警级别">
+                    <option value="all">全部提醒</option>
+                    <option value="high">仅高风险</option>
+                    <option value="silent">静默</option>
+                  </select>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-icon red"><svg class="icon"><use href="#i-share"></use></svg></span>
+                  <span class="setting-label"><b>分享航线图</b><em>使用 B 站 Toy SDK 保存到相册</em></span>
+                  <button class="link-button" id="mineShareButton" type="button">生成</button>
+                </div>
+                <div class="setting-row">
+                  <span class="setting-icon pink"><svg class="icon"><use href="#i-heart"></use></svg></span>
+                  <span class="setting-label"><b>关注作者</b><em>获取更多星际导航与更新</em></span>
+                  <button class="link-button" id="followAuthorSettingsButton" type="button">前往</button>
+                </div>
+              </section>
+              <p class="mine-note">星际导航 · 星图数据为科学数据与科幻场景的导航化演示</p>
+            </div>
+            <nav class="tabbar" aria-label="主导航">
+              <button type="button" data-tab="home">
+                <svg class="icon"><use href="#i-pin"></use></svg><span>首页</span>
+              </button>
+              <button type="button" data-tab="route">
+                <svg class="icon"><use href="#i-navigation"></use></svg><span>路线</span>
+              </button>
+              <button class="is-active" type="button" data-tab="mine">
+                <svg class="icon"><use href="#i-user"></use></svg><span>我的</span>
+              </button>
+            </nav>
+          </section>
+        </main>
+
+        <section id="searchPage" class="search-page" aria-label="搜索目的地" hidden>
+          <div class="search-page-head">
+            <button class="back-button" id="searchBackButton" type="button" aria-label="返回">
+              <svg class="icon"><use href="#i-chevron-left"></use></svg>
+            </button>
+            <label class="search-input">
+              <svg class="icon"><use href="#i-search"></use></svg>
+              <input id="destinationSearchInput" type="search" placeholder="输入终点，例如“半人马座α”" autocomplete="off" />
+              <button id="clearSearchButton" type="button" aria-label="清空搜索" hidden>
+                <svg class="icon"><use href="#i-close"></use></svg>
+              </button>
+            </label>
+          </div>
+          <div class="search-page-body">
+            <div class="search-categories" id="searchCategories">
+              <button type="button" data-category="near">近邻恒星</button>
+              <button type="button" data-category="solar">太阳系</button>
+              <button type="button" data-category="nebula">星云</button>
+              <button type="button" data-category="blackhole">黑洞</button>
+              <button type="button" data-category="scifi">科幻目的地</button>
+            </div>
+            <button class="current-location-row" type="button" id="currentLocationButton">
+              <span class="dest-icon location"><svg class="icon"><use href="#i-locate"></use></svg></span>
+              <span><b>我的位置</b><em>地球</em></span>
+            </button>
+            <div class="search-section-title">热门目的地</div>
+            <div class="destination-results" id="destinationResults"></div>
+            <div class="search-empty" id="searchEmpty" hidden>
+              <span><svg class="icon"><use href="#i-search"></use></svg></span>
+              <b>没有找到这个目的地</b>
+              <em>试试“火星”“天狼星”或“半人马座α”</em>
+            </div>
+          </div>
+        </section>
+
+        <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+        <section class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true" hidden>
+          <button class="modal-close" id="modalCloseButton" type="button" aria-label="关闭">
+            <svg class="icon"><use href="#i-close"></use></svg>
+          </button>
+          <div id="modalContent"></div>
+        </section>
+
+        <section class="alert-layer" id="alertLayer" hidden aria-live="assertive">
+          <div class="alert-card" id="alertCard">
+            <div class="alert-topline">
+              <span class="alert-glyph" id="alertGlyph"><svg class="icon"><use href="#i-hazard"></use></svg></span>
+              <span class="alert-severity" id="alertSeverity">严重等级低</span>
+              <button class="alert-collapse" id="alertCollapse" type="button" aria-label="收起预警">
+                <svg class="icon"><use href="#i-chevron-down"></use></svg>
+              </button>
+            </div>
+            <h3 id="alertTitle">前方有等离子体风暴</h3>
+            <p id="alertDescription">通讯可能短暂中断，导航已自动微调航道。</p>
+            <div class="alert-flight"><span id="alertDistance">距风险区 2.1 光年</span><b id="alertCountdown">7s</b></div>
+            <div class="alert-actions">
+              <button class="button ghost" id="alertIgnoreButton" type="button">保持航线</button>
+              <button class="button alert-primary" id="alertActionButton" type="button">启动防护</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="arrival-layer" id="arrivalLayer" hidden aria-live="assertive">
+          <div class="arrival-card">
+            <button class="modal-close" id="arrivalCloseButton" type="button" aria-label="关闭">
+              <svg class="icon"><use href="#i-close"></use></svg>
+            </button>
+            <span class="arrival-icon"><svg class="icon"><use href="#i-flag"></use></svg></span>
+            <h2>已到达 <span id="arrivalDestination">半人马座α</span></h2>
+            <p id="arrivalVehicle">曲率飞船 · 驾船导航</p>
+            <div class="arrival-stats">
+              <span><em>全程</em><b id="arrivalDistance">4.37 光年</b></span>
+              <span><em>地球时间</em><b id="arrivalEarthTime">4年5个月</b></span>
+              <span><em>船上时间</em><b id="arrivalShipTime">2小时30分</b></span>
+            </div>
+            <button class="button primary full" id="arrivalDoneButton" type="button">完成</button>
+          </div>
+        </section>
+
+        <section
+          class="identity-consent-layer"
+          id="identityConsentLayer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="identityConsentTitle"
+          hidden
+        >
+          <div class="identity-consent-card">
+            <button class="identity-consent-close" id="identityConsentClose" type="button" aria-label="暂不授权">
+              <svg class="icon"><use href="#i-close"></use></svg>
+            </button>
+            <div class="consent-orbit" aria-hidden="true">
+              <span class="consent-orbit-ring"></span>
+              <span class="consent-bili-mark"><svg class="icon"><use href="#i-bili"></use></svg></span>
+            </div>
+            <span class="identity-kicker">B站 TOY · 身份握手</span>
+            <h2 id="identityConsentTitle">让领航员拥有名字与头像</h2>
+            <p class="identity-copy">
+              是否允许星际导航通过 B站官方 SDK 读取你的昵称和头像？它们仅用于显示领航员身份。
+            </p>
+            <div class="identity-scope-list">
+              <span><svg class="icon"><use href="#i-user"></use></svg><b>昵称</b><em>显示在“我的”和头像入口</em></span>
+              <span><svg class="icon"><use href="#i-camera"></use></svg><b>头像</b><em>用于 B站领航员身份标识</em></span>
+            </div>
+            <p class="identity-privacy">不会读取动态、关注列表或私信，也不会替你发布内容。</p>
+            <p class="identity-error" id="identityConsentError" hidden></p>
+            <div class="identity-actions">
+              <button class="button soft" id="identityDeclineButton" type="button">暂不授权</button>
+              <button class="button primary" id="identityAllowButton" type="button">
+                <svg class="icon"><use href="#i-shield"></use></svg>允许并继续
+              </button>
+            </div>
+            <small>授权弹窗与数据处理由 B站 Toy SDK 提供</small>
+          </div>
+        </section>
+
+        <section
+          class="follow-prompt-layer"
+          id="followPromptLayer"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="followPromptTitle"
+          hidden
+        >
+          <div class="follow-prompt-card">
+            <button class="follow-prompt-close" id="followPromptClose" type="button" aria-label="关闭">
+              <svg class="icon"><use href="#i-close"></use></svg>
+            </button>
+            <div class="follow-visual" aria-hidden="true">
+              <span class="follow-path follow-path-a"></span>
+              <span class="follow-path follow-path-b"></span>
+              <span class="follow-author-avatar" id="followAuthorAvatar">
+                <svg class="icon"><use href="#i-rocket"></use></svg>
+              </span>
+              <span class="follow-ship"><svg class="icon"><use href="#i-navigation"></use></svg></span>
+            </div>
+            <span class="follow-kicker"><svg class="icon"><use href="#i-flag"></use></svg>本次星际导航完成</span>
+            <h2 id="followPromptTitle">下一段旅程，也一起同行</h2>
+            <p class="follow-copy">
+              如果这趟星际导航对你有帮助，欢迎关注作者 <b id="followAuthorName">星际导航作者</b>，获取更多星图、航线与更新。
+            </p>
+            <div class="follow-author-meta">
+              <span><svg class="icon"><use href="#i-bili"></use></svg>B站作者</span>
+              <em id="followAuthorMeta">space.bilibili.com/3546943038949927</em>
+            </div>
+            <div class="follow-actions">
+              <button class="button soft" id="followLaterButton" type="button">暂时不用</button>
+              <button class="button follow-primary" id="followAuthorButton" type="button">
+                <svg class="icon"><use href="#i-heart"></use></svg>去关注作者
+              </button>
+            </div>
+            <small>本次提示只会在完成导航后出现一次</small>
+          </div>
+        </section>
+
+        <section class="share-sheet" id="shareSheet" aria-label="分享航线图" hidden>
+          <div class="share-head">
+            <div class="share-brand">
+              <img src="./assets/star-navigation-brand.png" alt="" />
+              <div>
+                <h2 id="shareTitle">分享星际航线</h2>
+                <p id="shareSubtitle">星际导航 · B 站 App 内可直接保存或分享图片</p>
+              </div>
+            </div>
+            <button id="shareCloseButton" type="button" aria-label="关闭">
+              <svg class="icon"><use href="#i-close"></use></svg>
+            </button>
+          </div>
+          <div class="poster-wrap">
+            <div class="poster-loading" id="posterLoading">正在绘制航线…</div>
+            <img id="posterPreview" alt="星际导航航线分享图" />
+          </div>
+          <p class="share-hint" id="shareHint">当前为网页环境，保存时会下载高清航线图。</p>
+          <div class="share-actions">
+            <button class="button soft" id="savePosterButton" type="button">
+              <svg class="icon"><use href="#i-download"></use></svg>保存图片
+            </button>
+            <button class="button primary" id="sharePosterButton" type="button">
+              <svg class="icon"><use href="#i-share"></use></svg>分享图片
+            </button>
+          </div>
+        </section>
+
+        <div class="toast" id="toast" role="status" hidden></div>
+      </div>
+    </div>
+
+    <svg class="svg-sprite" aria-hidden="true">
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.2 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 20c.35-4 2.7-6.3 7-6.3s6.65 2.3 7 6.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-traffic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="7.2" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="16.8" r="1.7" fill="currentColor"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 0v5M12 19v5M0 12h5M19 12h5" stroke="currentColor" stroke-width="1.7"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5V21h13V9.5M9.5 21v-7h5v7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7V4.5h7V7M3 12h18M10 12v2h4v-2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14.6 3.3c2.8-1.3 5.8-.8 6.1-.5.3.3.8 3.3-.5 6.1-1.4 3-4.1 5.4-7 6.9l-5-5c1.5-2.9 3.9-5.6 6.4-7.5Z" fill="currentColor"/><path d="m12.5 14.3-3-3L4.2 13l2.4 1.7-1.8 2.5.8 1.2 2.5-.4 1.3 2.6 1.7-5.3Z" fill="currentColor"/><circle cx="16.7" cy="6.6" r="2" fill="#fff"/></symbol>
+      <symbol id="i-saucer" viewBox="0 0 24 24"><path d="M5 14.5c-2.6-.7-3.5-2.2-3.5-3.3 0-2.2 4.7-4 10.5-4s10.5 1.8 10.5 4c0 1.1-.9 2.6-3.5 3.3" fill="currentColor"/><path d="M7 10c1.5-3 3.1-5.3 5-7 1.9 1.7 3.5 4 5 7-2.7-1-8.6-1-10 0Z" fill="currentColor"/><circle cx="7" cy="14" r="1" fill="#fff"/><circle cx="12" cy="15.2" r="1" fill="#fff"/><circle cx="17" cy="14" r="1" fill="#fff"/><path d="M8.6 18c.6 1.2 1.8 2.4 3.4 3.2 1.6-.8 2.8-2 3.4-3.2" fill="currentColor"/></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" fill="currentColor"/><circle cx="5.2" cy="9" r="2.2" fill="currentColor"/><circle cx="18.8" cy="9" r="2.2" fill="currentColor"/><path d="M7.5 20c.1-4.2 1.6-6.3 4.5-6.3s4.4 2.1 4.5 6.3h-9ZM1.5 19c.1-2.9 1.3-4.5 3.7-4.7M22.5 19c-.1-2.9-1.3-4.5-3.7-4.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="4" fill="currentColor"/><path d="M6 12h12M8 5v5M16 5v5" stroke="#fff" stroke-width="1.5"/><circle cx="7.5" cy="21" r="1.7" fill="currentColor"/><circle cx="16.5" cy="21" r="1.7" fill="currentColor"/><circle cx="7.5" cy="7" r="1.2" fill="#fff"/><circle cx="16.5" cy="7" r="1.2" fill="#fff"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-7.1 7-13a7 7 0 1 0-14 0c0 5.9 7 13 7 13Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9" r="2.5" fill="currentColor"/></symbol>
+      <symbol id="i-navigation" viewBox="0 0 24 24"><path d="M21 3 3.8 10.5l6.8 2.9 2.9 6.8L21 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.7 6.3L21 11l-5.4 4.1L17 22l-5-3.5L7 22l1.4-6.9L3 11l6.3-2.7L12 2Z" fill="currentColor"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M6 4v14m0 0-3-3m3 3 3-3M18 20V6m0 0-3 3m3-3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h7M15 7h5M4 17h5M13 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="13" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="11" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-ai" viewBox="0 0 48 48"><path d="M14 10h20a9 9 0 0 1 9 9v11a9 9 0 0 1-9 9H20l-8 5 2-7a9 9 0 0 1-5-8V19a9 9 0 0 1 5-9Z" fill="currentColor"/><path d="M18 26c2.2 2.4 4.4 3.6 6.7 3.6 2.2 0 4.4-1.2 6.6-3.6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="20" r="2.2" fill="#fff"/><circle cx="31" cy="20" r="2.2" fill="#fff"/><path d="M24 4v6M12 9l3 4M36 9l-3 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="6" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="19" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4" stroke="currentColor" stroke-width="1.8"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3m0 0L5 10m7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-turn-right" viewBox="0 0 24 24"><path d="M5 21v-8a5 5 0 0 1 5-5h9m0 0-4-4m4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M19 21v-8a5 5 0 0 0-5-5H5m0 0 4-4m-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="M16 8c1.5 1.2 2.2 2.5 2.2 4S17.5 14.8 16 16M19 5.5c2.3 2 3.5 4.2 3.5 6.5S21.3 16.5 19 18.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path d="m17 9 5 5m0-5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-overview" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M8 16 16 8m-5 0h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 22V3m0 1h11l-2.5 4L17 12H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.4c1.8 0 2.7-1.3 1.6-2.7-.9-1.2-.5-2.4 1.1-2.4H18a3 3 0 0 0 3-3A10 10 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7.5" cy="10" r="1.2" fill="currentColor"/><circle cx="10" cy="6.8" r="1.2" fill="currentColor"/><circle cx="14.5" cy="6.2" r="1.2" fill="currentColor"/><circle cx="17.4" cy="9" r="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-ruler" viewBox="0 0 24 24"><path d="m3.5 16.5 13-13 4 4-13 13-4-4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2" stroke="currentColor" stroke-width="1.6"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z" fill="currentColor"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.4 2.8 7.7 7.5 9.5 4.7-1.8 7.5-5.1 7.5-9.5V6L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-hazard" viewBox="0 0 24 24"><path d="M12 2 1.8 20h20.4L12 2Z" fill="currentColor"/><path d="M12 7v6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="#fff"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10.5" ry="3.8" fill="none" stroke="currentColor" stroke-width="1.6" transform="rotate(-17 12 12)"/></symbol>
+      <symbol id="i-nebula" viewBox="0 0 24 24"><path d="M6 14c-3 0-4-2-3-4 1-1.8 3-2.2 6-1.2C10.5 5.5 15 4.2 18 6c2.4 1.5 3.6 5 1.8 7.2 2 2.2.9 5-1.9 5.7H7c-2.3 0-3.5-1.6-3-3.4.3-1 1-1.5 2-1.5Z" fill="currentColor"/><circle cx="8" cy="11" r=".9" fill="#fff"/><circle cx="14" cy="9" r="1.1" fill="#fff"/><circle cx="16" cy="15" r=".8" fill="#fff"/></symbol>
+      <symbol id="i-blackhole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.3" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="3.1" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1.5 12h2M20.5 12h2" stroke="currentColor" stroke-width="1.4"/></symbol>
+      <symbol id="i-galaxy" viewBox="0 0 24 24"><path d="M12 3c4 0 7.3 2.2 7.3 5.2 0 2.5-2.2 4.5-5.2 4.5-2.3 0-4-1.4-4-3.2 0-1.5 1.2-2.6 2.8-2.6 1.3 0 2.2.8 2.2 1.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 21c-4 0-7.3-2.2-7.3-5.2 0-2.5 2.2-4.5 5.2-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-bili" viewBox="0 0 24 24"><rect x="2.4" y="6" width="19.2" height="14" rx="4" fill="currentColor"/><path d="m7.2 6 2.4-3 1.4 1-2.2 2M16.8 6 14.4 3l-1.4 1 2.2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11v4M16 11v4" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="16.2" r="1" fill="#fff"/><circle cx="16" cy="16.2" r="1" fill="#fff"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.3 4.2L19.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m8 6.5 1.5-2.5h5L16 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.8a5.4 5.4 0 0 0-7.7 0L12 5.9l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 21l8.8-8.5a5.4 5.4 0 0 0 0-7.7Z" fill="currentColor"/></symbol>
+    </svg>
+
+    <script src="./app.js"></script>
+  <script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body>
+</html>
