@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=54512349876224;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#282724"><title>极寒末世囤货模拟器</title>
+  <meta name="description" content="极寒来临之前，最后一次去集市。">
+  <link rel="icon" type="image/png" href="output/promo/frost-survival-icon-256.png"><link rel="apple-touch-icon" href="output/promo/frost-survival-icon-512.png">
+  <link rel="stylesheet" href="scene.css"><link rel="stylesheet" href="characters.css"><link rel="stylesheet" href="layout.css">
+</head>
+<body class="phase-0">
+  <main class="game-screen" id="gameScreen">
+    <div class="scene-art" aria-hidden="true"><div class="warm-art"></div><div class="cold-art"></div><div class="weather-wash"></div><div class="snow snow-one"></div><div class="snow snow-two"></div><div class="vignette"></div></div>
+    <div id="characterArt" class="character-art" aria-hidden="true"></div>
+    <header class="game-header">
+      <div class="game-logo"><span>❄</span><div><strong>极寒末世</strong><small>囤货模拟器</small></div></div>
+      <div class="hud"><div class="hud-item"><small>暴雪倒计时</small><strong><b id="hoursValue">--</b><i>小时</i></strong></div><div class="hud-divider"></div><div class="hud-item"><small>剩余资金</small><strong id="moneyValue">¥ ----</strong></div><div class="hud-divider"></div><div class="hud-item weather-hud"><small>预报 <span id="weatherValue">--</span></small><strong id="tempValue">--°C</strong></div></div>
+      <div class="header-buttons"><button class="restart reward-open" type="button">🎁 奖励</button><button class="restart rank-open" type="button">🏆 排行榜</button><button id="soundBtn" class="restart" type="button" aria-pressed="true">♫ 声音开</button><button id="restartBtn" class="restart" type="button">↻ <span>重新开始</span></button></div>
+    </header>
+
+    <button class="reward-banner reward-open" type="button">🎁 投币 2 枚：资金 +1,600　｜　关注 + 点赞 + 收藏：全部物资各 +10　›</button>
+    <div class="scene-label"><span id="chapterLabel">第一章 · 好天气</span><span id="visitorCounter">访客 01 / 16</span><span id="goalInGame">目标 14 天</span></div>
+    <div class="ambient-copy"><span>◈ 集市广播</span><p id="tickerText">今日气温 8°C。街角的面包店仍在营业。</p></div>
+    <p class="scene-caption" id="sceneCaption">临时集市里，橘色灯串照着每一张笑脸。</p>
+
+    <details class="backpack"><summary><span class="bag-icon">▧</span><span>我的背包<small id="stockCount">0 项物资</small></span><b>＋</b></summary><div class="bag-content"><div class="bag-heading">避难所物资 <span>STOCK</span></div><div id="inventory" class="inventory"></div><p>物资会送到避难所。仔细观察每位顾客。</p></div></details>
+
+    <section class="story-area" aria-live="polite">
+      <article class="dialogue-box" id="customerCard">
+        <div class="speaker"><span class="speaker-ornament">✦</span><div><span id="visitorType">一位普通的邻居</span><h2 id="customerName">林阿姨</h2></div><span id="visitorId" class="visitor-id">#001</span></div>
+        <p class="dialogue" id="dialogue">“先看看天气吧。今晚的汤很好喝，记得趁热喝。”</p>
+        <details class="quick-guide"><summary>玩法提示 ⓘ</summary><div><p class="guide-tip" id="guideTip"></p><p>观察形象再交易；价格不能证明身份。买到伪人的货会付钱，并扣除对应物资。</p></div></details>
+      </article>
+      <div class="deal-area"><div class="offer-box"><div><small>本次交易物资</small><div id="offerItems" class="offer-items">等待开市</div></div><div class="offer-price"><small>交易价格</small><strong id="offerPrice">¥ 0</strong></div></div>
+        <div class="action-row"><button class="primary-button" id="buyBtn" type="button">收下物资 <span>· 3小时</span></button><button class="secondary-button" id="haggleBtn" type="button">砍价 <span>· 1小时</span></button><button class="ghost-button" id="passBtn" type="button">婉拒 · 3小时</button></div>
+        <p class="transaction-note" id="dealFeedback">砍价：60% 降价两成，失败涨价一成；每位顾客限一次。</p></div>
+    </section>
+    <section class="supply-strip" aria-label="基础物资储备"><span class="supply-label">储备 <small>首日估算</small></span><div id="supplyPreview" class="supply-preview"></div><button id="shieldBtn" class="finish-button" type="button">加锁仓库 · ¥100 / 2小时</button><button id="finishBtn" class="finish-button" type="button">提前回避难所 ↗</button><details class="supply-help"><summary>消耗说明 ⓘ</summary><p class="supply-note">每天食物 2 份、饮水 3 升；寒流增加燃料消耗。加锁仅减轻一次集市交易损失，不能阻挡小屋开门后的危险。</p></details></section>
+    <div class="progress-dots" id="progressDots" aria-label="交易进度"></div>
+    <details class="journal-toggle"><summary>✎ 集市手记</summary><div id="journal" class="journal" aria-live="polite"></div></details>
+    <div class="logic-only" aria-hidden="true"><span id="dayLabel"></span><span id="timePercent"></span><i id="timeFill"></i><span id="forecastIcon"></span><span id="forecastTemp"></span><span id="forecastDescription"></span><span id="windValue"></span><span id="visibilityValue"></span><span id="tickerCode"></span><span id="avatar"></span></div>
+  </main>
+  <main id="shelterScreen" class="shelter-screen" hidden>
+    <div class="shelter-scene" aria-hidden="true"></div><div class="shelter-shade" aria-hidden="true"></div>
+    <header class="shelter-header"><div class="shelter-title">❄ <span>暴雪中的小屋<small id="shelterGoal">生存目标</small></span></div><div class="shelter-clock"><strong id="shelterDay">第 1 天</strong><span id="shelterPeriod">上午</span></div><div class="header-buttons"><button class="restart reward-open" type="button">🎁 奖励</button><button class="restart rank-open" type="button">🏆 排行榜</button><button id="shelterSoundBtn" class="restart" type="button" aria-pressed="true">♫ 声音开</button><button id="shelterRestartBtn" class="restart" type="button">↻ 重来</button></div></header>
+    <button class="reward-banner reward-open" type="button">🎁 投币 2 枚：资金 +1,600　｜　关注 + 点赞 + 收藏：全部物资各 +10　›</button>
+    <div class="shelter-status"><span>健康 <b id="shelterHealth">100</b></span><span>资金 <b id="shelterMoney">¥ 0</b></span><div id="shelterStock" class="shelter-stock"></div></div>
+    <div id="peephole" class="peephole" hidden><div class="peephole-inner"><div id="visitorPortrait" class="visitor-portrait" aria-hidden="true"></div></div><span>猫眼里的来客</span></div>
+    <section class="shelter-event" aria-live="polite"><div class="shelter-event-label" id="shelterEventLabel">上午 · 小屋</div><h2 id="shelterEventTitle">回到小屋</h2><p id="shelterEventText"></p><div id="shelterChoices" class="shelter-choices"></div></section>
+    <details class="shelter-log-toggle"><summary>✎ 生存日记</summary><div id="shelterLog" class="journal"></div></details>
+  </main>
+  <div class="overlay" id="setupOverlay" role="dialog" aria-modal="true" aria-labelledby="setupTitle"><div class="setup-card"><div class="setup-seal">❄</div><div class="setup-kicker">末日来临前 · 最后一次采购</div><h1 id="setupTitle">极寒末世<br><em>囤货模拟器</em></h1><p>暴雪即将来临。囤好物资，<strong>活过 <span id="setupGoal">14</span> 天。</strong><br>后来出现的人，未必都是人。</p><div class="opening-guide"><span>① 观察外貌，谨慎交易</span><span>② 回到小屋度过每一天</span><span>③ 敲门时先看猫眼</span></div><div class="setup-fields"><div class="fixed-start">准备时间 <strong>42 小时</strong><br>初始资金 <strong>¥ 1,600</strong></div><label>未来天气 <select id="setupWeather"><option value="mild">寒潮 · -22°C</option><option value="severe" selected>暴雪 · -35°C</option><option value="extreme">白灾 · -48°C</option></select></label></div><button class="rank-result reward-open reward-summary" type="button"><strong>🎁 互动奖励 · 点击领取</strong><span>投币 2 枚 → 资金 +1,600（初始双倍）</span><span>关注作者 + 点赞 + 收藏视频 → 所有物资各 +10</span><small>每局各可领取一次，游戏中也可领取</small></button><button id="startBtn" class="primary-button start-button" type="button">走进集市 <span>→</span></button><small>点击开始后播放背景音乐；右上角可关闭声音。</small></div></div>
+  <div class="overlay event-overlay" id="eventOverlay" role="dialog" aria-modal="true" aria-labelledby="eventTitle" hidden><div class="event-card"><span class="event-kicker" id="eventKicker">突发事件</span><h2 id="eventTitle"></h2><p id="eventText"></p><div id="eventChoices" class="event-choices"></div></div></div>
+  <div class="overlay result-overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden><div class="result-card"><span class="event-kicker">暴风雪之后 / 生存记录</span><h2 id="resultTitle">你活过了 <em id="survivalDays">0</em> 天</h2><p id="resultSummary"></p><div class="result-stats" id="resultStats"></div><div class="report-chart" id="reportChart"></div><p class="report-note" id="reportNote"></p><p id="rankSubmitStatus" class="report-note"></p><button id="rankRetry" class="rank-result" type="button" hidden>重试提交</button><button class="rank-open rank-result" type="button">🏆 查看生存排行榜</button><button id="playAgainBtn" class="primary-button" type="button">再来一次 <span>↗</span></button></div></div>
+  <div class="overlay rank-overlay" id="rankOverlay" role="dialog" aria-modal="true" aria-labelledby="rankTitle" hidden><div class="rank-card"><h2 id="rankTitle">🏆 生存天数排行榜</h2><p id="rankStatus">加载中…</p><p id="rankMine"></p><div id="rankRows" class="rank-rows"></div><div class="rank-actions"><button id="rankRefresh" type="button">刷新</button><button id="rankClose" type="button">关闭</button></div></div></div>
+  <div class="overlay reward-overlay" id="rewardOverlay" role="dialog" aria-modal="true" aria-labelledby="rewardTitle" hidden><div class="rank-card"><h2 id="rewardTitle">🎁 互动奖励</h2><p>每局各可领取一次。游戏进行中也可以领取。</p><div class="reward-item"><strong>投币 2 枚</strong><span>额外获得 ¥1,600，相当于双倍初始资金</span><button id="claimCoins" type="button">验证并领取</button></div><div class="reward-item"><strong>关注作者 + 点赞 + 收藏视频</strong><span>食物、饮水、燃料、药品、保温物资、电池各 +10</span><button id="claimSupplies" type="button">验证并领取</button></div><p id="rewardStatus" aria-live="polite">正在检查状态…</p><div class="rank-actions"><button id="rewardVideo" type="button" hidden>站内打开奖励视频</button><button id="rewardCheck" type="button">重新检查</button><button id="rewardClose" type="button">关闭</button></div></div></div>
+  <script async src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script><script src="sound.js"></script><script src="rank.js"></script><script src="shelter.js"></script><script src="rewards.js"></script><script src="game.js"></script>
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body>
+</html>
+
+

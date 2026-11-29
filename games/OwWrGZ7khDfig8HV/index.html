@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=52492628921344;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="UTF-8" />
+  <meta name="ball-battle-audience" content="player" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#000000" />
+  <title>Pixel Ball Battle</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="src/assets/fonts/anton-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="mobile/mobile.css">
+  <link rel="stylesheet" href="mobile/toy-slim.css">
+  <link rel="stylesheet" href="mobile/arena.css">
+  <link rel="stylesheet" href="mobile/tournament-predictions.css">
+  
+</head>
+<body>
+  <main class="app" aria-live="polite">
+    <section id="menuScreen" class="screen active">
+      <h1 class="title"><span class="blue">Ball</span><br /><span class="gold">Battle</span></h1>
+      <p class="subtitle">Auto Pixel Duel</p>
+      <button id="menuStartBtn" class="pixel-button" type="button">自定义对决</button>
+      <button id="toyMinigamesBtn" class="pixel-button" type="button">小游戏</button>
+      <button id="toySupportBtn" class="pixel-button toy-support-button" type="button" aria-label="支持作者：打开 B 站充电页">支持作者</button>
+    </section>
+
+    <section id="selectScreen" class="screen">
+      <button id="toyMenuBackBtn" class="toy-menu-back" type="button" aria-label="返回主界面">←</button>
+      <h2 class="title selection-title">选择小球</h2>
+            <div id="modeSelector" class="mode-selector" role="group" aria-label="战斗模式"></div>
+      <label id="mobileArenaSizeControl" for="mobileArenaSize"><span>场地尺寸</span><select id="mobileArenaSize" class="selection-control"><option value="200">200×200</option><option value="300">300×300</option><option value="400">400×400</option></select></label>
+      <div id="arenaPhysicsControl" class="arena-physics-control">
+        <div class="arena-physics-copy">
+          <span class="mode-toggle-title">运动模式</span>
+          <span id="arenaPhysicsHint" class="mode-toggle-hint">200×200</span>
+        </div>
+        <div id="arenaPhysicsSlider" class="arena-physics-slider" role="radiogroup" aria-label="战场物理" data-physics="none">
+          <button type="button" class="selection-control" data-physics="none" role="radio" aria-checked="true"><img class="control-icon" src="src/assets/icons/move-right.svg" alt="" />直线</button>
+          <button type="button" class="selection-control" data-physics="bounce" role="radio" aria-checked="false"><img class="control-icon" src="src/assets/icons/arrow-down-to-line.svg" alt="" />弹跳</button>
+          <button type="button" class="selection-control" data-physics="gyro" role="radio" aria-checked="false"><img class="control-icon" src="src/assets/icons/orbit.svg" alt="" />陀螺</button>
+          <span class="arena-physics-thumb" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div id="rigPanel" class="rig-panel">
+        <label class="mode-toggle" for="rigToggle">
+          <span class="mode-toggle-copy">
+            <span class="mode-toggle-title">做局模式</span>
+            <span id="rigSelectionStatus" class="mode-toggle-hint">未锁定</span>
+          </span>
+          <input id="rigToggle" class="mode-toggle-input selection-control" type="checkbox" role="switch" />
+          <span class="mode-toggle-track" aria-hidden="true"><span class="mode-toggle-thumb"></span></span>
+        </label>
+        <div id="rigControls" class="rig-controls hidden">
+          <div id="rigWinnerPicker" class="segmented-control" role="group" aria-label="指定胜方">
+            <button type="button" class="rig-creator-only" data-rig-winner="any" aria-pressed="false">胜方不限</button>
+            <button type="button" class="active" data-rig-winner="0" aria-pressed="true">左队赢</button>
+            <button type="button" data-rig-winner="1" aria-pressed="false">右队赢</button>
+          </div>
+          <button id="rigFarmBtn" class="pixel-button" type="button"><img class="control-icon" src="src/assets/icons/shuffle.svg" alt="" /><span>抽种子</span></button>
+          <details id="rigFilters" class="rig-filters" open>
+            <summary class="rig-creator-only"><span>筛选条件</span><span id="rigFilterSummary">血量不限 · 0–600 秒 · 评分不限</span></summary>
+            <div class="rig-filter-grid">
+          <fieldset class="rig-hp-filter">
+            <legend>胜者血量范围 <output id="rigHpRange">0 — 不限</output></legend>
+            <label for="rigHpMin">下限</label>
+            <input id="rigHpMin" class="selection-control" type="range" min="0" max="100" step="1" value="0" aria-describedby="rigHpHint" />
+            <label for="rigHpMax">上限</label>
+            <input id="rigHpMax" class="selection-control" type="range" min="0" max="101" step="1" value="101" aria-describedby="rigHpHint" />
+            <p id="rigHpHint">按胜方整队剩余血量筛选；上限最右端为不限。</p>
+          </fieldset>
+          <fieldset class="rig-hp-filter rig-creator-only">
+            <legend>战斗时长 <output id="rigTimeRange">0 — 600 秒</output></legend>
+            <label for="rigTimeMin">下限</label>
+            <input id="rigTimeMin" class="selection-control" type="range" min="0" max="600" step="1" value="0" aria-describedby="rigTimeHint" />
+            <label for="rigTimeMax">上限</label>
+            <input id="rigTimeMax" class="selection-control" type="range" min="0" max="600" step="1" value="600" aria-describedby="rigTimeHint" />
+            <p id="rigTimeHint">按观看时长筛选，含时停演出，不含片头与结尾；单局推演上限 600 秒。</p>
+          </fieldset>
+          <fieldset class="rig-hp-filter rig-creator-only rig-drama-filter">
+            <legend>节目效果 <output id="rigDramaRange">不限</output></legend>
+            <label for="rigDramaMin">最低分</label>
+            <input id="rigDramaMin" class="selection-control" type="range" min="0" max="100" step="1" value="0" aria-describedby="rigDramaHint" />
+            <p id="rigDramaHint">偏爱有铺垫的反转和后段的来回拉锯；短局与浅幅乱跳会降权。0 分不限制。</p>
+            <div id="rigSearchMode" class="segmented-control" role="group" aria-label="抽卡方式">
+              <button type="button" class="selection-control active" data-rig-search="first" aria-pressed="true">达标筛选</button>
+              <button type="button" class="selection-control" data-rig-search="best" aria-pressed="false">择优筛选</button>
+            </div>
+            <p id="rigSearchModeHint">达标筛选：找到五颗符合条件的种子后停止。</p>
+            <details class="rig-score-help">
+              <summary>评分依据 · V2.7</summary>
+              <p>开场进展 5 分、有效交战 5 分、优势拉扯 12 分、陡峭爆发 10 分、有效反转 35 分、后段拉锯 20 分、胶着悬念 3 分、低血险胜 5 分、面积节奏 5 分，共 100 分。不再单独奖励赢家曾经落后，失败方的反攻也可得分。</p>
+              <p>领先至少 8 个百分点并持续 1 秒才确认换边；终局获胜可立即确认。趋势反转按 0.5 秒窗口估计血量差斜率，转向前后各持续至少 1 秒。质量 = a²/(a²+0.35²) × (1−exp(−T/2)) × (0.5+0.5d/(d+0.12))；a、T 取两段较小的变化幅度和时长，d 为斜率变化。取消 24 个百分点硬门槛，小幅变化平滑降权。反转质量取领先与趋势总质量的较大值；基础反转分为 35 × quality / (quality + 3)，不除以对局时长。面积节奏只参考已被有效逆转的领先段。择优保留最高分，其余席位在相差 3 分内兼顾曲线多样性，最终仍按分数排序；不强凑胜负比例。</p>
+              <p>比例反转在有效反转的 35 分内修正质量。按各队自身满血量归一化，取相邻两次反向领先中较弱的一边，再取全场最强的一次。优势倍数越大，增益逐渐饱和；实际血差很小时降权，归零帧跳过。最多使用 6 分，并随基础反转分接近满分而递减。</p>
+              <p>后段拉锯看双方能把血量差来回拉动多少。相邻两段分别朝不同队伍有利的方向变化，取幅度较小的一段；同样幅度的拉锯发生得越晚，权重越高。落后一方追近后又被拉开也算，无需领先换边。</p>
+              <p>短局折扣平滑递减：10% × exp(−(pacedSeconds / 6)²)，没有 25 秒门槛，也没有半分钟奖励。有效观看时长排除每段连续空档超过 3 秒的部分，等待不能抬分。没掉血不直接等于空转：经过验证的实际交互仅能有限减免空转扣分，不额外加分，也不按实体或粒子数量计分。</p>
+              <p>候选显示最高两项贡献和实际空转、短局扣分；悬停可看完整分项与面积统计。它是本游戏的选片代理指标，不是 B 站流量预测，也不理解剧情或衡量特效观感。</p>
+            </details>
+          </fieldset>
+          <section class="rig-gpu-options rig-creator-only" aria-label="推演加速">
+            <label for="rigGpuAcceleration"><input id="rigGpuAcceleration" class="selection-control" type="checkbox" aria-describedby="rigGpuHint" />GPU 加速（实验）</label>
+            <p id="rigGpuHint">GPU 辅助排序，CPU 完整复核；可能改变抽样顺序，部分阵容可能更慢。</p>
+          </section>
+          <section class="rig-gpu-options rig-creator-only" aria-label="时长筛选优化">
+            <label for="rigDurationPruning"><input id="rigDurationPruning" class="selection-control" type="checkbox" aria-describedby="rigDurationPruningHint" />跳过超时长候选</label>
+            <p id="rigDurationPruningHint">仅择优模式生效；超过时长上限即停止，合格结果仍完整推演。</p>
+          </section>
+            </div>
+          </details>
+          <p id="rigGpuStatus" class="rig-gpu-status rig-creator-only" role="status" aria-live="polite">CPU 推演 · GPU 加速未启用</p>
+          <section id="rigStatistics" class="rig-statistics rig-creator-only" aria-label="本轮样本胜率">
+            <div class="rig-statistics-heading"><span>本轮样本胜率</span><span id="rigSampleCount">等待推演</span></div>
+            <div class="rig-win-labels"><span id="rigLeftRate">左队 —</span><span id="rigRightRate">右队 —</span></div>
+            <div class="rig-win-bar" aria-hidden="true"><span id="rigLeftBar"></span><span id="rigOtherBar"></span><span id="rigRightBar"></span></div>
+            <p id="rigWinNote">统计本轮所有已完成的不同种子，包含未命中筛选的对局。</p>
+          </section>
+        </div>
+        <div id="rigStatus" class="rig-status hidden" role="status" aria-live="polite"></div>
+        <progress id="rigProgress" class="rig-progress hidden" max="5" value="0" aria-label="候选种子"></progress>
+        <div id="rigCandidates" class="rig-candidates" role="group" aria-label="候选种子"></div>
+      </div>
+      <div class="team-builder">
+        <section class="team-column">
+          <div class="team-column-head">
+            <h3 id="leftTeamLabel">左队</h3>
+            <button id="randomLeftTeamBtn" class="team-random-button selection-control" type="button" aria-label="随机填充左队">
+              <img class="control-icon" src="src/assets/icons/shuffle.svg" alt="" />随机
+            </button>
+          </div>
+          <div id="leftTeamSlots" class="team-slots"></div>
+        </section>
+        <div class="builder-vs" aria-hidden="true">VS</div>
+        <section class="team-column">
+          <div class="team-column-head">
+            <h3 id="rightTeamLabel">右队</h3>
+            <button id="randomRightTeamBtn" class="team-random-button selection-control" type="button" aria-label="随机填充右队">
+              <img class="control-icon" src="src/assets/icons/shuffle.svg" alt="" />随机
+            </button>
+          </div>
+          <div id="rightTeamSlots" class="team-slots"></div>
+        </section>
+      </div>
+      <section id="tournamentPanel" class="tournament-panel hidden" aria-label="锦标赛四强">
+        <header class="tournament-heading">
+          <div><span class="tournament-kicker">TOURNAMENT / 04</span><h3>四强对阵</h3></div>
+          <p id="tournamentStatus" role="status" aria-live="polite"></p>
+          <button id="tournamentRandomBtn" class="team-random-button selection-control" type="button" title="打乱对阵" aria-label="打乱四队对阵"><img class="control-icon" src="src/assets/icons/shuffle.svg" alt="" />重排</button>
+        </header>
+        <div class="tournament-bracket-layout">
+          <div class="tournament-round-labels" aria-hidden="true"><span>参赛阵容</span><span>半决赛</span><span>决赛</span><span>冠军</span></div>
+          <div id="tournamentTree" class="tournament-tree"></div>
+        </div>
+        <form id="tournamentSeedForm" class="tournament-seed-form" novalidate>
+          <label for="tournamentSeedInput"><span id="tournamentSeedMatch">半决赛 1</span> · 指定种子</label>
+          <div class="tournament-seed-entry"><span aria-hidden="true">#</span><input id="tournamentSeedInput" class="selection-control" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="0–4294967295" aria-describedby="tournamentSeedHint" /><button id="tournamentSeedApply" class="selection-control" type="submit">推演并锁定</button></div>
+          <small id="tournamentSeedHint">输入后按 Enter。仅推演此种子，不受抽卡筛选限制；确认胜者后自动晋级。</small>
+        </form>
+      </section>
+      <div id="bossCountControls" class="boss-count-controls hidden">
+        <button id="removeChallengerBtn" class="count-button" type="button" aria-label="减少挑战者">-</button>
+        <output id="challengerCount">1 / 6</output>
+        <button id="addChallengerBtn" class="count-button" type="button" aria-label="增加挑战者">+</button>
+      </div>
+      <div id="teamCountControls" class="team-count-controls hidden" aria-label="队伍人数">
+        <div class="team-count-group" data-count-team="left">
+          <span>左队</span>
+          <button id="removeLeftTeamBtn" class="count-button" type="button" aria-label="减少左队槽位">-</button>
+          <output id="leftTeamCount">1 / 6</output>
+          <button id="addLeftTeamBtn" class="count-button" type="button" aria-label="增加左队槽位">+</button>
+        </div>
+        <div class="team-count-group" data-count-team="right">
+          <span>右队</span>
+          <button id="removeRightTeamBtn" class="count-button" type="button" aria-label="减少右队槽位">-</button>
+          <output id="rightTeamCount">1 / 6</output>
+          <button id="addRightTeamBtn" class="count-button" type="button" aria-label="增加右队槽位">+</button>
+        </div>
+      </div>
+      <div id="coopOptions" class="coop-options hidden">
+        <span class="control-caption">敌方队伍</span>
+        <div id="coopRosterMode" class="segmented-control" role="group" aria-label="敌方队伍来源">
+          <button type="button" data-enemy-roster="random" aria-pressed="false">随机抽取</button>
+          <button type="button" data-enemy-roster="custom" aria-pressed="true">自定义</button>
+        </div>
+        <div id="coopEnemyCountControls" class="team-count-group">
+          <button id="removeEnemyCountBtn" class="count-button" type="button" aria-label="减少敌方人数">-</button>
+          <output id="enemyCount">1 / 6</output>
+          <button id="addEnemyCountBtn" class="count-button" type="button" aria-label="增加敌方人数">+</button>
+        </div>
+      </div>
+      <div class="ball-search-panel">
+        <label for="ballSearch">搜索小球</label>
+        <input id="ballSearch" class="selection-control" type="search" placeholder="名称 / 英文名 / ID / 描述" autocomplete="off" spellcheck="false" />
+        <p id="ballSearchStatus" role="status"></p>
+      </div>
+      <div id="ballGrid" class="select-grid" aria-label="小球列表"></div>
+      <div id="orbFarmStatus" class="orb-farm-status hidden" role="status" aria-live="polite"></div>
+      <div class="start-row">
+        <button id="offlineRenderBtn" class="pixel-button hidden" type="button">渲染</button>
+        <button id="selectStartBtn" class="pixel-button" type="button">开始对战</button>
+        <label class="hidden">
+          <input id="recordOnStart" class="selection-control" type="checkbox" /> 开始对战时录制视频
+        </label>
+        <div id="watermarkControl" class="watermark-control hidden">
+          <span class="watermark-caption">水印</span>
+          <div id="watermarkSlider" class="watermark-slider" role="radiogroup" aria-label="录制水印格式" data-watermark="drift">
+            <button type="button" class="selection-control" data-watermark="off" role="radio" aria-checked="false">关闭</button>
+            <button type="button" class="selection-control" data-watermark="drift" role="radio" aria-checked="true">漂移</button>
+            <button type="button" class="selection-control" data-watermark="tile" role="radio" aria-checked="false">平铺</button>
+            <span class="watermark-thumb" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div id="cameraControl" class="camera-control hidden">
+          <span class="watermark-caption">运镜</span>
+          <input id="cameraIntensity" type="range" min="0" max="200" step="1" value="0" aria-label="运镜强度，100%以上为激进运镜" title="0% 关闭 · 1–100% 平稳跟随 · 101–200% 鬼畜推拉与受击冲镜" />
+          <span id="cameraIntensityValue" class="camera-value">0%</span>
+        </div>
+      </div>
+      <div id="offlineRenderOptions" class="offline-render-options hidden">
+        <label>加速 <select id="offlineRenderAcceleration"><option value="hardware" selected>全速硬件加速</option><option value="software">CPU 编码</option></select></label>
+        <label>帧率 <select id="offlineRenderFps"><option value="30">30 FPS</option><option value="60" selected>60 FPS</option></select></label>
+        <label>时长上限 <input id="offlineRenderMaxSeconds" type="number" min="5" max="600" step="1" value="180" /> 秒</label>
+      </div>
+      <p id="offlineRenderStatus" class="offline-render-status hidden" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="battleScreen" class="screen">
+      <h2 id="vsTitle" class="vs-title"></h2>
+      <div class="battle-wrap">
+        <div id="canvasShell" class="canvas-shell">
+          <canvas id="arena" width="200" height="200" aria-label="小球对战战场"></canvas>
+        </div>
+        <div id="battleState" class="battle-state">READY</div>
+        <section id="modeStatus" class="mode-status hidden" aria-live="polite">
+          <div id="modeStatusTeams" class="mode-status-teams"></div>
+          <div id="coopSwitchControls" class="coop-switch-controls hidden"></div>
+        </section>
+        <div id="battleActions" class="actions">
+          <button id="fightStartBtn" class="pixel-button" type="button">开始</button>
+          <button id="restartBtn" class="pixel-button hidden" type="button">重开</button>
+          <button id="backBtn" class="pixel-button hidden" type="button">返回</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="mobile/mobile-compat.js"></script>
+  <script defer src="src/core/ball-registry.js"></script>
+  <script defer src="src/core/effects.js"></script>
+  <script defer src="src/core/knockback.js"></script>
+  <script defer src="src/core/arena-geometry.js"></script>
+  <script defer src="src/core/battle-config.js"></script>
+  <script defer src="src/core/battle-result.js"></script>
+  <script defer src="src/core/combat-source.js"></script>
+  <script defer src="src/core/status-controller.js"></script>
+  <script defer src="src/core/speed-modifiers.js"></script>
+  <script defer src="src/core/contact-model.js"></script>
+  <script defer src="src/core/damage-resolver.js"></script>
+  <script defer src="src/core/damage-reduction.js"></script>
+  <script defer src="src/core/entity-system.js"></script>
+  <script defer src="src/core/visual-effect-system.js"></script>
+  <script defer src="src/core/visual-composition.js"></script>
+  <script defer src="src/core/arena-shake.js"></script>
+  <script defer src="src/core/damage-flash.js"></script>
+  <script defer src="src/core/visual-properties.js"></script>
+  <script defer src="src/core/particle-burst.js"></script>
+  <script defer src="src/core/afterimage-trail.js"></script>
+  <script defer src="src/core/sprite-cache.js"></script>
+  <script defer src="src/core/bounce-physics.js"></script>
+  <script defer src="src/core/gyro-physics.js"></script>
+  <script defer src="src/core/zombie-mode.js"></script>
+  <script defer src="src/core/zombie-hell-mode.js"></script>
+  <script defer src="src/core/competitive-mode.js"></script>
+  <script defer src="src/core/battle-engine.js"></script>
+  <script defer src="src/core/battle-entertainment.js"></script>
+  <script defer src="src/core/deterministic-battle.js"></script>
+  <script defer src="src/core/seed-farm.js"></script>
+  <script defer src="src/core/seed-search-gpu.js"></script>
+  <script defer src="src/core/seed-search.js"></script>
+  <script defer src="src/core/daredevil-planner.js"></script>
+  <script defer src="src/balls/da-yun.js"></script>
+  <script defer src="src/balls/charge.js"></script>
+  <script defer src="src/balls/leak.js"></script>
+  <script defer src="src/balls/electric-grid.js"></script>
+  <script defer src="src/balls/spore.js"></script>
+  <script defer src="src/balls/electric.js"></script>
+  <script defer src="src/balls/electric-v2.js"></script>
+  <script defer src="src/balls/slash-tool.js"></script>
+  
+  <script defer src="src/balls/old-model.js"></script>
+  
+  <script defer src="src/balls/wdc.js"></script>
+  <script defer src="src/balls/wdc-v2.js"></script>
+  <script defer src="src/balls/disco.js"></script>
+  <script defer src="src/balls/spiderweb.js"></script>
+  <script defer src="src/balls/rail-train.js"></script>
+  <script defer src="src/balls/train-weapon.js"></script>
+  <script defer src="src/balls/train-conductor.js"></script>
+  <script defer src="src/balls/train-conductor-v2.js"></script>
+  <script defer src="src/balls/rocket.js"></script>
+  
+  
+  
+  
+  
+  <script defer src="src/balls/vampire.js"></script>
+  <script defer src="src/balls/toothless-vampire.js"></script>
+  <script defer src="src/balls/meteor-hammer.js"></script>
+  <script defer src="src/balls/manhole.js"></script>
+  <script defer src="src/balls/cloud.js"></script>
+  
+  <script defer src="src/balls/green.js"></script>
+  <script defer src="src/balls/spike.js"></script>
+  <script defer src="src/balls/spike-v2.js"></script>
+  
+  <script defer src="src/balls/stop-ball.js"></script>
+  <script defer src="src/balls/acid.js"></script>
+  <script defer src="src/balls/chess.js"></script>
+  <script defer src="src/balls/international-chess.js"></script>
+  
+  
+  
+  
+  
+  
+  <script defer src="src/balls/fear-wave.js"></script>
+  <script defer src="src/balls/qin.js"></script>
+  <script defer src="src/balls/accordion.js"></script>
+  <script defer src="src/balls/fractal.js"></script>
+  
+  <script defer src="src/balls/hive-v2-visuals.js"></script>
+  <script defer src="src/balls/hive.js"></script>
+  <script defer src="src/balls/hive-v2.js"></script>
+  <script defer src="src/balls/gum.js"></script>
+  <script defer src="src/balls/order.js"></script>
+  <script defer src="src/balls/billiards.js"></script>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <script defer src="src/balls/snake.js"></script>
+  <script defer src="src/balls/greedy-snake.js"></script>
+  <script defer src="src/balls/anchor.js"></script>
+  <script defer src="src/balls/videotape.js"></script>
+  <script defer src="src/balls/rewind.js"></script>
+  <script defer src="src/balls/parallel.js"></script>
+  
+  
+  <script defer src="src/balls/frost-trail.js"></script>
+  <script defer src="src/balls/glacier.js"></script>
+  <script defer src="src/balls/six-zone.js"></script>
+  <script defer src="src/balls/six-zone-ultra.js"></script>
+  <script defer src="src/balls/vcd.js"></script>
+  <script defer src="src/balls/hammer-v2.js"></script>
+  <script defer src="src/balls/billiards-v2.js"></script>
+  <script defer src="src/balls/ram-stick.js"></script>
+  <script defer src="src/balls/medical-ball.js"></script>
+  
+  <script defer src="src/balls/creditor.js"></script>
+  <script defer src="src/balls/stone-skipping.js"></script>
+  <script defer src="src/balls/starfield.js"></script>
+  <script defer src="src/balls/stars.js"></script>
+  <script defer src="src/balls/star-spore.js"></script>
+  <script defer src="src/balls/ground-spikes.js"></script>
+  <script defer src="src/balls/taoist-visuals.js"></script>
+  <script defer src="src/balls/thunder-visuals.js"></script>
+  <script defer src="src/balls/copper-coin.js"></script>
+  <script defer src="src/balls/peachwood-sword.js"></script>
+  <script defer src="src/balls/trident.js"></script>
+  <script defer src="src/balls/trident-v2.js"></script>
+  <script defer src="src/balls/golden-trident.js"></script>
+  
+  <script defer src="src/balls/pond.js"></script>
+  
+  <script defer src="src/balls/armor.js"></script>
+  <script defer src="src/balls/shield-tool.js"></script>
+  
+  <script defer src="src/balls/da-yun-v2.js"></script>
+  <script defer src="src/balls/da-yun-v3.js"></script>
+  <script defer src="src/balls/da-yun-boss.js"></script>
+  <script defer src="src/balls/da-yun-v4.js"></script>
+  <script defer src="src/balls/da-yun-v5.js"></script>
+  
+  
+  <script defer src="src/balls/electric-v3.js"></script>
+  <script defer src="src/balls/electric-v4.js"></script>
+  <script defer src="src/balls/electric-v5.js"></script>
+  <script defer src="src/balls/electric-v6.js"></script>
+  <script defer src="src/balls/electric-prime.js"></script>
+  <script defer src="src/balls/sparkler.js"></script>
+  <script defer src="src/balls/cable.js"></script>
+  <script defer src="src/balls/quicksand.js"></script>
+  <script defer src="src/balls/snow-visuals.js"></script>
+  <script defer src="src/balls/snowflake.js"></script>
+  <script defer src="src/balls/snow-fight.js"></script>
+  <script defer src="src/balls/tornado.js"></script>
+  <script defer src="src/balls/split-ball.js"></script>
+  <script defer src="src/balls/zeus-v2.js"></script>
+  <script defer src="src/balls/twins.js"></script>
+  <script defer src="src/balls/meteor-burn.js"></script>
+  <script defer src="src/balls/trapper.js"></script>
+  <script defer src="src/balls/trapper-v2.js"></script>
+  <script defer src="src/balls/black-hole.js"></script>
+  <script defer src="src/balls/black-hole-v2.js"></script>
+  <script defer src="src/balls/cutting-ball.js"></script>
+  <script defer src="src/balls/cutting-ball-v2.js"></script>
+  <script defer src="src/balls/blaster.js"></script>
+  <script defer src="src/balls/laser-v2.js"></script>
+  <script defer src="src/balls/briar.js"></script>
+  <script defer src="src/balls/virus.js"></script>
+  
+  <script defer src="src/balls/laser-v3.js"></script>
+  
+  <script defer src="src/balls/angel.js"></script>
+  <script defer src="src/balls/apple.js"></script>
+  <script defer src="src/balls/lemon.js"></script>
+  <script defer src="src/balls/rubber-band.js"></script>
+  <script defer src="src/balls/spider.js"></script>
+  <script defer src="src/balls/assassin.js"></script>
+  
+  <script defer src="src/balls/bow-v2.js"></script>
+  <script defer src="src/balls/fixed.js"></script>
+  <script defer src="src/balls/ocean.js"></script>
+  <script defer src="src/balls/liaogang.js"></script>
+  <script defer src="src/balls/frog.js"></script>
+  <script defer src="src/balls/six-king.js"></script>
+  <script defer src="src/balls/grenade.js"></script>
+  <script defer src="src/balls/military-grenade.js"></script>
+  <script defer src="src/balls/spider-grenade.js"></script>
+  <script defer src="src/balls/fragment.js"></script>
+  <script defer src="src/balls/glass-v2.js"></script>
+  <script defer src="src/balls/fiber-optic.js"></script>
+  <script defer src="src/balls/gambler.js"></script>
+  
+  <script defer src="src/balls/drill.js"></script>
+  
+  
+  <script defer src="src/balls/orbital.js"></script>
+  
+  <script defer src="src/balls/cocktail-visuals.js"></script>
+  <script defer src="src/balls/cocktail.js"></script>
+  <script defer src="src/balls/spear.js"></script>
+  <script defer src="src/balls/king-visuals.js"></script>
+  <script defer src="src/balls/king.js"></script>
+  <script defer src="src/balls/saw-v2.js"></script>
+  <script defer src="src/balls/saw-v3.js"></script>
+  <script defer src="src/balls/meat-grinder.js"></script>
+  
+  <script defer src="src/balls/bread.js"></script>
+  <script defer src="src/balls/poison-gas.js"></script>
+  <script defer src="src/balls/sword-shield.js"></script>
+  
+  
+  
+  <script defer src="src/balls/snowball.js"></script>
+  <script defer src="src/balls/lantern.js"></script>
+  <script defer src="src/balls/copy.js"></script>
+  <script defer src="src/balls/grey-deer.js"></script>
+  <script defer src="src/balls/steel-coil.js"></script>
+  <script defer src="src/balls/steelworks.js"></script>
+  <script defer src="src/balls/old-wood-master.js"></script>
+  <script defer src="src/balls/whack-a-mole.js"></script>
+  <script defer src="src/balls/snowman.js"></script>
+  <script defer src="src/balls/sound-wave.js"></script>
+  
+  
+  <script defer src="src/balls/soccer.js"></script>
+  <script defer src="src/balls/throwing-axe.js"></script>
+  <script defer src="src/balls/scan.js"></script>
+  <script defer src="src/balls/fish-hook.js"></script>
+  <script defer src="src/balls/wireless-fish-hook.js"></script>
+  <script defer src="src/balls/fish-pond.js"></script>
+  <script defer src="src/balls/gunner.js"></script>
+  <script defer src="src/balls/gunner-x.js"></script>
+  <script defer src="src/balls/gunner-h.js"></script>
+  <script defer src="src/balls/gunner-d.js"></script>
+  <script defer src="src/balls/gunner-k.js"></script>
+  <script defer src="src/balls/blitz.js"></script>
+  
+  
+  
+  <script defer src="src/balls/boxer.js"></script>
+  <script defer src="src/balls/revolver.js"></script>
+  <script defer src="src/balls/shotgun.js"></script>
+  <script defer src="src/balls/fountain.js"></script>
+  <script defer src="src/balls/wrench.js"></script>
+  <script defer src="src/balls/pachinko.js"></script>
+  <script defer src="src/balls/yaaah.js"></script>
+  <script defer src="src/balls/seed.js"></script>
+  
+  
+  
+  
+  
+  <script defer src="src/balls/loom.js"></script>
+  <script defer src="src/balls/liquid-nitrogen.js"></script>
+  <script defer src="src/balls/split-ball-v2.js"></script>
+  <script defer src="src/balls/windmill.js"></script>
+  <script defer src="src/balls/clock.js"></script>
+  <script defer src="src/balls/clock-v2.js"></script>
+  <script defer src="src/balls/bamboo.js"></script>
+  <script defer src="src/assets/materials/poop-ball-texture.js"></script>
+  <script defer src="src/balls/poop.js"></script>
+  <script defer src="src/balls/embroidery-needle.js"></script>
+  
+  
+  
+  <script defer src="src/balls/caterpillar.js"></script>
+  <script defer src="src/balls/zao-pepper.js"></script>
+  <script defer src="src/balls/pollen.js"></script>
+  <script defer src="src/balls/jelly.js"></script>
+  <script defer src="src/balls/lava-pack.js"></script>
+  <script defer src="src/balls/volcano.js"></script>
+  <script defer src="src/balls/module.js"></script>
+  
+  <script defer src="src/balls/urchin.js"></script>
+  <script defer src="src/balls/briefcase.js"></script>
+  <script defer src="src/balls/matryoshka.js"></script>
+  <script defer src="src/balls/saw-ball.js"></script>
+  
+  <script defer src="src/balls/magnet-visuals.js"></script>
+  <script defer src="src/balls/magnet.js"></script>
+  <script defer src="src/balls/peeler-visuals.js"></script>
+  <script defer src="src/balls/peeler.js"></script>
+  <script defer src="src/balls/sound-spear.js"></script>
+  <script defer src="src/balls/scarecrow.js"></script>
+  <script defer src="src/balls/rolling-log.js"></script>
+  <script defer src="src/balls/egg.js"></script>
+  
+  <script defer src="src/balls/balloon-man.js"></script>
+  <script defer src="src/balls/trapper-v3.js"></script>
+  
+  
+  
+  
+  
+  
+  <script defer src="src/balls/liu-fu-qi.js"></script>
+  
+  
+  
+  
+  <script defer src="src/balls/yi-wan-ren.js"></script>
+  <script defer src="src/balls/bai-wan-ren-field.js"></script>
+  <script defer src="src/balls/bai-wan-ren.js"></script>
+  <script defer src="src/balls/heart-network.js"></script>
+  <script defer src="src/balls/heart-tissue.js"></script>
+  <script defer src="src/balls/heart-visuals.js"></script>
+  <script defer src="src/balls/heart.js"></script>
+  <script defer src="src/balls/hydraulic-press.js"></script>
+  
+  
+  
+  
+  <script defer src="src/balls/mooncake.js"></script>
+  <script defer src="src/balls/sky-lantern.js"></script>
+   <script defer src="src/balls/liangchen-i.js"></script>
+   <script defer src="src/balls/liangchen-ii.js"></script>
+  <script defer src="src/balls/liangchen-iii.js"></script>
+  <script defer src="src/balls/liangchen-iv.js"></script>
+  <script defer src="src/balls/liangchen-v.js"></script>
+  <script defer src="src/balls/liangchen-lite.js"></script>
+  <script defer src="src/balls/you-ren.js"></script>
+  <script defer src="src/balls/cactus.js"></script>
+  <script defer src="src/balls/cactus-v2.js"></script>
+  <script defer src="src/balls/rock.js"></script>
+  
+  <script defer src="src/balls/blizzard.js"></script>
+  <script defer src="src/balls/swap.js"></script>
+  <script defer src="src/balls/badminton.js"></script>
+  <script defer src="src/balls/thumbtack.js"></script>
+  <script defer src="src/balls/javelin.js"></script>
+  
+  <script defer src="src/assets/emoji/face-with-tears-of-joy-texture.js"></script>
+  <script defer src="src/balls/onion.js"></script>
+  <script defer src="src/balls/stone-speaker.js"></script>
+  
+  <script defer src="src/assets/audio/yaaah-call.js"></script>
+  <script defer src="src/ui/audio.js"></script>
+  <script defer src="mobile/mobile-battle-recorder.js"></script>
+  <script defer src="src/ui/battle-camera.js"></script>
+  <script defer src="src/ui/canvas-renderer.js"></script>
+  <script defer src="mobile/mobile-renderer.js"></script>
+  <script defer src="src/core/tournament-bracket.js"></script>
+<script defer src="src/ui/offline-frame-packing.js"></script>
+
+  <script defer src="src/ui/team-selection.js"></script>
+  <script defer src="src/ui/number-scrub.js"></script>
+  <script defer src="mobile/roster-navigation.js"></script>
+  <script defer data-seed-search src="mobile/fishing-roster.js"></script>
+  <script defer src="mobile/fishing-game.js"></script>
+  <script defer src="mobile/wood-tower.js"></script>
+  <script defer src="mobile/wood-tower-leaderboard.js"></script>
+  <script defer src="mobile/wood-tower-ui.js"></script>
+  <script defer data-seed-search src="mobile/hammer-handle-roster.js"></script>
+  <script defer src="mobile/hammer-handle-game.js"></script>
+  <script defer src="mobile/hermit-game.js"></script>
+  <script defer src="mobile/toy-word-egg.js"></script>
+  <script defer src="mobile/manual-mode.js"></script>
+  
+  <script defer src="mobile/mobile-ui.js"></script>
+  <script defer src="src/app.js"></script>
+  <script defer src="mobile/tournament-bracket.js"></script>
+  <script defer src="mobile/tournament.js"></script>
+  <script defer src="mobile/prediction-odds.js"></script>
+  <script defer src="mobile/arena-cards.js"></script>
+  <script defer src="mobile/arena-points.js"></script>
+  <script defer src="mobile/arena.js"></script>
+  <script defer src="mobile/toy-settings.js"></script>
+  <script defer src="mobile/tournament-predictions.js"></script>
+  
+<script defer src="mobile/toy-support.js"></script>
+<script>
+  (() => {
+    const button = document.getElementById("toyMenuBackBtn");
+    if (!button) return;
+    button.addEventListener("click", () => {
+      const api = globalThis.BallBattle;
+      if (api && typeof api.handleMobileBack === "function") api.handleMobileBack();
+    });
+  })();
+</script>
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body>
+</html>

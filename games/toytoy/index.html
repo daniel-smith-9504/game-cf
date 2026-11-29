@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=59125753183232;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>ToyToy平台 · Toy 商店</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/db.css">
+<link rel="stylesheet" href="css/draw.css">
+</head>
+<body>
+<div id="loading"><div class="ld-logo"></div><div class="ld-spin"><i></i><i></i><i></i><i></i><i></i></div><div class="ld-ver" id="ldver"></div></div>
+
+<!-- 全局顶栏 -->
+<header id="global">
+  <div class="g-inner">
+    <button class="g-burger" id="burger" aria-label="菜单"><i></i><i></i><i></i></button>
+    <div class="g-hist"><button id="navback" aria-label="后退" disabled></button><button id="navfwd" aria-label="前进" disabled></button></div>
+    <a class="g-logo" href="#/"><span class="logo-svg"></span><b>ToyToy</b></a>
+    <nav class="g-nav" id="gnav">
+      <a href="#/" data-k="store">商店</a>
+      <a href="#/db" data-k="db">ToyDB</a>
+      <a href="#/library" data-k="library">库</a>
+      <a href="#/queue" data-k="queue">探索队列</a>
+      <a href="#/rank" data-k="rank">排行榜</a>
+      <a href="#/ach" data-k="ach">成就</a>
+      <a href="#/settings" data-k="settings">设置</a>
+    </nav>
+    <div class="g-user" id="guser"></div>
+  </div>
+</header>
+
+<!-- 商店子导航 -->
+<div id="storenav">
+  <div class="sn-inner">
+    <div class="sn-tabs">
+      <a href="#/" class="sn-tab">您的商店</a>
+      <div class="sn-tab sn-drop">新鲜推荐
+        <div class="sn-menu">
+          <a href="#/search?sort=new">新品</a>
+          <a href="#/search?sort=upd">最近更新</a>
+          <a href="#/search?sort=hot">热门</a>
+          <a href="#/weekly">每周必玩</a>
+          <a href="#/queue">探索队列</a>
+          <a href="#/rec">推荐设置</a>
+        </div>
+      </div>
+      <div class="sn-tab sn-drop">类别
+        <div class="sn-menu sn-menu-wide" id="catmenu"></div>
+      </div>
+      <a href="#/fav" class="sn-tab">收藏夹 <span id="favcount"></span></a>
+      <a href="#/queue" class="sn-tab">探索队列</a>
+      <a href="#/rank" class="sn-tab">排行榜</a>
+      <a href="#/ach" class="sn-tab">成就</a>
+    </div>
+    <form class="sn-search" id="searchform" autocomplete="off">
+      <input id="searchbox" type="text" placeholder="搜索" enterkeyhint="search">
+      <button type="submit" aria-label="搜索"></button>
+      <div class="sn-suggest" id="suggest"></div>
+    </form>
+  </div>
+</div>
+
+<main id="page"></main>
+
+<!-- ToyDB 数据库区（#/db/...） -->
+<div id="dbapp" hidden>
+  <div id="dbtop">
+    <div class="wrap top-in">
+      <a class="logo" href="#/db"><span class="logo-svg"></span><b>ToyDB</b></a>
+      <nav class="nav" id="dbnav">
+        <a href="#/db/charts" data-k="charts">排行</a>
+        <a href="#/db/trending" data-k="trending">热度上升</a>
+        <a href="#/db/new" data-k="new">新上线</a>
+        <a href="#/db/updates" data-k="updates">最近更新</a>
+        <a href="#/db/weekly" data-k="weekly">每周必玩</a>
+        <a href="#/db/calendar" data-k="calendar">日历</a>
+        <a href="#/db/tags" data-k="tags">标签</a>
+        <a href="#/db/devs" data-k="devs">开发者</a>
+        <a href="#/db/stats" data-k="stats">统计</a>
+        <a href="#/db/fav" data-k="fav">收藏</a>
+      </nav>
+      <form class="search" id="dbsearch" autocomplete="off">
+        <input id="dbq" type="search" placeholder="搜索 Toy / 开发者 / ID" enterkeyhint="search">
+        <button type="button" class="dice" id="dbdice" title="随机一个 Toy" aria-label="随机"></button>
+      </form>
+    </div>
+  </div>
+  <main id="dbmain" class="wrap"><div class="empty" id="dbload">正在载入数据库…</div></main>
+  <footer id="dbfoot" class="wrap"></footer>
+</div>
+
+<footer id="footer">
+  <div class="f-inner">
+    <div class="f-logo"><span class="logo-svg"></span><b>ToyToy</b></div>
+    <p>ToyToy 是 B 站 Toy 的民间目录，收录 Toy 广场里所有公开的 Toy，方便搜索、收藏和游玩。所有 Toy 归各自作者所有，游玩时会打开 B 站上的原 Toy。</p>
+    <p class="f-small" id="fver"></p>
+  </div>
+</footer>
+
+<!-- 窗口内游玩 -->
+<div id="player" hidden>
+  <div class="pl-bar"><span class="pl-title" id="pltitle"></span><button id="plrot">横屏</button><button id="plfull">在 B 站打开</button><button id="plclose">✕ 退出</button></div>
+  <div class="pl-stage"><iframe id="plframe" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; camera; microphone" allowfullscreen></iframe></div>
+</div>
+
+
+<div id="login" hidden>
+  <div class="lg-top"><span class="logo-svg"></span><b>ToyToy</b></div>
+  <div class="lg-wrap">
+    <!-- 第一步：登录 -->
+    <section class="sl-step" id="slStep1">
+      <h1 class="sl-h1">登录</h1>
+      <div class="sl-panel">
+        <div class="sl-left">
+          <div class="sl-label">使用哔哩哔哩账号登录</div>
+          <div class="sl-acct" id="slAcct"></div>
+          <button class="sl-btn" id="lgbtn">登录</button>
+          <div class="sl-prog" id="slProg" hidden><div class="sl-throb"><i></i><i></i><i></i></div><span id="slProgTxt">正在登录…</span></div>
+          <div class="lg-msg" id="lgmsg"></div>
+          <a class="lg-skip" id="lgskip">不登录，直接进入</a>
+        </div>
+      </div>
+      <div class="sl-foot"><span>第一次来 ToyToy？</span>6000+ 个 B 站 Toy，一个地方搜到、收藏、开玩</div>
+    </section>
+    <!-- 第三步：选择去处 -->
+    <section class="sl-step" id="slStep3" hidden>
+      <h1 class="sl-h1">你想去哪儿？</h1>
+      <div class="go-cards">
+        <a class="go-card" id="goStore"><span class="go-ico go-store"></span><b>商店</b><span>6000+ 个 Toy：搜索、收藏、随机、开玩</span></a>
+        <a class="go-card" id="goDB"><span class="go-ico go-db"></span><b>ToyDB 数据库</b><span>游玩排行、热度上升、每周必玩、数据曲线</span></a>
+      </div>
+      <p class="sl-note">之后随时可以从顶栏的「商店」「ToyDB」来回切换。</p>
+    </section>
+    <!-- 第二步：支持作者 -->
+    <section class="sl-step" id="slStep2" hidden>
+      <h1 class="sl-h1">支持作者</h1>
+      <p class="sl-sub">关注 + 一键三连，获得全部解锁</p>
+      <div class="sl-panel sl-col">
+        <div class="sl-up" id="slUp"></div>
+        <div class="sl-tasks" id="slTasks"></div>
+        <div class="sl-status" id="slStatus">尚未支持</div>
+        <div class="sl-btns">
+          <button class="sl-btn" id="slVerify">验证支持</button>
+          <button class="sl-link" id="slOpen">打开作者主页</button>
+          <button class="sl-link" id="slSkip">暂时不支持</button>
+        </div>
+        <ul class="perks" id="lgperks"></ul>
+        <p class="sl-note" id="slNote">未关注作者时：云存档、排行榜与探索队列不可用。之后也可以在用到这些功能时再支持。</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 关注提示 -->
+<div id="gate" hidden>
+  <div class="gate-box">
+    <button class="gate-x" id="gatex">✕</button>
+    <h3 id="gatetitle"></h3>
+    <div class="gate-author" id="gateauthor"></div>
+    <ul class="perks" id="gateperks"></ul>
+    <div class="gate-msg" id="gatemsg"></div>
+    <div class="gate-btns"><button class="btn-signin" id="gatefollow">前往关注作者</button><button class="btn-blue" id="gatecheck">我已关注，验证</button></div>
+    <a class="gate-later" id="gatelater">以后再说</a>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="js/version.js"></script>
+<script>document.getElementById('ldver').textContent='版本 '+window.TS_VERSION;</script>
+<script src="data/catalog.js"></script>
+<script src="js/toy.js"></script>
+<script src="js/ach.js"></script>
+<script src="js/pick.js"></script>
+<script src="js/recset.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/whatsnew.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body>
+</html>

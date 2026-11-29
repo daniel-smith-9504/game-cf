@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=53199348173824;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+<meta charset="utf-8"><script async src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102f29"><title>扎啤时刻</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#102f29;color:#fff8dd;font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif}body{display:grid;place-items:center;min-height:100dvh;overflow:hidden}.shell{width:min(100%,520px);height:min(100dvh,900px);min-height:480px;position:relative;overflow:hidden;background:#f6dfad;box-shadow:0 12px 60px #071a16}canvas{display:block;width:100%;height:100%;touch-action:manipulation}.hud{position:absolute;inset:0 0 auto;display:flex;align-items:flex-start;justify-content:space-between;padding:clamp(18px,4vh,32px) 22px;pointer-events:none;color:#183f34}.brand small{display:block;font-size:10px;letter-spacing:.25em;font-weight:900}.brand strong{display:block;font-size:25px;letter-spacing:.08em;line-height:1.2}.score{text-align:right}.score span{display:block;font-size:10px;letter-spacing:.22em;font-weight:900}.score b{font-size:38px;line-height:1;font-variant-numeric:tabular-nums}.hint{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;pointer-events:none;color:#f8e6b9;font-size:13px;font-weight:700;letter-spacing:.12em}.hint em{font-style:normal;opacity:.68;font-size:11px;display:block;margin-top:5px}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:25px;background:#112d25a8;backdrop-filter:blur(4px)}.overlay.hidden{display:none}.card{max-height:95%;overflow-y:auto;width:min(100%,350px);text-align:center;background:#fff3d2;color:#193e33;border:2px solid #20483a;border-radius:24px;padding:29px 24px 25px;box-shadow:0 9px 0 #183f34}.tag{display:inline-block;padding:6px 12px;border-radius:99px;background:#f5c04b;font-size:10px;letter-spacing:.18em;font-weight:900}.card h1{font-size:40px;letter-spacing:.08em;margin:10px 0 2px}.card h2{font-size:31px;margin:10px 0 5px}.card p{font-size:14px;line-height:1.8;margin:10px 0 20px;color:#506458}.card button{border:0;border-radius:99px;background:#df5630;color:white;font-size:17px;font-weight:900;letter-spacing:.08em;padding:15px 30px;width:100%;cursor:pointer;box-shadow:0 5px 0 #a63c20}.card button:active{transform:translateY(3px);box-shadow:0 2px 0 #a63c20}.final-score{font-size:54px;font-weight:900;line-height:1;color:#df5630}.final-label{font-size:11px;letter-spacing:.2em;font-weight:800}.record{font-size:12px;color:#758272;margin:8px 0 20px}.mini{font-size:12px!important;margin-bottom:0!important}.flash{position:absolute;left:0;right:0;top:25%;text-align:center;pointer-events:none;font-weight:1000;font-size:28px;color:#fff9df;text-shadow:0 3px #c05128;opacity:0;transition:opacity .12s}.flash.show{opacity:1}.gate-card{max-height:90%;overflow:auto}.gate-card p{margin:8px 0;font-size:13px}.gate-card button{margin-top:8px;padding:12px}.gate-card .secondary{background:#397d62;box-shadow:0 4px 0 #275c48}.gate-card .plain{background:transparent;color:#586c60;box-shadow:none;font-size:13px;padding:9px}.status{background:#f3e4bc;border-radius:12px;padding:10px;font-size:12px;line-height:1.65;text-align:left}.end-actions button+button{margin-top:10px}.end-actions .secondary{background:#397d62;box-shadow:0 5px 0 #275c48}.rank-card{max-height:90%;overflow:auto}.rank-card h2{margin:5px 0}.rank-card button{margin-top:8px;padding:10px}.rank-card .secondary{background:#397d62;box-shadow:0 4px 0 #275c48}.rank-card .plain{background:transparent;box-shadow:none;color:#586c60;font-size:13px}.rank-list{max-height:32vh;overflow:auto;text-align:left;background:#f5e7c4;border-radius:12px;padding:4px 10px}.rank-row{display:flex;gap:8px;align-items:center;border-bottom:1px solid #d9c79f;padding:8px 0;font-size:13px}.rank-row:last-child{border:0}.rank-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.rank-row strong{min-width:30px;color:#b64d2b}.rank-row b{font-variant-numeric:tabular-nums}.rank-note{font-size:12px;color:#506458;line-height:1.5;margin:7px 0}.rank-link{border:0!important;background:transparent!important;color:#396f57!important;box-shadow:none!important;font-size:13px!important;padding:8px!important}@media(max-height:570px){.card{padding:15px 24px}.card h1{font-size:30px}.card p{margin:4px 0 10px}.card h2{margin:4px}.card button{padding:10px}.final-score{font-size:40px}}
+</style></head>
+<body><main class="shell" id="game"><canvas id="canvas" aria-label="扎啤小游戏，点击屏幕让针落下"></canvas><div class="hud"><div class="brand"><small>BEER BREAK CLUB</small><strong>扎啤时刻</strong></div><div class="score"><span>SCORE</span><b id="score">0</b></div></div><div class="flash" id="flash"></div><div class="hint">点击屏幕 · 抛出针<em>扎中 +1　 /　 正中心 +4</em></div><div class="overlay" id="start"><div class="card"><div class="tag">READY FOR A BEER?</div><h1>扎啤时刻</h1><p>啤酒从右往左经过，针从中央抛出。<br>看准时机点击，让啤酒喷出来！<br>扎中得 1 分，正中心得 4 分，<br><b>扎空后可验证关注和三连复活。</b></p><button id="startBtn">开 扎！</button><button class="rank-link" id="startRank">🏆 B 站总榜</button><p class="mini" id="freeStartInfo">点击屏幕或按空格键</p></div></div><div class="overlay hidden" id="end"><div class="card"><div class="tag">GAME OVER</div><h2>这杯扎空啦！</h2><div class="final-label">YOUR SCORE</div><div class="final-score" id="final">0</div><div class="record" id="record"></div><div class="end-actions"><button id="reviveBtn">关注 + 三连，复活</button><button id="againBtn" class="secondary">再来一杯</button><p class="mini" id="freeEndInfo"></p></div><p class="rank-note" id="submitStatus">本局结束后上传成绩</p><button class="rank-link" id="endRank">🏆 查看 B 站总榜</button><p class="mini">瞄准正中心，拿下 4 分！</p></div></div><div class="overlay hidden" id="gate"><div class="card gate-card"><div class="tag">支持一下再继续</div><h2>关注 + 视频三连</h2><p>关注作者，并为指定视频点赞、投 <b>2 枚币</b>、收藏。完成后返回游戏验证。</p><div class="status" id="gateStatus">等待验证</div><button id="videoBtn">站内打开视频</button><button class="secondary" id="checkBtn">验证并继续</button><button class="plain" id="backBtn">返回</button></div></div><div class="overlay hidden" id="rankPanel"><div class="card rank-card"><div class="tag">BILIBILI TOY</div><h2>🏆 总分排行榜</h2><p class="rank-note">按单局最高分排名 · 全站总榜</p><div class="rank-note" id="myRank">我的排名：等待加载</div><div class="rank-list" id="rankRows"></div><div class="rank-note" id="rankStatus">等待加载</div><button class="secondary" id="rankRefresh">刷新榜单</button><button class="secondary" id="rankRetry">重试上传本局成绩</button><button class="plain" id="rankClose">返回游戏</button></div></div></main>
+<script>
+(()=>{'use strict';
+const canvas=document.querySelector('#canvas'), ctx=canvas.getContext('2d'), scoreEl=document.querySelector('#score'), start=document.querySelector('#start'), end=document.querySelector('#end'), flash=document.querySelector('#flash');
+// 填入视频 BV 号后才能启用跳转与核验。视频须为 Toy 作者投稿或参与共创。
+const SUPPORT_VIDEO_ID='BV1s1Wt6UE9a';
+const LEGACY_TRIAL_KEY='beer-toy-first-play-v1', TRIAL_COUNT_KEY='beer-toy-free-starts-v2', FREE_STARTS=3;let trialCount=0,pendingAction='',gateJob=null,lastBackgroundCheck=0;
+try{const saved=localStorage.getItem(TRIAL_COUNT_KEY);trialCount=saved===null?(localStorage.getItem(LEGACY_TRIAL_KEY)==='1'?1:0):(/^[0-3]$/.test(saved)?Number(saved):FREE_STARTS)}catch(e){}
+const gate=document.querySelector('#gate'),gateStatus=document.querySelector('#gateStatus');
+let w=0,h=0,dpr=1, state='ready', score=0, best=0, bottles=[], needle, particles=[], rings=[], last=0, cooldown=0, flashTime=0, shake=0, spawnDistance=0, playTime=0, audio;
+try{best=Number(localStorage.getItem('beerBest'))||0}catch(e){}
+const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function sound(kind){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const t=audio.currentTime;function tone(freq,end,dur,type,volume,delay=0){let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,t+delay);o.frequency.exponentialRampToValueAtTime(end,t+delay+dur);g.gain.setValueAtTime(.0001,t+delay);g.gain.exponentialRampToValueAtTime(volume,t+delay+.012);g.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);o.connect(g);g.connect(audio.destination);o.start(t+delay);o.stop(t+delay+dur+.01)}if(kind==='throw')tone(440,190,.16,'sine',.13);if(kind==='hit'||kind==='perfect'){tone(170,48,.27,'sine',.28);tone(880,220,.23,'triangle',.16);tone(510,170,.32,'sawtooth',.045,.025);if(kind==='perfect'){tone(760,1100,.18,'sine',.15,.08);tone(1100,1500,.25,'sine',.12,.19)}}if(kind==='miss'){tone(220,65,.48,'triangle',.18);tone(140,55,.42,'sine',.13,.08)}}catch(e){}}
+function resize(){const r=canvas.getBoundingClientRect(),oldW=w,oldH=h;w=r.width;h=r.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);if(oldW&&oldH){for(const b of bottles){b.x*=w/oldW;b.width*=w/oldW;b.height*=h/oldH;b.bottom=h*.79;b.top=b.bottom-b.height}if(needle){needle.x*=w/oldW;needle.y*=h/oldH}}}
+function newBottle(x){let width=rand(w*.19,w*.32),height=rand(h*.19,h*.34);return {x,width,height,bottom:h*.79,top:h*.79-height,hit:false,fade:1};}
+function readyNeedle(){return {x:w*.5,y:h*.23,falling:false,t:0,trail:[]}}
+function showFreeStarts(){let left=Math.max(0,FREE_STARTS-trialCount),text=left?'免费开局剩余 '+left+' 次':'免费开局已用完，继续开局需验证关注和三连';document.querySelector('#freeStartInfo').textContent=text;document.querySelector('#freeEndInfo').textContent=text}
+function startGame(){trialCount=Math.min(FREE_STARTS,trialCount+1);try{localStorage.setItem(TRIAL_COUNT_KEY,String(trialCount))}catch(e){}showFreeStarts();score=0;scoreEl.textContent=0;particles=[];rings=[];bottles=[newBottle(w*.82)];spawnDistance=0;playTime=0;needle=readyNeedle();state='playing';cooldown=0;flashTime=0;flash.classList.remove('show');start.classList.add('hidden');end.classList.add('hidden');sound('throw')}
+function drop(){if(state!=='playing'||needle.falling||cooldown>0)return;needle.falling=true;needle.t=0;sound('throw')}
+function finish(){if(state!=='playing')return;state='over';sound('miss');shake=10;document.querySelector('#final').textContent=score;if(score>best){best=score;try{localStorage.setItem('beerBest',best)}catch(e){}}document.querySelector('#record').textContent='最佳纪录  '+best+' 分';showFreeStarts();end.classList.remove('hidden');queueRankScore(score);gateOpen('revive')}
+function spray(x,y,perfect){for(let i=0;i<(perfect?100:70);i++){let angle=rand(-Math.PI,0),speed=rand(80,perfect?520:420);particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-50,life:rand(.4,1.25),r:rand(2,8),color:Math.random()<.53?'#fff7db':Math.random()<.5?'#ffc943':'#ed8b28'})}rings.push({x,y,r:4,life:.5});shake=perfect?16:11;if(navigator.vibrate)navigator.vibrate(perfect?[45,35,65]:45)}
+function hit(b,x,bx){let perfect=Math.abs(x-bx)<=b.width*.12;score+=perfect?4:1;scoreEl.textContent=score;b.hit=true;spray(x,b.top,perfect);sound(perfect?'perfect':'hit');flash.textContent=perfect?'完美！ +4':'扎中！ +1';flash.classList.add('show');flashTime=.8;cooldown=.32;needle=readyNeedle()}
+function update(dt){particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=680*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);rings.forEach(r=>{r.r+=220*dt;r.life-=dt});rings=rings.filter(r=>r.life>0);if(flashTime>0&&(flashTime-=dt)<=0)flash.classList.remove('show');shake=Math.max(0,shake-dt*32);if(state!=='playing')return;cooldown=Math.max(0,cooldown-dt);playTime+=dt;let speed=w*(.23+Math.min(playTime*.0015,.18)),dx=speed*dt;for(const b of bottles){b.prevX=b.x;b.x-=dx;if(b.hit)b.fade-=dt*2.2}spawnDistance+=dx;if(spawnDistance>=w*.68){spawnDistance-=w*.68;bottles.push(newBottle(w+w*.17))}bottles=bottles.filter(b=>b.x+b.width/2>-30&&b.fade>0);
+if(needle.falling){let oldX=needle.x,oldY=needle.y;needle.t+=dt;needle.x=w*.5+w*.17*needle.t;needle.y=h*.23-h*.10*needle.t+h*.90*needle.t*needle.t;needle.trail.push({x:needle.x,y:needle.y});if(needle.trail.length>9)needle.trail.shift();let candidates=[];for(const b of bottles){if(b.hit||oldY>b.top||needle.y<b.top)continue;let f=(b.top-oldY)/(needle.y-oldY),x=oldX+(needle.x-oldX)*f,bx=b.prevX+(b.x-b.prevX)*f;if(Math.abs(x-bx)<=b.width/2-2)candidates.push({b,x,bx,f})}if(candidates.length){candidates.sort((a,b)=>a.f-b.f);let c=candidates[0];hit(c.b,c.x,c.bx)}else if(needle.y>h*.87)finish()}}
+function gateOpen(action){pendingAction=action;gate.classList.remove('hidden');gateStatus.textContent=SUPPORT_VIDEO_ID?'完成关注和三连后返回，点击验证。':'视频 BV 号尚未设置，暂时无法跳转或验证。';if(SUPPORT_VIDEO_ID)void checkGate()}
+function requestStart(){if(trialCount<FREE_STARTS){startGame();return}gateOpen('start')}
+function withTimeout(fn){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('timeout')),10000);Promise.resolve().then(fn).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})})}
+function checkGate(){if(gateJob)return gateJob;if(!/^BV[0-9A-Za-z]{10}$/i.test(SUPPORT_VIDEO_ID)){gateStatus.textContent='视频 BV 号尚未设置，暂时无法验证。';return Promise.resolve(false)}const api=window.toy;if(typeof api?.getAuthorRelation!=='function'||typeof api?.getVideoUserActions!=='function'){gateStatus.textContent='请在 B 站 Toy 内打开并登录，当前环境无法验证。';return Promise.resolve(false)}gateStatus.textContent='正在向 B 站验证…';gateJob=(async()=>{try{let [relation,actions]=await Promise.all([withTimeout(()=>api.getAuthorRelation()),withTimeout(()=>api.getVideoUserActions({videos:[{bvid:SUPPORT_VIDEO_ID}]}))]);let item=Array.isArray(actions?.items)?actions.items.find(v=>typeof v?.bvid==='string'&&v.bvid.toUpperCase()===SUPPORT_VIDEO_ID.toUpperCase()):null;let followed=relation?.status==='ok'&&relation.data?.isFollowing===true, valid=(actions?.status==='ok'||actions?.status==='partial')&&item?.status==='ok',liked=valid&&item.liked===true,coins=valid&&Number.isInteger(item.coinCount)&&item.coinCount>=2,favorite=valid&&item.favorited===true;let ok=followed&&liked&&coins&&favorite;let errors={author_mismatch:'视频不是本游戏作者投稿或共创的视频。',unauthorized:'请先登录 B 站账号。',denied:'未获准读取互动状态。',unsupported:'当前环境不支持验证。',video_not_found:'未找到指定视频。',video_invisible:'视频对当前账号不可见。'};let issue=errors[relation?.status]||errors[item?.status]||errors[actions?.status]||'';gateStatus.textContent=(followed?'✓ 已关注':'○ 关注未通过')+'　'+(liked?'✓ 已点赞':'○ 点赞未通过')+'　'+(coins?'✓ 已投 2 币':'○ 需投 2 币')+'　'+(favorite?'✓ 已收藏':'○ 收藏未通过')+(issue?'　'+issue:'')+(ok?'　验证成功，可点击验证并继续。':'');return ok}catch(e){gateStatus.textContent='验证失败或超时，请检查登录和网络后重试。';return false}finally{gateJob=null}})();return gateJob}
+function openVideo(){if(!/^BV[0-9A-Za-z]{10}$/i.test(SUPPORT_VIDEO_ID)){gateStatus.textContent='视频 BV 号尚未设置，暂时无法跳转。';return}if(typeof window.toy?.navigate!=='function'){gateStatus.textContent='当前环境不支持 B 站站内跳转，请在 B 站 Toy 内打开。';return}try{const result=window.toy.navigate({type:'video',id:SUPPORT_VIDEO_ID});withTimeout(()=>result).then(()=>{gateStatus.textContent='完成关注和三连后返回游戏。'}).catch(()=>{gateStatus.textContent='站内跳转失败，请重试。'})}catch(e){gateStatus.textContent='站内跳转失败，请重试。'}}
+async function confirmGate(){let action=pendingAction;let ok=await checkGate();if(!ok||gate.classList.contains('hidden')||pendingAction!==action)return;gate.classList.add('hidden');if(action==='revive'&&state==='over'){bottles=bottles.filter(b=>b.x-b.width/2>w*.6);needle=readyNeedle();cooldown=.3;state='playing';end.classList.add('hidden')}else if(action==='start'&&(state==='ready'||state==='over'))startGame()}
+function checkOnReturn(){if(gate.classList.contains('hidden')||document.hidden)return;let now=Date.now();if(now-lastBackgroundCheck<1800)return;lastBackgroundCheck=now;void checkGate()}
+let rankPending=null,rankSubmitJob=null,rankLoadJob=null,rankLastLoad=0;
+const rankPanel=document.querySelector('#rankPanel'),rankStatus=document.querySelector('#rankStatus'),submitStatus=document.querySelector('#submitStatus');
+function rankError(e){return Number(e?.code)===307044?'请求太频繁，请稍后再试。':'请在 B 站 Toy 内登录后重试。'}
+function queueRankScore(value){if(!Number.isSafeInteger(value)||value<0)return;rankPending=rankPending===null?value:Math.max(rankPending,value);void submitRank()}
+function submitRank(){if(rankSubmitJob)return rankSubmitJob;if(rankPending===null){submitStatus.textContent='当前没有待上传的成绩。';return Promise.resolve(false)}const api=window.toy;if(typeof api?.submitScore!=='function'){submitStatus.textContent='成绩暂未上传，请在 B 站 Toy 内游玩。';return Promise.resolve(false)}let snapshot=rankPending;submitStatus.textContent='正在上传成绩…';rankSubmitJob=(async()=>{try{let result=await withTimeout(()=>api.submitScore({board:1,score:snapshot}));if(!Number.isSafeInteger(result?.score)||result.score<snapshot)throw Error('invalid score');if(rankPending!==null&&rankPending<=snapshot)rankPending=null;submitStatus.textContent=rankPending===null?'成绩已上传 B 站总榜。':'部分成绩待上传，请在榜单重试。';rankLastLoad=0;return true}catch(e){submitStatus.textContent='成绩暂未上传。'+rankError(e);return false}finally{rankSubmitJob=null}})();return rankSubmitJob}
+function openRank(){rankPanel.classList.remove('hidden');void loadRank(false)}
+function loadRank(force){if(rankLoadJob)return rankLoadJob;if(!force&&rankLastLoad&&Date.now()-rankLastLoad<10000)return Promise.resolve(true);let api=window.toy,rows=document.querySelector('#rankRows'),mine=document.querySelector('#myRank');if(typeof api?.getRankList!=='function'){rows.replaceChildren();rankStatus.textContent='请在 B 站 Toy 中打开，才能查看真实榜单。';mine.textContent='我的排名：暂不可用';return Promise.resolve(false)}rankStatus.textContent='正在加载榜单…';rankLoadJob=(async()=>{try{let [list,my]=await Promise.allSettled([withTimeout(()=>api.getRankList({board:1,period:'all',limit:50})),typeof api.getMyRank==='function'?withTimeout(()=>api.getMyRank({board:1,period:'all'})):Promise.reject(Error('unsupported'))]);rows.replaceChildren();if(list.status==='fulfilled'&&Array.isArray(list.value)){for(const item of list.value){if(!Number.isInteger(item?.rank)||item.rank<1||!Number.isSafeInteger(item.score)||item.score<0||typeof item.nickname!=='string')continue;let row=document.createElement('div'),place=document.createElement('strong'),name=document.createElement('span'),points=document.createElement('b');row.className='rank-row';place.textContent=String(item.rank);name.textContent=item.nickname;points.textContent=item.score+' 分';row.append(place,name,points);rows.append(row)}rankStatus.textContent=rows.children.length?'全站总榜 · 前 50 名':'暂无上榜成绩';rankLastLoad=Date.now()}else rankStatus.textContent='榜单加载失败。'+rankError(list.reason);let info=my.status==='fulfilled'?my.value:null;mine.textContent=typeof info?.ranked==='boolean'?(info.ranked&&Number.isInteger(info.rank)&&Number.isSafeInteger(info.score)?'我的排名：第 '+info.rank+' 名 · '+info.score+' 分':!info.ranked?'我的排名：尚未上榜':'我的排名：暂不可用'):'我的排名：暂不可用';return list.status==='fulfilled'&&Array.isArray(list.value)}catch(e){rankStatus.textContent='榜单加载失败。'+rankError(e);return false}finally{rankLoadJob=null}})();return rankLoadJob}
+function roundRect(x,y,ww,hh,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.stroke()}}
+function draw(){ctx.clearRect(0,0,w,h);ctx.save();if(shake)ctx.translate(rand(-shake,shake),rand(-shake,shake));ctx.fillStyle='#f5dfaf';ctx.fillRect(-10,-10,w+20,h+20);
+// Warm illustrated wall and counter
+ctx.fillStyle='#edd39e';for(let i=0;i<7;i++){ctx.beginPath();ctx.arc((i*97+35)%w,h*.35+(i%3)*43,2,0,7);ctx.fill()}ctx.fillStyle='#e9c98d';ctx.fillRect(0,h*.79,w,h*.21);ctx.fillStyle='#b87043';ctx.fillRect(0,h*.79,w,10);ctx.fillStyle='#8d5037';ctx.fillRect(0,h*.79+10,w,5);
+ctx.fillStyle='#b49a6e';ctx.font='900 10px system-ui';ctx.letterSpacing='2px';ctx.textAlign='center';ctx.fillText('TAKE YOUR BEST SHOT',w/2,h*.18);ctx.letterSpacing='0px';
+// Parabolic trajectory guide
+ctx.strokeStyle='#c4aa76';ctx.setLineDash([3,8]);ctx.lineWidth=2;ctx.beginPath();for(let t=0;t<.82;t+=.04){let gx=w*.5+w*.17*t,gy=h*.23-h*.10*t+h*.90*t*t;if(t===0)ctx.moveTo(gx,gy);else ctx.lineTo(gx,gy)}ctx.stroke();ctx.setLineDash([]);
+for(const b of bottles){ctx.save();ctx.globalAlpha=Math.max(0,b.fade);let x=b.x-b.width/2,y=b.top;ctx.fillStyle='#68452c44';ctx.beginPath();ctx.ellipse(b.x,b.bottom+8,b.width*.66,8,0,0,7);ctx.fill();
+// Mug handle behind glass
+ctx.strokeStyle='#fff3ce';ctx.lineWidth=Math.max(8,b.width*.10);ctx.beginPath();ctx.roundRect(x+b.width*.82,y+b.height*.29,b.width*.35,b.height*.38,12);ctx.stroke();ctx.strokeStyle='#b57532';ctx.lineWidth=2;ctx.stroke();
+roundRect(x,y,b.width,b.height,Math.min(16,b.width*.13),'#e9a823','#a7682a');let grad=ctx.createLinearGradient(x,0,x+b.width,0);grad.addColorStop(0,'#f8cc55');grad.addColorStop(.5,'#e8a52b');grad.addColorStop(1,'#d99023');roundRect(x+5,y+5,b.width-10,b.height-10,10,grad);ctx.fillStyle='#fff1bd55';roundRect(x+b.width*.16,y+25,b.width*.09,b.height*.68,8,'#fff1bd55');roundRect(x+b.width*.7,y+25,b.width*.06,b.height*.68,8,'#fff1bd44');
+ctx.fillStyle='#fff5d5';ctx.beginPath();ctx.ellipse(b.x,y+3,b.width*.5,Math.max(7,b.width*.09),0,0,Math.PI*2);ctx.fill();for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(x+b.width*(.1+i*.2),y+1,Math.max(5,b.width*.095),0,7);ctx.fill()}ctx.fillStyle='#fff8e388';for(let i=0;i<6;i++){let bx=x+b.width*(.17+(i*.137)% .68),by=y+25+((i*47+performance.now()*.018)%Math.max(1,b.height-40));ctx.beginPath();ctx.arc(bx,by,2+i%2,0,7);ctx.fill()}ctx.restore()}
+// Needle, pointed tip at y
+if(needle){let n=needle;if(n.falling){n.trail.forEach((p,i)=>{ctx.fillStyle='rgba(255,255,230,'+(i/n.trail.length*.55)+')';ctx.beginPath();ctx.arc(p.x,p.y,2+i*.5,0,7);ctx.fill()})}ctx.fillStyle='#d85230';roundRect(n.x-7,n.y-48,14,18,6,'#d85230');ctx.fillStyle='#7f9692';ctx.beginPath();ctx.moveTo(n.x-3,n.y-32);ctx.lineTo(n.x+3,n.y-32);ctx.lineTo(n.x+1,n.y-5);ctx.lineTo(n.x,n.y);ctx.lineTo(n.x-1,n.y-5);ctx.closePath();ctx.fill();ctx.fillStyle='#e9f0e5';ctx.fillRect(n.x-2,n.y-31,1,23)}
+rings.forEach(r=>{ctx.globalAlpha=Math.max(0,r.life*2);ctx.strokeStyle='#fff4c1';ctx.lineWidth=5;ctx.beginPath();ctx.arc(r.x,r.y,r.r,0,7);ctx.stroke()});particles.forEach(p=>{ctx.globalAlpha=clamp(p.life*2,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()});ctx.globalAlpha=1;ctx.restore()}
+function frame(t){let dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);draw();requestAnimationFrame(frame)}
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();drop()});document.addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='Enter'){if(e.target.tagName==='BUTTON')return;e.preventDefault();if(!gate.classList.contains('hidden')||!rankPanel.classList.contains('hidden'))return;if(state==='playing')drop();else requestStart()}});document.querySelector('#startBtn').addEventListener('click',requestStart);document.querySelector('#againBtn').addEventListener('click',requestStart);document.querySelector('#reviveBtn').addEventListener('click',()=>gateOpen('revive'));document.querySelector('#videoBtn').addEventListener('click',openVideo);document.querySelector('#checkBtn').addEventListener('click',confirmGate);document.querySelector('#backBtn').addEventListener('click',()=>{pendingAction='';gate.classList.add('hidden')});document.querySelector('#startRank').addEventListener('click',openRank);document.querySelector('#endRank').addEventListener('click',openRank);document.querySelector('#rankRefresh').addEventListener('click',()=>loadRank(true));document.querySelector('#rankRetry').addEventListener('click',()=>{void submitRank().then(()=>{rankStatus.textContent=submitStatus.textContent})});document.querySelector('#rankClose').addEventListener('click',()=>rankPanel.classList.add('hidden'));window.addEventListener('focus',checkOnReturn);document.addEventListener('visibilitychange',checkOnReturn);window.addEventListener('resize',resize);resize();bottles=[newBottle(w*.7)];needle=readyNeedle();showFreeStarts();requestAnimationFrame(frame);
+})();</script><script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body></html>

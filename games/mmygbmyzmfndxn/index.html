@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=58724320541696;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081722">
+<title>倍数导弹 · B站总分版</title>
+<meta name="description" content="拖动瞄准，穿过倍率门，用成倍的弹幕击破对方堡垒。">
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #e8f5fa;
+    --muted: #9eb6c5;
+    --line: #244251;
+    --panel: #0d222e;
+    --blue: #66e7ee;
+    --red: #ff987e;
+    font-family: 'Microsoft YaHei UI', 'PingFang SC', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-width: 300px; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; color: var(--ink); background: radial-gradient(ellipse at 50% 0%, #163444, #081722 66%); }
+  .game-frame { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  button, input { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 2px solid #e4fc9c; outline-offset: 4px; }
+  .game { width: min(100%, 1330px, max(800px, calc((100dvh - 363px) * 1.75 + 32px))); margin: 0 auto; padding: 16px 16px 14px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+  .actions { display: flex; gap: 8px; }
+  .quiet { min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: #112b39; font-size: .875rem; white-space: nowrap; }
+  .quiet:hover { background: #1a3a49; }
+  .battle { position: relative; isolation: isolate; border: 1px solid #365767; border-radius: 16px 16px 0 0; overflow: hidden; background: #102c42; }
+  #world { display: block; width: 100%; height: auto; aspect-ratio: 1120 / 640; touch-action: none; }
+  .campaign { display: flex; justify-content: space-between; align-items: center; gap: 5px 12px; margin: 0 0 8px; color: #bdcfdb; font-size: .83rem; }
+  .campaign label { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .campaign select { min-height: 31px; max-width: 13em; background: #142e3d; color: #e8f5fa; border: 1px solid #395766; border-radius: 6px; padding: 2px 5px; }
+  #mission { text-align: right; }
+  .hud { position: absolute; top: clamp(9px, 1.8vw, 19px); left: clamp(9px, 1.8vw, 19px); right: clamp(9px, 1.8vw, 19px); display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 8px; pointer-events: none; }
+  .life { --side: var(--blue); width: min(100%, 190px); padding: 8px 10px 9px; border: 1px solid #5b879b55; border-radius: 9px; background: #071725db; }
+  .life.enemy { --side: var(--red); justify-self: end; }
+  .life-label { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+  .life-label span:first-child { color: var(--side); }
+  .health-number, output { font-variant-numeric: tabular-nums; }
+  .health-number { color: #d7e6ed; font-size: .8rem; }
+  .track { margin-top: 6px; height: 5px; border-radius: 4px; background: #243a48; overflow: hidden; }
+  .track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--side); transition: width .28s ease-out; }
+  .turn { padding: 7px 11px; text-align: center; background: #071725df; border: 1px solid #5b879b55; border-radius: 9px; color: #d7eaee; font-size: .875rem; font-weight: 600; white-space: nowrap; }
+  .turn small { display: block; margin-bottom: 2px; color: #afc6d3; font-size: .75rem; font-weight: 500; }
+  .multiplier { position: absolute; pointer-events: none; z-index: 1; left: 50%; bottom: 13%; transform: translate(-50%, 7px); padding: 6px 13px; border-radius: 6px; border: 1px solid currentColor; background: #071723ef; color: #f6da86; font-size: clamp(.78rem, 1.7vw, .98rem); font-weight: 700; opacity: 0; transition: opacity .2s, transform .2s; white-space: nowrap; }
+  .multiplier.visible { opacity: 1; transform: translate(-50%, 0); }
+  .controls { display: grid; grid-template-columns: 1fr 1fr minmax(125px, .75fr); align-items: center; gap: 11px clamp(12px, 3vw, 35px); padding: 12px 18px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 15px 15px; background: var(--panel); }
+  .tactics { grid-column: 1 / -1; min-width: 0; }
+  .resources { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 8px; color: #c4d8e2; font-size: .875rem; }
+  .energy { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+  .cells { display: flex; gap: 3px; }
+  .cells i { width: 9px; height: 8px; border: 1px solid #51727e; border-radius: 2px; }
+  .cells i.lit { background: #8de8df; border-color: #8de8df; }
+  .overload { color: #e6ebac; text-align: right; }
+  .opponent-energy { color: #ffb4a2; white-space: nowrap; }
+  .loadout { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 5px; }
+  .option { --accent: #8fe9f1; display: flex; align-items: center; justify-content: space-between; gap: 4px 7px; min-height: 42px; padding: 6px 9px; border: 1px solid #32505f; border-radius: 8px; color: #e5f3f7; background: #112d3a; text-align: left; font-size: .875rem; }
+  .option[data-ammo="drill"] { --accent: #ffca85; }
+  .option[data-ammo="heavy"] { --accent: #ff9c89; }
+  .option[data-ammo="guard"] { --accent: #c5ed9a; }
+  .option:hover:enabled { border-color: var(--accent); }
+  .option[aria-pressed="true"] { border-color: var(--accent); background: #204554; box-shadow: inset 0 -2px var(--accent); }
+  .option:disabled { opacity: .48; cursor: default; }
+  .option b, .option span { white-space: nowrap; }
+  .option span { color: var(--accent); font-size: .76rem; }
+  .option[data-ammo] { flex-wrap: wrap; justify-content: center; gap: 3px 5px; padding: 5px 2px; white-space: nowrap; }
+  .bird-icon { display: block; width: 21px; height: 21px; }
+  .option b { font-size: .81rem; }
+  .option[data-ammo] span { flex-basis: 100%; text-align: center; line-height: 1; }
+  #launch.skill { color: #302313; background: #ffcb82; border-color: #ffe0a8; }
+  #launch.skill:hover { background: #ffdea3; }
+  .result-card button + button { margin-top: 6px; }
+  .ammo-info { margin: 7px 0 0; min-height: 1.35em; color: #adc7d2; font-size: .875rem; }
+  .charge { color: #172e22; background: #c7eb9b; border-color: #e0ffc1; }
+  .charge:hover:not(:disabled) { background: #e0ffc1; }
+  .life.guard { box-shadow: inset 0 0 0 1px #c5ed9a; }
+  .life.guard .health-number { color: #daf5bf; }
+  .rules { margin: 8px 2px 0; color: #bcd3dd; font-size: .875rem; }
+  .rules summary { width: fit-content; cursor: pointer; padding: 3px 0; }
+  .rules ul { margin: 6px 0 0; padding-left: 1.25em; line-height: 1.6; }
+  .control { min-width: 0; }
+  .control label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; color: #c4d8e2; font-size: .875rem; }
+  output { color: var(--blue); font-weight: 700; }
+  input[type=range] { display: block; width: 100%; height: 25px; margin: 2px 0 0; accent-color: var(--blue); cursor: pointer; }
+  input[type=range]:disabled { opacity: .45; cursor: default; }
+  .launch { min-height: 45px; padding: 0 12px; border: 1px solid #b7fcf6; border-radius: 9px; color: #082229; background: #80eee8; font-weight: 800; letter-spacing: .08em; }
+  .launch:hover:not(:disabled) { background: #b9fff8; }
+  .launch:disabled { border-color: #35535f; color: #b3c7ce; background: #1d3945; cursor: default; }
+  .hint { margin: 9px 2px 0; min-height: 21px; display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; color: var(--muted); font-size: .875rem; }
+  .hint span:first-child { color: #c4d8e2; }
+  .result { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; padding: 10px; background: #05131f87; }
+  [hidden] { display: none !important; }
+  .result-card { width: min(100%, 320px); padding: clamp(12px, 3vw, 27px); text-align: center; border: 1px solid #527b90; border-radius: 14px; background: #0a202def; box-shadow: 0 10px 50px #05101cbb; }
+  .result-card h2 { margin: 0 0 6px; color: #a6f6ec; font-size: clamp(1.25rem, 3.5vw, 2rem); }
+  .result-card p { margin: 0 0 12px; color: #c2d8e4; font-size: .9rem; }
+  .result-card button { width: 100%; }
+  .panel-dialog { width: min(calc(100% - 22px), 740px); inset: var(--safe-top) 0 env(safe-area-inset-bottom, 0px); margin: auto; padding: 16px; overflow: auto; color: var(--ink); background: #102834; border: 1px solid #527a89; border-radius: 15px; }
+  .panel-dialog::backdrop { background: #06151ddd; }
+  .panel-head, .scene-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .panel-head h2 { margin: 0; font-size: 1.3rem; }
+  .scene-controls { margin: 13px 0; flex-wrap: wrap; justify-content: flex-start; }
+  .scene-controls label { display: flex; align-items: center; gap: 6px; font-size: .875rem; }
+  .scene-controls select { max-width: 12em; min-height: 38px; padding: 0 9px; color: var(--ink); background: #173747; border: 1px solid #527a89; border-radius: 7px; }
+  #sceneStatus { display: inline-block; min-height: 1.2em; color: #b3d3df; font-size: .875rem; }
+  .game-footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .text-action { white-space: nowrap; margin-top: 7px; padding: 4px 0 4px 4px; border: 0; background: none; color: #b8e8ea; font-size: .875rem; }
+  .text-action:hover { text-decoration: underline; }
+  .sound-dialog { width: min(calc(100% - 22px), 420px); }
+  .sound-preview { display: grid; gap: 10px; margin-top: 14px; }
+  .sound-preview label { display: grid; gap: 6px; color: #d6eaf1; font-size: .9rem; }
+  .sound-preview select { width: 100%; min-height: 40px; padding: 4px 8px; color: #e8f5fa; background: #173747; border: 1px solid #527a89; border-radius: 7px; font: inherit; }
+  .volume-label { display: flex; justify-content: space-between; }
+  .music-controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid #527a8970; }
+  #soundStatus { min-height: 1.2em; margin: 0; font-size: .875rem; color: #b3d3df; }
+  @media (max-width: 690px) {
+    .game { width: 100%; padding: 11px 8px 12px; }
+    .top { margin-bottom: 9px; }
+    .quiet { min-height: 35px; padding: 0 8px; }
+    .hud { top: 6px; left: 6px; right: 6px; }
+    .life { padding: 5px 6px; }
+    .life-label, .turn { font-size: .75rem; }
+    .turn { padding: 4px 6px; }
+    .turn small { font-size: .68rem; margin: 0; }
+    .track { margin-top: 4px; height: 4px; }
+    .controls { grid-template-columns: 1fr 1fr; padding: 10px; gap: 6px 13px; }
+    .controls > .launch { grid-column: 1 / -1; min-height: 42px; }
+    .loadout { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .option { min-height: 44px; }
+    .hint { padding: 0 2px; }
+    .keys { display: none; }
+  }
+  @media (max-width: 380px) { .health-number { font-size: .72rem; } .hud { gap: 4px; } }
+  @media (max-width: 430px) { .cells { display: none; } .resources { gap: 6px; } }
+  @media (max-width: 600px) and (orientation: portrait) {
+    #world { height: clamp(230px, 33svh, 440px); aspect-ratio: auto; }
+  }
+  @media (max-width: 430px) and (max-height: 750px) and (orientation: portrait) {
+    .game { padding-top: 8px; }
+    .top, .campaign { margin-bottom: 5px; }
+    #world { height: clamp(190px, 29svh, 226px); }
+    .controls { gap: 4px 12px; padding: 7px 9px; }
+    .option { min-height: 41px; }
+    .bird-icon { width: 18px; height: 18px; }
+    .ammo-info { margin-top: 5px; font-size: .81rem; }
+    .control input { height: 21px; }
+    .controls > .launch { min-height: 39px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+</style>
+<link rel="stylesheet" href="ranking.css">
+<link rel="stylesheet" href="landscape.css">
+</head>
+<body>
+<section class="landscape-prompt" role="status">
+  <span class="rotate-device" aria-hidden="true"></span>
+  <h1>请横屏游玩</h1>
+  <p>将手机横过来即可继续。</p>
+</section>
+<div class="game-frame" id="gameFrame">
+<main class="game" aria-label="倍数导弹">
+  <header class="top" aria-label="游戏工具栏">
+    <div class="campaign"><label><span>关卡</span> <select id="levelSelect" aria-label="选择关卡" disabled></select></label></div>
+  <section class="score-strip" aria-label="关卡总分">
+    <div><span>总分</span> <output id="campaignTotal">0</output><small id="campaignScope">本机</small></div>
+    <button type="button" class="quiet" id="rankOpen">总分榜</button>
+  </section>
+    <div class="actions">
+      <button type="button" class="quiet" id="sceneOpen">换景</button>
+      <button type="button" class="quiet" id="sound" aria-pressed="true">音效开</button>
+      <button type="button" class="quiet" id="reset">重开</button>
+      <button type="button" class="quiet" id="fullscreen" aria-pressed="false" hidden>全屏</button>
+    </div>
+  </header>
+  <div class="workspace">
+  <section class="battle" aria-label="山谷战场">
+    <canvas id="world" width="1120" height="640" tabindex="0" aria-label="山谷战场。按住左侧弹弓里的小鸟，向左下拉，松手发射。也可使用下方的角度、力度和发射控件。">此游戏需要支持 Canvas 的浏览器。</canvas>
+    <div class="hud">
+      <div class="life" id="playerLife">
+        <div class="life-label"><span>我方堡垒</span><span class="health-number" id="playerHealth">100</span></div>
+        <div class="track" aria-hidden="true"><i id="playerBar"></i></div>
+      </div>
+      <div class="turn"><small id="round">第 1 回合</small><span id="phase" role="status">我方瞄准</span></div>
+      <div class="life enemy" id="enemyLife">
+        <div class="life-label"><span id="pigCount">野猪</span><span class="health-number" id="enemyHealth">100</span></div>
+        <div class="track" aria-hidden="true"><i id="enemyBar"></i></div>
+      </div>
+    </div>
+    <div class="multiplier" id="multiplier" role="status"></div>
+    <div class="result" id="result" hidden>
+      <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle" aria-describedby="resultInfo">
+        <h2 id="resultTitle"></h2><p id="resultInfo"></p>
+        <p id="runScore"></p>
+        <button type="button" class="launch" id="nextLevel" hidden>下一关</button>
+        <button type="button" class="launch" id="again">再来一局</button>
+      </div>
+    </div>
+  </section>
+  <aside class="side-panel" aria-label="战术控制">
+  <div class="controls">
+    <div class="tactics">
+      <div class="resources">
+        <div class="energy"><span>能量</span><span class="cells" id="energyCells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><output id="energyValue">3 / 6</output></div>
+        <span class="opponent-energy" id="enemyEnergy">对方能量 3</span>
+        <span class="overload" id="overload"></span>
+        <span id="mission" role="status"></span>
+      </div>
+      <div class="score-progress"><span id="clearedCount">0/12 关</span><span id="birdsUsed">用鸟 0</span><button type="button" class="text-action" id="birdGateOpen" aria-haspopup="dialog">解锁鸟种</button></div>
+      <div class="loadout" id="loadout" role="group" aria-label="选择鸟或架盾"></div>
+      <p class="ammo-info" id="ammoInfo"></p>
+      <p class="hint"><span id="hint">按住左侧小鸟，向左下拉，松手发射。</span><span class="keys">方向键调节角度与力度 · 空格发射</span></p>
+      <footer class="game-footer"><details class="rules"><summary>战术规则</summary><ul>
+        <li>蓝鸟克冰、黄鸟克木、黑鸟克石。木板会开裂，冰块容易碎，石块会让弱弹弹开。打掉支撑后，上方方块会落下。</li>
+        <li>每轮开始回复 1 点能量，上限 6 点。架盾放弃本轮发射，立刻回复 2 点并获得 18 点临时护盾。</li>
+        <li>倍率门复制同种鸟。过门前后都能点战场、按空格或点技能钮，让当前鸟群发动一次技能。</li>
+        <li>每回合切换过载门，倍率提高一半。部分门会移动，同一弹幕可以串不同的门。</li>
+        <li>同一轮集中命中越多，复制鸟的后续单次伤害越低。后期猪群还会周期性补盾。</li>
+        <li>在回合上限内击倒所有猪。可直接命中，也能拆掉立柱，让楼板和猪一起坠落。</li>
+        <li id="levelTip"></li>
+      </ul></details><button type="button" class="text-action" id="soundOpen">试听音效</button></footer>
+    </div>
+    <div class="control"><label for="angle">角度 <output id="angleValue" for="angle">25°</output></label><input id="angle" type="range" min="7" max="80" value="25"></div>
+    <div class="control"><label for="power">力度 <output id="powerValue" for="power">78%</output></label><input id="power" type="range" min="24" max="100" value="78"></div>
+    <button type="button" id="launch" class="launch" disabled>载入中</button>
+  </div>
+  </aside>
+  </div>
+</main>
+</div>
+<dialog class="panel-dialog" id="sceneDialog" aria-labelledby="sceneTitle">
+  <div class="panel-head"><h2 id="sceneTitle">战场背景</h2><button type="button" class="quiet" id="sceneClose">关闭</button></div>
+  <div class="scene-controls">
+    <label>战场 <select id="sceneSelect"></select></label>
+    <span id="sceneStatus" role="status"></span>
+  </div>
+</dialog>
+<dialog class="panel-dialog sound-dialog" id="soundDialog" aria-labelledby="soundTitle">
+  <div class="panel-head"><h2 id="soundTitle">音效试听</h2><button type="button" class="quiet" id="soundClose">关闭</button></div>
+  <div class="sound-preview">
+    <label>音效 <select id="soundCue"></select></label>
+    <label><span class="volume-label">音量 <output id="soundVolumeValue" for="soundVolume">68%</output></span><input id="soundVolume" type="range" min="0" max="100" value="68"></label>
+    <button type="button" class="launch" id="soundPlay">播放</button>
+    <p id="soundStatus" role="status"></p>
+    <div class="music-controls">
+      <label><span class="volume-label">背景音乐 <output id="musicVolumeValue" for="musicVolume">40%</output></span><input id="musicVolume" type="range" min="0" max="100" value="40"></label>
+      <button type="button" class="quiet" id="musicToggle" aria-pressed="true">音乐开</button>
+    </div>
+  </div>
+</dialog>
+<dialog class="panel-dialog rank-dialog" id="rankDialog" aria-labelledby="rankTitle">
+  <div class="panel-head"><h2 id="rankTitle">关卡总分榜</h2><button type="button" class="quiet" id="rankClose">关闭</button></div>
+  <div class="rank-overview">
+    <div><label>成绩来源 <select id="rankSource"><option value="current">当前总分</option><option value="local">本机成绩</option></select></label><strong id="rankTotal">0</strong></div>
+    <div><span>通关</span><strong id="rankClear">0/12</strong></div>
+  </div>
+  <p class="rank-rule">每关取最高分。通关得 10,000 分，剩余血量每点加 60 分。用鸟奖励按（70 − 发射鸟数）× 100 计算，最低 0 分。倍率复制和技能分身不计用鸟。</p>
+  <div class="rank-levels" id="rankLevels" aria-label="各关最高分"></div>
+  <div class="rank-heading"><h3>本 Toy 总榜</h3><button type="button" class="quiet" id="rankRefresh">刷新</button></div>
+  <p class="rank-message" id="rankStatus" role="status"></p>
+  <p class="rank-message" id="rankMine"></p>
+  <ol class="rank-list" id="rankList"></ol>
+  <p class="rank-message" id="rankSync" role="status"></p>
+  <button type="button" class="quiet" id="rankRetry" hidden>重试同步</button>
+</dialog>
+<dialog class="panel-dialog bird-gate" id="birdGateDialog" aria-labelledby="birdGateTitle">
+  <div class="panel-head"><h2 id="birdGateTitle">解锁全部小鸟</h2><button type="button" class="quiet" id="birdGateClose">关闭</button></div>
+  <p>普通红鸟默认可用。完成以下条件，解锁其余 7 种小鸟。</p>
+  <ul class="bird-gate-checklist" aria-label="解锁条件">
+    <li data-condition="liked"><span>点赞视频</span><output>待核验</output></li>
+    <li data-condition="coins"><span>给视频投 2 币</span><output>待核验</output></li>
+    <li data-condition="favorited"><span>收藏视频</span><output>待核验</output></li>
+    <li data-condition="following"><span>关注 Toy 作者</span><output>待核验</output></li>
+  </ul>
+  <p>在视频页长按点赞一键三连，确认已投 2 币。也可用 Toy 顶部的关注按钮关注作者。</p>
+  <div class="bird-gate-actions">
+    <button type="button" class="launch" id="birdGateVideo">前往视频一键三连</button>
+    <button type="button" class="quiet" id="birdGateCheck">检查解锁</button>
+  </div>
+  <p id="birdGateStatus" role="status">等待核验。</p>
+</dialog>
+<script src="assets/catalog.js"></script>
+<script src="campaign.js"></script>
+<script src="blocks.js"></script>
+<script src="sound.js"></script>
+<script src="toy-bridge.js"></script>
+<script src="ranking.js"></script>
+<script src="bird-access.js"></script>
+<script src="display.js"></script>
+<script src="game.js"></script>
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body>
+</html>

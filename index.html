@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B站 Toy 游戏合集</title>
+<style>
+  :root{--bg:#0b0d12;--card:#151922;--line:#232936;--txt:#e8ecf4;--sub:#8b94a7;--acc:#00aeec}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#182130 0,var(--bg) 60%);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  header{max-width:1240px;margin:0 auto;padding:48px 24px 18px}
+  h1{margin:0 0 8px;font-size:30px;letter-spacing:.5px}
+  .sub{color:var(--sub);font-size:14px}
+  .tools{display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap}
+  input{flex:1;min-width:220px;background:var(--card);border:1px solid var(--line);color:var(--txt);
+    border-radius:10px;padding:12px 14px;font-size:14px;outline:none}
+  input:focus{border-color:var(--acc)}
+  .count{color:var(--sub);font-size:13px;white-space:nowrap}
+  main{max-width:1240px;margin:0 auto;padding:10px 24px 64px;display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:18px}
+  a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;text-decoration:none;color:inherit;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+  a.card:hover{transform:translateY(-3px);border-color:#2f3b4f;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .cover{aspect-ratio:4/3;background:#0f131b center/cover no-repeat;display:flex;align-items:center;justify-content:center;
+    color:#3b465a;font-size:13px}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
+  .body{padding:12px 14px 14px}
+  .t{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .d{color:var(--sub);font-size:12px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
+  .a{color:#5f6b80;font-size:12px;margin-top:8px}
+  footer{max-width:1240px;margin:0 auto;padding:0 24px 40px;color:#5f6b80;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <h1>B站 Toy 游戏合集</h1>
+  <div class="sub">共 45 款游戏 · 已去除三连/关注检测 · 全部资源本地化</div>
+  <div class="tools">
+    <input id="q" placeholder="搜索游戏名称…" autocomplete="off">
+    <div class="count" id="count"></div>
+  </div>
+</header>
+<main id="grid"></main>
+<footer>点击任意卡片进入游戏。若直接以 file:// 打开，部分浏览器会限制本地脚本，建议用任意静态服务器预览。</footer>
+<script>
+const ITEMS = [{"slug": "mmyjxqfltz", "title": "夹小球分裂挑战", "cover": "games/mmyjxqfltz/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyzzsygptdwin10zd", "title": "这只是一个普通的win10，真的", "cover": "games/mmyzzsygptdwin10zd/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyhcbbb", "title": "合成冰冰冰", "cover": "games/mmyhcbbb/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmywgxtwgq", "title": "万梗小跳蛙钢琴", "cover": "games/mmywgxtwgq/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmygbmyzmfndxn", "title": "根本没有这么愤怒的小鸟", "cover": "games/mmygbmyzmfndxn/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyxtwdbjs", "title": "小跳蛙挡板竞速", "cover": "games/mmyxtwdbjs/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyzshztkdd", "title": "咒术回战坦克动荡", "cover": "games/mmyzshztkdd/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmybzzbmhmnq", "title": "B站直播盲盒模拟器", "cover": "games/mmybzzbmhmnq/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmygbmyzmsdsjz", "title": "根本没有这么爽的三角洲", "cover": "games/mmygbmyzmsdsjz/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmysnsbswtw", "title": "宿傩杀不死五条悟", "cover": "games/mmysnsbswtw/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmymsxyzxsckw", "title": "粉丝小宇宙 · 像素抽卡屋", "cover": "games/mmymsxyzxsckw/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyzsyg", "title": "再刷一个", "cover": "games/mmyzsyg/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmygbmyzydtytsxb", "title": "根本没有这样的跳一跳（烧心版）", "cover": "games/mmygbmyzydtytsxb/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyylnszypzdnw", "title": "原来你是这样膨胀的奶娃", "cover": "games/mmyylnszypzdnw/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyxgjzs16gjzl", "title": "峡谷抉择 · S16 冠军之路", "cover": "games/mmyxgjzs16gjzl/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmygzbz", "title": "滚走B站", "cover": "games/mmygzbz/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyctpzdz2nmcs", "title": "词条拼装大战2", "cover": "games/mmyctpzdz2nmcs/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmy10wfssccc", "title": "10万粉丝失常冲刺", "cover": "games/mmy10wfssccc/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyjhmrthmnq", "title": "极寒末世囤货模拟器", "cover": "games/mmyjhmrthmnq/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyrlyzcx", "title": "人类验证程序", "cover": "games/mmyrlyzcx/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyqpldwzq", "title": "棋牌乱斗五子棋", "cover": "games/mmyqpldwzq/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyyyxft", "title": "友谊小法庭|后会友期", "cover": "games/mmyyyxft/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyctpzdz", "title": "词条拼装大战 · 无限荒野", "cover": "games/mmyctpzdz/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyzpsk", "title": "扎啤时刻", "cover": "games/mmyzpsk/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmy-wangenqiu", "title": "万梗球", "cover": "games/mmy-wangenqiu/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmywhdwlln", "title": "我画地为牢啊厉娜", "cover": "games/mmywhdwlln/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmywgtf", "title": "万梗塔防", "cover": "games/mmywgtf/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "yfptdxlwj", "title": "一份普通的心理问卷", "cover": "games/yfptdxlwj/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmykknmc", "title": "坤坤的柠檬茶节拍铺 · 夜市派对", "cover": "games/mmykknmc/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmy-fatfish-earth", "title": "大肥鱼入侵地球：赛博鱼灾模拟器", "cover": "games/mmy-fatfish-earth/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmydfydzr", "title": "大肥鱼打主人", "cover": "games/mmydfydzr/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmyygptddzmy", "title": "一个普通的电子木鱼", "cover": "games/mmyygptddzmy/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmy2048", "title": "2048", "cover": "games/mmy2048/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmydfycxmf", "title": "大肥鱼吃小米饭", "cover": "games/mmydfycxmf/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mmylcqwhdabls", "title": "潦草青蛙和大便老鼠", "cover": "games/mmylcqwhdabls/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mowangecao", "title": "魔丸割草", "cover": "games/mowangecao/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "Physics", "title": "物理模拟器", "cover": "games/Physics/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "toytoy", "title": "ToyToy平台", "cover": "games/toytoy/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "WLI", "title": "物理实验器（初中）", "cover": "games/WLI/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "worldconquer", "title": "抢地盘之无尽远征(rogue模式)", "cover": "games/worldconquer/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "OwWrGZ7khDfig8HV", "title": "小球对战", "cover": "games/OwWrGZ7khDfig8HV/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "mUkdMZw0U2ejkJIW", "title": "B站模拟器", "cover": "games/mUkdMZw0U2ejkJIW/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "liuxiaoyan-action", "title": "刘晓艳行动", "cover": "games/liuxiaoyan-action/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "exponential-fist", "title": "指数世界", "cover": "games/exponential-fist/cover-poster.jpg", "author": "", "desc": ""}, {"slug": "pvz_perf", "title": "植物大战僵尸", "cover": "games/pvz_perf/cover-poster.jpg", "author": "", "desc": ""}];
+const grid = document.getElementById('grid');
+const q = document.getElementById('q');
+const count = document.getElementById('count');
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function render(list){
+  grid.innerHTML = list.map(t=>`
+    <a class="card" href="games/${encodeURIComponent(t.slug)}/index.html">
+      <div class="cover">${t.cover?`<img src="${esc(t.cover)}" loading="lazy" alt="">`:'暂无封面'}</div>
+      <div class="body">
+        <div class="t">${esc(t.title)}</div>
+        <div class="d">${esc(t.desc||'')}</div>
+        ${t.author?`<div class="a">UP主：${esc(t.author)}</div>`:''}
+      </div>
+    </a>`).join('');
+  count.textContent = `${list.length} / ${ITEMS.length}`;
+}
+q.addEventListener('input', ()=>{
+  const k = q.value.trim().toLowerCase();
+  render(k? ITEMS.filter(t=>t.title.toLowerCase().includes(k)||t.slug.toLowerCase().includes(k)) : ITEMS);
+});
+render(ITEMS);
+</script>
+</body>
+</html>
