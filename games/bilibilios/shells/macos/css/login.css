@@ -1,0 +1,52 @@
+/* ===========================================================
+   macOS · 开机 / 登录 / 锁定 / 睡眠 / 电源对话框
+   =========================================================== */
+.os-macos .mx-boot { position: absolute; inset: 0; z-index: 50000; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .6s; }
+.os-macos .mx-boot.mx-out { opacity: 0; pointer-events: none; }
+.os-macos .mx-boot-logo { color: #fff; margin-top: -40px; }
+.os-macos .mx-boot-logo svg { width: 112px; height: 112px; }
+.os-macos .mx-boot-bar { width: 200px; height: 5px; border-radius: 3px; margin-top: 64px; background: rgba(255, 255, 255, .26); overflow: hidden; }
+.os-macos .mx-boot-bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .45s ease-out; }
+
+.os-macos .mx-login { position: absolute; inset: 0; z-index: 45000; overflow: hidden; color: #fff; opacity: 0; transition: opacity .5s; }
+.os-macos .mx-login.mx-in { opacity: 1; }
+.os-macos .mx-login.mx-out { opacity: 0; transform: scale(1.04); transition: opacity .55s, transform .6s; pointer-events: none; }
+.os-macos .mx-login { background: #355; }
+/* will-change：单独一层，模糊交给合成器做（WebKit 用 GPU 滤镜），时钟每秒刷新、输入密码时不用重新软件模糊整张壁纸 */
+.os-macos .mx-login-bg { position: absolute; inset: -110px; background: center / cover; filter: blur(26px) saturate(125%) brightness(.86); will-change: transform; }
+.os-macos:not(.mx-in-desktop) .mx-menubar, .os-macos:not(.mx-in-desktop) .mx-docklayer, .os-macos:not(.mx-in-desktop) .mx-desktop { visibility: hidden; }
+.os-macos .mx-login-lock .mx-login-bg { filter: blur(30px) saturate(120%) brightness(.8); }
+.os-macos .mx-login-status { position: absolute; top: 6px; right: 14px; display: flex; align-items: center; gap: 16px; font-size: 13px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.os-macos .mx-login-status svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.os-macos .mx-login-clock { position: absolute; left: 0; right: 0; top: 7%; text-align: center; text-shadow: 0 1px 12px rgba(0, 0, 0, .12); }
+.os-macos .mx-login-date { font-size: 22px; font-weight: 600; opacity: .9; letter-spacing: .01em; }
+.os-macos .mx-login-time { font-size: 108px; font-weight: 700; line-height: 1.02; letter-spacing: -.02em; font-feature-settings: "tnum"; opacity: .92; font-family: "SF Pro Rounded", -apple-system, "OSSim Inter", sans-serif; }
+.os-macos .mx-login-user { position: absolute; left: 0; right: 0; bottom: 13%; display: flex; flex-direction: column; align-items: center; }
+.os-macos .mx-login-avatar { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; box-shadow: 0 2px 10px rgba(0, 0, 0, .22); }
+.os-macos .mx-login-avatar svg { width: 100%; height: 100%; }
+.os-macos .mx-login-name { margin-top: 10px; font-size: 15px; font-weight: 600; text-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.os-macos .mx-login-field { position: relative; margin-top: 12px; width: 168px; height: 30px; border-radius: 15px; background: rgba(255, 255, 255, .24); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .35); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); display: flex; align-items: center; }
+.os-macos .mx-login-field input { width: 100%; height: 100%; border: 0; outline: none; background: transparent; color: #fff; text-align: center; font-size: 13px; padding: 0 28px; letter-spacing: .1em; }
+.os-macos .mx-login-field input::placeholder { color: rgba(255, 255, 255, .72); letter-spacing: 0; }
+.os-macos .mx-login-go { position: absolute; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(255, 255, 255, .25); opacity: 0; transition: opacity .15s; }
+.os-macos .mx-login-field.mx-has .mx-login-go { opacity: 1; }
+.os-macos .mx-login-spin { position: absolute; right: 7px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .3); border-top-color: #fff; display: none; animation: macos-spin .7s linear infinite; }
+.os-macos .mx-login-field.mx-busy .mx-login-spin { display: block; }
+.os-macos .mx-login-field.mx-busy .mx-login-go { display: none; }
+.os-macos .mx-login-field.mx-shake { animation: macos-shake .45s; }
+.os-macos .mx-login-hint { margin-top: 10px; height: 16px; font-size: 12px; opacity: .85; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.os-macos .mx-login-power { position: absolute; left: 0; right: 0; bottom: 3.2%; display: flex; justify-content: center; gap: 46px; }
+.os-macos .mx-login-power button { border: 0; background: transparent; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); padding: 0; }
+.os-macos .mx-login-power button span { width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .2); display: flex; align-items: center; justify-content: center; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.os-macos .mx-login-power button:hover span { background: rgba(255, 255, 255, .32); }
+
+/* 进入桌面时的轻微缩放 */
+.os-macos .mx-stage.mx-arrive { animation: macos-arrive .8s cubic-bezier(.2, .8, .3, 1); }
+@keyframes macos-arrive { from { transform: scale(1.05); filter: blur(6px); opacity: .4; } to { transform: none; filter: none; opacity: 1; } }
+
+.os-macos .mx-sleep { position: absolute; inset: 0; z-index: 60000; background: #000; opacity: 0; transition: opacity .6s; }
+.os-macos .mx-sleep.mx-in { opacity: 1; }
+
+/* 电源对话框图标 */
+.os-macos .mx-pw-icon { width: 64px; height: 64px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(180deg, #8e8e93, #636366); box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .15), 0 2px 6px rgba(0, 0, 0, .2); }
+.os-macos .mx-pw-icon svg { width: 34px; height: 34px; }

@@ -1,0 +1,69 @@
+/* ===========================================================
+   iOS · services.css —— 通知横幅、灵动岛里的实时活动（音乐 / 计时器 / 通话）
+   =========================================================== */
+.os-ios .ios-banner-layer { pointer-events: none; }
+.os-ios .ios-banner { position: absolute; left: 8px; right: 8px; top: calc(var(--ios-sat) - 4px); pointer-events: auto; transform: translateY(-140%); transition: transform .5s cubic-bezier(.3,1.15,.5,1); }
+.os-ios .ios-banner.on { transform: none; }
+.os-ios .ios-banner .ios-notif { box-shadow: 0 8px 30px rgba(0,0,0,.18); background: rgba(245,245,245,.78); }
+.os-ios.ios-dark .ios-banner .ios-notif { background: rgba(40,40,40,.78); }
+
+.os-ios .ios-island .isl-timer-ic, .os-ios .ios-island .isl-call-ic { display: flex; align-items: center; }
+.os-ios .ios-island .isl-timer-t { color: #ff9f0a; font-size: 15px; font-weight: 600; }
+.os-ios .ios-island .isl-call-t { color: #30d158; font-size: 15px; font-weight: 600; }
+/* 音乐展开 */
+.os-ios .isl-mu { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+.os-ios .isl-mu-top { display: flex; align-items: center; gap: 12px; }
+.os-ios .isl-mu-art { width: 52px; height: 52px; border-radius: 12px; background-size: cover; flex: none; }
+.os-ios .isl-mu-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.os-ios .isl-mu-t b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .isl-mu-t span { font-size: 15px; color: rgba(255,255,255,.6); }
+.os-ios .isl-mu-bar { display: flex; align-items: center; gap: 10px; font-size: 12px; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+.os-ios .isl-mu-track { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.22); overflow: hidden; }
+.os-ios .isl-mu-track i { display: block; height: 100%; background: #fff; border-radius: 3px; }
+.os-ios .isl-mu-ctl { display: flex; justify-content: center; gap: 46px; align-items: center; }
+.os-ios .isl-mu-ctl button { display: flex; cursor: pointer; transition: transform .15s; }
+.os-ios .isl-mu-ctl button:active { transform: scale(.85); }
+/* 计时器展开 */
+.os-ios .isl-tm { display: flex; align-items: center; justify-content: space-between; height: 100%; margin-top: -4px; }
+.os-ios .isl-tm-l { display: flex; gap: 10px; }
+.os-ios .isl-tm-b { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.os-ios .isl-tm-b.pause { background: rgba(255,159,10,.28); }
+.os-ios .isl-tm-b.x { background: rgba(255,255,255,.22); }
+.os-ios .isl-tm-r { display: flex; flex-direction: column; align-items: flex-end; color: #ff9f0a; }
+.os-ios .isl-tm-r span { font-size: 13px; font-weight: 500; }
+.os-ios .isl-tm-r b { font-size: 40px; font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: -.5px; }
+
+/* ---------- 响铃：锁屏全屏闹钟 ---------- */
+.os-ios .ios-alarm-full { display: none; color: #fff; touch-action: none; }
+.os-ios .ios-alarm-full.on { display: block; animation: ios-fade-in .35s; }
+.os-ios .ios-alarm-full .af-bg { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 30%, rgba(255,149,0,.28), rgba(0,0,0,.2) 60%), rgba(10,10,14,.55); -webkit-backdrop-filter: blur(30px) saturate(140%); backdrop-filter: blur(30px) saturate(140%); }
+.os-ios .ios-alarm-full .af-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: calc(var(--ios-sat) + 40px); }
+.os-ios .ios-alarm-full .af-kind { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; opacity: .9; }
+.os-ios .ios-alarm-full .af-time { font-size: min(110px, calc(var(--ios-w) * .28)); font-weight: 600; letter-spacing: -3px; line-height: 1.05; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.os-ios .ios-alarm-full .af-label { font-size: 22px; font-weight: 500; opacity: .85; margin-top: 2px; }
+.os-ios .ios-alarm-full .af-btns { position: absolute; left: 0; right: 0; bottom: calc(var(--ios-sab) + 40px); display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.os-ios .ios-alarm-full .af-big { width: min(300px, calc(100% - 64px)); height: 64px; border-radius: 32px; background: #ff9f0a; color: #fff; font-size: 22px; font-weight: 600; cursor: pointer; animation: ios-pulse-o 1.6s ease-in-out infinite; }
+.os-ios .ios-alarm-full .af-stop { width: min(300px, calc(100% - 64px)); height: 56px; border-radius: 28px; background: rgba(255,255,255,.22); color: #fff; font-size: 20px; font-weight: 600; cursor: pointer; -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.os-ios .ios-alarm-full button:active { transform: scale(.96); }
+@keyframes ios-pulse-o { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,159,10,.55); } 50% { box-shadow: 0 0 0 12px rgba(255,159,10,0); } }
+/* ---------- 响铃：灵动岛展开 ---------- */
+.os-ios .isl-ring { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+.os-ios .isl-ring-t { display: flex; align-items: center; gap: 12px; }
+.os-ios .isl-ring-ic { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,159,10,.22); display: flex; align-items: center; justify-content: center; flex: none; animation: ios-ring-shake .5s ease-in-out infinite; }
+@keyframes ios-ring-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+.os-ios .isl-ring-t div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.os-ios .isl-ring-t small { font-size: 13px; color: #ff9f0a; font-weight: 600; }
+.os-ios .isl-ring-t b { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .isl-ring-t em { font-style: normal; font-size: 30px; font-weight: 300; color: #ff9f0a; font-variant-numeric: tabular-nums; }
+.os-ios .isl-ring-b { display: flex; gap: 10px; }
+.os-ios .isl-ring-b button { flex: 1; height: 44px; border-radius: 22px; background: rgba(255,255,255,.2); color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; }
+.os-ios .isl-ring-b button.o { background: #ff9f0a; }
+/* 夜览 / 原彩暖色层、始终显示、按钮形状 */
+.os-ios .ios-warm { background: #ff8a1c; mix-blend-mode: multiply; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.os-ios .ios-aod { background: radial-gradient(120% 80% at 50% 30%, #12131a, #000); color: rgba(255,255,255,.55); display: none; flex-direction: column; align-items: center; padding-top: calc(var(--ios-sat) + 54px); cursor: pointer; }
+.os-ios .ios-aod.on { display: flex; animation: ios-fade-in .5s; }
+.os-ios .ios-aod .aod-date { font-size: 21px; font-weight: 600; }
+.os-ios .ios-aod .aod-time { font-size: min(110px, calc(var(--ios-w) * .29)); font-weight: 600; letter-spacing: -3px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.os-ios.ios-btn-shapes .ios-btn:not(.is-icon):not(:has(svg)) { text-decoration: underline; text-underline-offset: 3px; }
+.os-ios .isl-silent.on-w { background: #fff; } .os-ios .isl-silent.on-w svg path { fill: #000; }
+.os-ios .isl-silent.on-f { background: #5e5ce6; }

@@ -1,0 +1,145 @@
+/* ===========================================================
+   OSSim 图片编辑引擎 · imaging.css —— 布局与通用部件（全部在 .ossim-imaging 之下）
+   配色/圆角/字体由 skins.css 里的 .oi-skin-<skin> 设置 CSS 变量
+   =========================================================== */
+.ossim-imaging {
+  --oi-font: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --oi-bar: #f3f3f3; --oi-panel: #fafafa; --oi-stage: #e6e6e6; --oi-fg: #1b1b1b; --oi-fg2: rgba(0,0,0,.6);
+  --oi-line: rgba(0,0,0,.12); --oi-hover: rgba(0,0,0,.06); --oi-sel: rgba(0,0,0,.08); --oi-btn: #fff;
+  --oi-accent: #0067c0; --oi-on-accent: #fff; --oi-track: rgba(0,0,0,.2); --oi-thumb: #fff;
+  --oi-r: 6px; --oi-rb: 4px; --oi-rp: 8px; --oi-chip: rgba(0,0,0,.05); --oi-shadow: 0 8px 28px rgba(0,0,0,.22);
+  position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; overflow: hidden;
+  font: 13px/1.4 var(--oi-font); color: var(--oi-fg); background: var(--oi-panel);
+  user-select: none; -webkit-user-select: none; outline: none; box-sizing: border-box; -webkit-tap-highlight-color: transparent;
+}
+.ossim-imaging *, .ossim-imaging *::before, .ossim-imaging *::after { box-sizing: border-box; }
+.ossim-imaging [hidden] { display: none !important; }
+.ossim-imaging button { font: inherit; color: inherit; background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
+.ossim-imaging button:disabled { opacity: .38; cursor: default; }
+.ossim-imaging .oi-ic { display: block; flex: none; }
+
+/* ---------- 顶栏 ---------- */
+.ossim-imaging .oi-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; height: 48px; padding: 0 10px; background: var(--oi-bar); border-bottom: 1px solid var(--oi-line); position: relative; z-index: 4; }
+.ossim-imaging .oi-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ossim-imaging .oi-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--oi-fg2); }
+.ossim-imaging .oi-tabs { display: flex; gap: 2px; }
+.ossim-imaging .oi-tab { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: var(--oi-rb); white-space: nowrap; position: relative; }
+.ossim-imaging .oi-tab:hover { background: var(--oi-hover); }
+.ossim-imaging .oi-tab.oi-on { background: var(--oi-sel); color: var(--oi-accent); }
+.ossim-imaging .oi-r { justify-self: end; display: flex; align-items: center; gap: 2px; }
+.ossim-imaging .oi-ib { width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--oi-rb); }
+.ossim-imaging .oi-ib:hover:not(:disabled) { background: var(--oi-hover); }
+.ossim-imaging .oi-ib[data-a="compare"]:active, .ossim-imaging.oi-comparing .oi-ib[data-a="compare"] { background: var(--oi-sel); color: var(--oi-accent); }
+.ossim-imaging .oi-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 14px; border-radius: var(--oi-rb); border: 1px solid var(--oi-line); background: var(--oi-btn); white-space: nowrap; }
+.ossim-imaging .oi-btn:hover:not(:disabled) { filter: brightness(.97); }
+.ossim-imaging .oi-btn.oi-ghost { background: transparent; border-color: transparent; }
+.ossim-imaging .oi-btn.oi-ghost:hover { background: var(--oi-hover); }
+.ossim-imaging .oi-btn.oi-primary { background: var(--oi-accent); color: var(--oi-on-accent); border-color: transparent; }
+.ossim-imaging .oi-btn.oi-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.ossim-imaging .oi-btn.oi-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+.ossim-imaging .oi-save { position: relative; display: flex; margin-left: 8px; }
+.ossim-imaging .oi-save > .oi-btn[data-a="save"] { border-radius: var(--oi-rb) 0 0 var(--oi-rb); }
+.ossim-imaging .oi-save > .oi-more { padding: 0 8px; border-radius: 0 var(--oi-rb) var(--oi-rb) 0; border-left: 1px solid rgba(255,255,255,.35); }
+.ossim-imaging .oi-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 200px; padding: 4px; background: var(--oi-panel); border: 1px solid var(--oi-line); border-radius: var(--oi-rp); box-shadow: var(--oi-shadow); z-index: 10; }
+.ossim-imaging .oi-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: var(--oi-rb); text-align: left; white-space: nowrap; }
+.ossim-imaging .oi-menu button:hover { background: var(--oi-hover); }
+
+/* ---------- 主体：画布 + 面板 ---------- */
+.ossim-imaging .oi-main { flex: 1; display: flex; min-height: 0; }
+.ossim-imaging .oi-stage { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--oi-stage); }
+.ossim-imaging .oi-box { position: absolute; background: repeating-conic-gradient(#cfcfcf 0 25%, #f4f4f4 0 50%) 0 0 / 16px 16px; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+.ossim-imaging .oi-box > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ossim-imaging .oi-orig { position: absolute; inset: 24px; width: calc(100% - 48px); height: calc(100% - 48px); object-fit: contain; pointer-events: none; }
+.ossim-imaging .oi-badge { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 99px; background: rgba(0,0,0,.62); color: #fff; font-size: 12px; pointer-events: none; }
+.ossim-imaging .oi-panel { flex: none; width: 300px; overflow-y: auto; overflow-x: hidden; padding: 14px 16px 18px; background: var(--oi-panel); border-left: 1px solid var(--oi-line); }
+.ossim-imaging .oi-sec { margin: 8px 0 10px; font-weight: 600; font-size: 13px; }
+.ossim-imaging .oi-sec-row { display: flex; align-items: center; justify-content: space-between; }
+.ossim-imaging .oi-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.ossim-imaging .oi-size, .ossim-imaging .oi-hint { color: var(--oi-fg2); font-size: 12px; }
+.ossim-imaging .oi-hint { margin-top: 12px; }
+.ossim-imaging .oi-chips { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ossim-imaging .oi-chip { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 12px; border-radius: var(--oi-rb); background: var(--oi-chip); border: 1px solid var(--oi-line); white-space: nowrap; }
+.ossim-imaging .oi-chip:hover:not(:disabled) { background: var(--oi-hover); }
+.ossim-imaging .oi-chip.oi-on { background: var(--oi-accent); color: var(--oi-on-accent); border-color: transparent; }
+.ossim-imaging .oi-acts4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; }
+.ossim-imaging .oi-kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-bottom: 8px; }
+.ossim-imaging .oi-tb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px 6px; border-radius: var(--oi-rb); font-size: 11.5px; white-space: nowrap; }
+.ossim-imaging .oi-tb:hover { background: var(--oi-hover); }
+.ossim-imaging .oi-tb.oi-on { background: var(--oi-sel); color: var(--oi-accent); }
+
+/* ---------- 滑块 ---------- */
+.ossim-imaging .oi-sl { margin: 6px 0 12px; }
+.ossim-imaging .oi-sl-h { display: flex; align-items: center; gap: 6px; height: 24px; }
+.ossim-imaging .oi-sl-l { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ossim-imaging .oi-sl-v { min-width: 44px; text-align: right; color: var(--oi-fg2); font-variant-numeric: tabular-nums; }
+.ossim-imaging .oi-sl-r { width: 22px; height: 22px; display: grid; place-items: center; border-radius: var(--oi-rb); color: var(--oi-fg2); }
+.ossim-imaging .oi-sl-r:hover { background: var(--oi-hover); }
+.ossim-imaging .oi-sl-r:disabled { visibility: hidden; }
+.ossim-imaging .oi-sl-t { display: flex; align-items: center; gap: 8px; }
+.ossim-imaging .oi-sl-t i { font-style: normal; font-size: 11px; color: var(--oi-fg2); }
+.ossim-imaging .oi-dis { opacity: .45; }
+.ossim-imaging input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 24px; margin: 0; background: transparent; cursor: pointer; touch-action: none; --oi-a: 0%; --oi-b: 0%; }
+.ossim-imaging input[type=range]:disabled { cursor: default; }
+.ossim-imaging input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--oi-track) var(--oi-a), var(--oi-accent) var(--oi-a), var(--oi-accent) var(--oi-b), var(--oi-track) var(--oi-b)); }
+.ossim-imaging input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--oi-thumb); border: 1px solid var(--oi-line); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.ossim-imaging input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--oi-track) var(--oi-a), var(--oi-accent) var(--oi-a), var(--oi-accent) var(--oi-b), var(--oi-track) var(--oi-b)); }
+.ossim-imaging input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--oi-thumb); border: 1px solid var(--oi-line); box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+
+/* ---------- 裁剪覆盖层 ---------- */
+.ossim-imaging .oi-ov { position: absolute; inset: 0; touch-action: none; }
+.ossim-imaging .oi-cropbox { position: absolute; outline: 1px solid rgba(255,255,255,.95); box-shadow: 0 0 0 9999px rgba(0,0,0,.55); cursor: move; touch-action: none; }
+.ossim-imaging .oi-g { position: absolute; background: rgba(255,255,255,.4); pointer-events: none; opacity: .55; transition: opacity .15s; }
+.ossim-imaging .oi-dragging .oi-g, .ossim-imaging .oi-fine .oi-g { opacity: 1; }
+.ossim-imaging .oi-g1, .ossim-imaging .oi-g2 { top: 0; bottom: 0; width: 1px; }
+.ossim-imaging .oi-g3, .ossim-imaging .oi-g4 { left: 0; right: 0; height: 1px; }
+.ossim-imaging .oi-g1 { left: 33.333%; } .ossim-imaging .oi-g2 { left: 66.667%; }
+.ossim-imaging .oi-g3 { top: 33.333%; } .ossim-imaging .oi-g4 { top: 66.667%; }
+.ossim-imaging .oi-h { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; touch-action: none; }
+.ossim-imaging .oi-h::before { content: ""; position: absolute; left: 50%; top: 50%; border-color: #fff; border-style: solid; border-width: 0; filter: drop-shadow(0 0 1.5px rgba(0,0,0,.6)); }
+.ossim-imaging .oi-h-nw { left: 0; top: 0; cursor: nwse-resize; } .ossim-imaging .oi-h-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.ossim-imaging .oi-h-ne { left: 100%; top: 0; cursor: nesw-resize; } .ossim-imaging .oi-h-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.ossim-imaging .oi-h-n { left: 50%; top: 0; cursor: ns-resize; } .ossim-imaging .oi-h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.ossim-imaging .oi-h-w { left: 0; top: 50%; cursor: ew-resize; } .ossim-imaging .oi-h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.ossim-imaging .oi-h-nw::before { width: 16px; height: 16px; margin: -2px 0 0 -2px; border-width: 3px 0 0 3px; }
+.ossim-imaging .oi-h-ne::before { width: 16px; height: 16px; margin: -2px 0 0 -14px; border-width: 3px 3px 0 0; }
+.ossim-imaging .oi-h-sw::before { width: 16px; height: 16px; margin: -14px 0 0 -2px; border-width: 0 0 3px 3px; }
+.ossim-imaging .oi-h-se::before { width: 16px; height: 16px; margin: -14px 0 0 -14px; border-width: 0 3px 3px 0; }
+.ossim-imaging .oi-h-n::before, .ossim-imaging .oi-h-s::before { width: 20px; height: 0; margin: -1.5px 0 0 -10px; border-top-width: 3px; }
+.ossim-imaging .oi-h-w::before, .ossim-imaging .oi-h-e::before { width: 0; height: 20px; margin: -10px 0 0 -1.5px; border-left-width: 3px; }
+.ossim-imaging .oi-cropsz { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3px 10px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.ossim-imaging .oi-dragging .oi-cropsz { opacity: 1; }
+
+/* ---------- 标注覆盖层 ---------- */
+.ossim-imaging .oi-mk-ov { cursor: crosshair; overflow: visible; }
+.ossim-imaging .oi-mk-ov[data-kind="text"] { cursor: text; }
+.ossim-imaging .oi-mk-ov[data-kind="eraser"] { cursor: cell; }
+.ossim-imaging .oi-textin { position: absolute; margin: 0; padding: 0; border: 0; outline: 1px dashed var(--oi-accent); outline-offset: 2px; background: rgba(255,255,255,.12); line-height: 1.25; font-weight: normal; resize: none; overflow: hidden; white-space: pre; min-width: 16px; user-select: text; -webkit-user-select: text; }
+.ossim-imaging .oi-textin::placeholder { color: inherit; opacity: .45; }
+.ossim-imaging .oi-colors { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; padding: 2px; }
+.ossim-imaging .oi-sw { position: relative; width: 26px; height: 26px; border-radius: 50%; background: var(--oi-sw); border: 1px solid rgba(128,128,128,.45); cursor: pointer; overflow: hidden; flex: none; }
+.ossim-imaging .oi-sw.oi-on { box-shadow: 0 0 0 2px var(--oi-panel), 0 0 0 4px var(--oi-accent); }
+.ossim-imaging .oi-sw-any { background: conic-gradient(#f33, #fd0, #3c4, #2cf, #36f, #c3f, #f33); }
+.ossim-imaging .oi-sw-any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.ossim-imaging .oi-erasing .oi-colors, .ossim-imaging .oi-erasing .oi-col-sec { opacity: .4; }
+
+/* ---------- 滤镜 ---------- */
+.ossim-imaging .oi-fgrid { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+.ossim-imaging .oi-fitem { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border-radius: var(--oi-r); font-size: 12px; }
+.ossim-imaging .oi-fitem:hover { background: var(--oi-hover); }
+.ossim-imaging .oi-fitem canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: calc(var(--oi-r) - 2px); background: var(--oi-stage); }
+.ossim-imaging .oi-fitem.oi-on canvas { outline: 2px solid var(--oi-accent); outline-offset: 1px; }
+.ossim-imaging .oi-fitem.oi-on span { color: var(--oi-accent); font-weight: 600; }
+.ossim-imaging .oi-adj-chips { display: none; }
+.ossim-imaging .oi-adj-chip i { display: none; }
+
+/* ---------- 提示、对话框 ---------- */
+.ossim-imaging .oi-toast { position: absolute; left: 50%; bottom: 28px; transform: translate(-50%, 12px); max-width: 80%; padding: 8px 18px; border-radius: var(--oi-rp); background: rgba(32,32,32,.92); color: #fff; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; text-align: center; }
+.ossim-imaging .oi-toast.oi-show { opacity: 1; transform: translate(-50%, 0); }
+.ossim-imaging .oi-modal { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.38); z-index: 30; }
+.ossim-imaging .oi-dlg { width: min(380px, 90%); padding: 20px 22px 18px; background: var(--oi-panel); border-radius: var(--oi-rp); box-shadow: var(--oi-shadow); border: 1px solid var(--oi-line); }
+.ossim-imaging .oi-dlg-t { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.ossim-imaging .oi-dlg-x { color: var(--oi-fg2); }
+.ossim-imaging .oi-dlg-b { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.ossim-imaging .oi-dlg-b .oi-btn { min-width: 88px; }
+.ossim-imaging.oi-busy { cursor: progress; }
+.ossim-imaging.oi-busy .oi-top button, .ossim-imaging.oi-busy .oi-panel { pointer-events: none; }

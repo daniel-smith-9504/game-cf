@@ -1,0 +1,120 @@
+/* ===========================================================
+   iOS · home.css —— 主屏幕：壁纸、网格、图标标签、程序坞、搜索胶囊、页码点、小组件外框
+   =========================================================== */
+.os-ios .ios-wall { background: #000; overflow: hidden; }
+.os-ios .ios-wall .wl-img { position: absolute; inset: -2%; background: center / cover no-repeat; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.os-ios .ios-wall .wl-blur { position: absolute; inset: 0; opacity: 0; background: rgba(0,0,0,.12); -webkit-backdrop-filter: blur(28px) saturate(150%); backdrop-filter: blur(28px) saturate(150%); pointer-events: none; }
+.os-ios.ios-dark .ios-wall .wl-blur { background: rgba(0,0,0,.3); }
+.os-ios .ios-wall .wl-dim { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.os-ios .ios-wall.wl-darkened .wl-dim { opacity: .25; }
+
+.os-ios .ios-home { overflow: hidden; touch-action: none; }
+.os-ios .ios-home .hs-track { position: absolute; left: 0; top: 0; bottom: 0; display: flex; will-change: transform; }
+.os-ios .ios-home .hs-page { position: relative; height: 100%; flex: none; }
+.os-ios .ios-home .hs-app { position: absolute; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.os-ios .ios-home .hs-icon-wrap { position: relative; transition: transform .3s cubic-bezier(.3,1.4,.5,1), filter .2s; }
+.os-ios .ios-home .hs-app:active .hs-icon-wrap { filter: brightness(.72); transition: filter 0s; }
+.os-ios .ios-home .hs-label {
+  margin-top: 6px; max-width: 100%; color: #fff; font-size: 12px; line-height: 14px; letter-spacing: 0; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 6px rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.12);
+  transition: opacity .25s;
+}
+.os-ios .ios-home .hs-badge { position: absolute; right: -6px; top: -6px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #ff3b30; color: #fff; font-size: 14px; font-weight: 500; display: none; align-items: center; justify-content: center; }
+.os-ios .ios-home .hs-badge.on { display: flex; }
+.os-ios .ios-home .hs-del { position: absolute; left: -8px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: rgba(228,228,228,.92); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.25); z-index: 3; }
+.os-ios .ios-home.hs-editing .hs-del { display: flex; animation: ios-pop-in .25s; }
+.os-ios .ios-home.hs-editing .hs-app, .os-ios .ios-home.hs-editing .hs-widget { animation: ios-jiggle .3s ease-in-out infinite alternate; }
+.os-ios .ios-home.hs-editing .hs-app:nth-child(2n), .os-ios .ios-home.hs-editing .hs-widget:nth-child(2n) { animation-delay: -.15s; animation-duration: .28s; }
+.os-ios .ios-home.hs-editing .hs-app:nth-child(3n) { animation-delay: -.08s; animation-duration: .32s; }
+@keyframes ios-jiggle { 0% { transform: rotate(-1.6deg); } 100% { transform: rotate(1.6deg); } }
+
+/* 小组件 */
+.os-ios .ios-home .hs-widget { position: absolute; display: flex; flex-direction: column; align-items: center; }
+.os-ios .ios-home .hs-wbox { position: relative; width: 100%; border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0,0,0,.04); cursor: pointer; transition: transform .2s; }
+.os-ios .ios-home .hs-widget .hs-label { margin-top: 6px; }
+.os-ios .ios-home .hs-widget .hs-del { left: -6px; top: -6px; }
+
+/* 程序坞 */
+.os-ios .ios-home .hs-dock { position: absolute; left: 12px; right: 12px; z-index: 2; transition: opacity .2s; }
+.os-ios .ios-home.hs-swiping .hs-dock { transition: none; }   /* 翻页拖动/弹簧动画中 opacity 每帧由脚本设置，过渡会让程序坞跟不上手指 */
+.os-ios .ios-home .hs-dock-bg { position: absolute; inset: 0; border-radius: 34px; background: rgba(255,255,255,.22); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.os-ios.ios-dark .ios-home .hs-dock-bg { background: rgba(30,30,30,.32); }
+.os-ios .ios-home .hs-dock-in { position: absolute; inset: 0; margin-left: -12px; }
+.os-ios .ios-home .hs-dock-app { top: 16px; }
+.os-ios .ios-home .hs-dock-app .hs-label { display: none; }
+
+/* 搜索胶囊 / 页码点 */
+.os-ios .ios-home .hs-search { position: absolute; left: 0; right: 0; height: 30px; display: flex; justify-content: center; z-index: 2; }
+.os-ios .ios-home .hs-search-pill {
+  height: 30px; padding: 0 12px 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 5px; color: #fff; font-size: 13.5px; font-weight: 600; letter-spacing: 0;
+  background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); transition: opacity .25s, transform .25s; cursor: pointer;
+}
+.os-ios.ios-dark .ios-home .hs-search-pill { background: rgba(40,40,40,.4); }
+.os-ios .ios-home .hs-search-pill:active { transform: scale(.94); }
+.os-ios .ios-home .hs-dots { position: absolute; top: 3px; height: 24px; padding: 0 9px; border-radius: 12px; display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: opacity .25s; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.os-ios .ios-home .hs-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.45); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.45); }
+.os-ios .ios-home .hs-dots i.hs-dot-today, .os-ios .ios-home .hs-dots i.hs-dot-lib { background: none; width: 9px; }
+.os-ios .ios-home .hs-dots i.on { background: #fff; }
+.os-ios .ios-home .hs-dots i.hs-dot-today.on, .os-ios .ios-home .hs-dots i.hs-dot-lib.on { background: none; color: #fff; }
+.os-ios .ios-home .hs-search.hs-show-dots .hs-search-pill, .os-ios .ios-home .hs-search.hs-no-search .hs-search-pill { opacity: 0; pointer-events: none; }
+.os-ios .ios-home .hs-search.hs-show-dots .hs-dots, .os-ios .ios-home .hs-search.hs-no-search .hs-dots { opacity: 1; pointer-events: auto; }
+
+/* 回到主屏幕时图标飞入 */
+.os-ios .ios-home.hs-fly .hs-grid, .os-ios .ios-home.hs-fly .hs-dock { animation: ios-home-fly .6s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes ios-home-fly { from { transform: scale(var(--ios-hs-fly, 1.12)); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- 编辑模式 / 快捷菜单 ---------- */
+.os-ios .ios-home .he-bar { position: absolute; left: 0; right: 0; top: 15px; display: flex; justify-content: space-between; padding: 0 22px; z-index: 6; pointer-events: none; opacity: 0; transform: translateY(-8px); transition: opacity .25s, transform .3s; }
+.os-ios .ios-home.hs-editing .he-bar { opacity: 1; transform: none; pointer-events: auto; }
+.os-ios .ios-home .he-btn { height: 30px; padding: 0 14px; border-radius: 15px; font-size: 15px; font-weight: 600; color: #fff; background: rgba(255,255,255,.24); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); cursor: pointer; }
+.os-ios.ios-dark .ios-home .he-btn { background: rgba(120,120,128,.36); }
+.os-ios .ios-home.hs-editing .hs-search { opacity: 0 !important; pointer-events: none; }
+.os-ios .ios-home.he-anim .hs-app, .os-ios .ios-home.he-anim .hs-widget { transition: left .35s cubic-bezier(.3,1.1,.5,1), top .35s cubic-bezier(.3,1.1,.5,1); }
+.os-ios .ios-home .he-ghost { position: absolute; z-index: 30; pointer-events: none; transform: scale(1.14); opacity: .92; animation: none !important; filter: drop-shadow(0 10px 18px rgba(0,0,0,.28)); transition: transform .2s; }
+.os-ios .ios-home .he-ghost .hs-del { display: none !important; }
+.os-ios .ios-home .he-menu-wrap { position: absolute; inset: 0; z-index: 25; }
+.os-ios .ios-home .he-dim { position: absolute; inset: 0; background: rgba(0,0,0,.08); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); opacity: 0; transition: opacity .25s; }
+.os-ios .ios-home .he-menu-wrap.on .he-dim { opacity: 1; }
+.os-ios .ios-home .he-lift { z-index: 2; transition: transform .3s cubic-bezier(.3,1.4,.5,1); box-shadow: 0 10px 30px rgba(0,0,0,.25); cursor: pointer; }
+.os-ios .ios-home .hs-wbox.he-lift { border-radius: 22px; }
+.os-ios .ios-home .he-menu-wrap.on .he-lift { transform: scale(1.08); }
+.os-ios .ios-home .he-menu { position: absolute; z-index: 3; border-radius: 14px; overflow: hidden; background: rgba(242,242,242,.8); color: #000; -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); box-shadow: 0 10px 40px rgba(0,0,0,.2); transform: scale(.4); opacity: 0; transition: transform .35s cubic-bezier(.2,1.25,.4,1), opacity .2s; }
+.os-ios.ios-dark .ios-home .he-menu { background: rgba(40,40,40,.82); color: #fff; }
+.os-ios .ios-home .he-menu-wrap.on .he-menu { transform: none; opacity: 1; }
+.os-ios .ios-home .he-menu .mn-item { width: 100%; min-height: 44px; display: flex; align-items: center; padding: 0 16px; font-size: 17px; letter-spacing: -.4px; box-shadow: inset 0 -.5px 0 rgba(60,60,67,.29); cursor: pointer; text-align: left; }
+.os-ios .ios-home .he-menu .mn-item:last-child { box-shadow: none; }
+.os-ios .ios-home .he-menu .mn-item:active { background: rgba(0,0,0,.08); }
+.os-ios .ios-home .he-menu .mn-item.destructive { color: #ff3b30; }
+.os-ios .ios-home .he-menu .mn-t { flex: 1; }
+.os-ios .ios-home .he-menu .mn-ic { display: flex; }
+.os-ios .ios-home .he-menu .mn-sep { height: 8px; background: rgba(0,0,0,.08); }
+/* 添加小组件 */
+.os-ios .ios-home .he-wsheet { position: absolute; inset: 0; z-index: 26; }
+.os-ios .ios-home .he-ws-dim { position: absolute; inset: 0; background: rgba(0,0,0,.25); opacity: 0; transition: opacity .3s; }
+.os-ios .ios-home .he-wsheet.on .he-ws-dim { opacity: 1; }
+.os-ios .ios-home .he-ws { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; border-radius: 18px 18px 0 0; background: rgba(242,242,247,.9); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); transform: translateY(100%); transition: transform .45s cubic-bezier(.32,.72,0,1); display: flex; flex-direction: column; color: var(--ios-label); }
+.os-ios.ios-dark .ios-home .he-ws { background: rgba(28,28,30,.92); }
+.os-ios .ios-home .he-wsheet.on .he-ws { transform: none; }
+.os-ios .ios-home .he-ws-grab { width: 36px; height: 5px; border-radius: 3px; background: var(--ios-fill); margin: 6px auto 0; }
+.os-ios .ios-home .he-ws-t { font-size: 22px; font-weight: 700; padding: 12px 20px 8px; }
+.os-ios .ios-home .he-ws-grid { flex: 1; min-height: 0; }
+.os-ios .ios-home .he-ws-in { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; padding: 6px 22px calc(var(--ios-sab) + 20px); }
+.os-ios .ios-home .he-ws-item { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--ios-label2); cursor: pointer; }
+.os-ios .ios-home .he-ws-item .hs-wbox { aspect-ratio: 1; pointer-events: none; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+/* App Store 下载中的图标（变暗 + 饼状进度）、新安装（名字前蓝点） */
+.os-ios .ios-home .hs-app.hs-dl .ios-icon img { filter: brightness(.55) saturate(.6); }
+.os-ios .ios-home .hs-pie { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.os-ios .ios-home .hs-pie .bg { fill: rgba(0,0,0,.45); stroke: rgba(255,255,255,.9); stroke-width: 1.4; }
+.os-ios .ios-home .hs-pie .fg { fill: none; stroke: rgba(255,255,255,.92); stroke-width: 11; transform: rotate(-90deg); transform-origin: 20px 20px; transition: stroke-dashoffset .1s linear; }
+.os-ios .ios-home .hs-pie.waiting .fg { stroke-width: 0; }
+.os-ios .ios-home .hs-pie.waiting .bg { animation: ios-pulse 1s ease-in-out infinite; }
+.os-ios .ios-home .hs-pie.paused .bg { fill: rgba(0,0,0,.6); }
+.os-ios .ios-home .hs-app.hs-fresh .hs-label::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #0a84ff; margin-right: 3px; vertical-align: 1px; }
+.os-ios .ios-home .he-btn.he-add { width: 30px; padding: 0; display: flex; align-items: center; justify-content: center; }
+/* 商店应用容器 */
+.os-ios .ios-sa-host { position: absolute; left: 0; right: 0; top: var(--ios-sat); bottom: calc(var(--ios-sab) - 10px); background: var(--ios-bg); }
+.os-ios .ios-sa-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.os-ios .ios-sa-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 30px; text-align: center; color: var(--ios-label); }
+.os-ios .ios-sa-err b { font-size: 20px; font-weight: 600; margin-top: 8px; }
+.os-ios .ios-sa-err p { margin: 0; font-size: 15px; color: var(--ios-label2); }
+.os-ios .ios-sa-retry { font-size: 17px; margin-top: 6px; }

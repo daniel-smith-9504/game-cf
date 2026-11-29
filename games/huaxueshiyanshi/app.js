@@ -4488,7 +4488,7 @@ function init() {
   renderSoundButton();
   renderShelf();
   renderWorkspace();
-  checkFollowStatus({ showGate: true });
+  window.setTimeout(() => checkFollowStatus({ showGate: true }), 600);
 }
 
 if (document.readyState === "loading") {

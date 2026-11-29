@@ -1,0 +1,110 @@
+/* OSSim · Ubuntu —— 系统监视器 / 图像查看器 / 扫雷 */
+
+/* ================= 系统监视器 ================= */
+.os-ubuntu .ub-sm-win .ub-wbody { background: var(--view-bg); }
+.os-ubuntu .ub-appbody-system-monitor { display: flex; flex-direction: column; }
+.os-ubuntu .ub-sm-search { display: none; padding: 8px 10px; background: var(--win-bg); box-shadow: inset 0 -1px var(--sep); }
+.os-ubuntu .ub-appbody-system-monitor.searching.proc .ub-sm-search { display: block; }
+.os-ubuntu .ub-sm-search .ub-search-entry { max-width: 360px; margin: 0 auto; }
+.os-ubuntu .ub-sm-body { flex: 1; min-height: 0; position: relative; }
+.os-ubuntu .ub-sm-bar { display: none; align-items: center; gap: 10px; height: 46px; padding: 0 10px 0 16px; background: var(--win-bg); box-shadow: inset 0 1px var(--sep); font-size: 13.5px; color: var(--dim); }
+.os-ubuntu .ub-appbody-system-monitor.proc .ub-sm-bar { display: flex; }
+.os-ubuntu .ub-sm-table { position: absolute; inset: 0; overflow: auto; }
+.os-ubuntu .ub-sm-table table { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.os-ubuntu .ub-sm-table th { position: sticky; top: 0; z-index: 1; background: var(--view-bg); text-align: left; font-weight: 700; color: var(--dim); padding: 0 10px; height: 34px; white-space: nowrap; box-shadow: inset 0 -1px var(--sep); font-size: 13px; }
+.os-ubuntu .ub-sm-table th.on { color: var(--fg); }
+.os-ubuntu .ub-sm-table th .ub-ic { width: 12px; height: 12px; margin-left: 4px; }
+.os-ubuntu .ub-sm-table th:hover { background: var(--row-h); }
+.os-ubuntu .ub-sm-table td { padding: 0 10px; height: 32px; white-space: nowrap; }
+.os-ubuntu .ub-sm-table td.r { text-align: right; }
+.os-ubuntu .ub-sm-table td.n { display: flex; align-items: center; gap: 8px; height: 32px; }
+.os-ubuntu .ub-sm-table .pi { opacity: .6; width: 14px; height: 14px; }
+.os-ubuntu .ub-sm-table tbody tr:hover { background: var(--row-h); }
+.os-ubuntu .ub-sm-table tbody tr.sel { background: var(--sel-bg); }
+.os-ubuntu .ub-sm-table td.u { display: flex; align-items: center; gap: 10px; height: 40px; }
+.os-ubuntu .ub-sm-table td.u .ub-progress { flex: 1; min-width: 120px; height: 8px; }
+.os-ubuntu .ub-sm-table td.u .pc { width: 36px; text-align: right; color: var(--dim); }
+.os-ubuntu .ub-sm-res { position: absolute; inset: 0; overflow: auto; padding: 14px 22px 20px; background: var(--win-bg); }
+.os-ubuntu .ub-sm-res .sec { margin-bottom: 18px; }
+.os-ubuntu .ub-sm-res .h { font-weight: 800; font-size: 15px; margin-bottom: 8px; }
+.os-ubuntu .ub-sm-res .gw { position: relative; height: 130px; margin-left: 64px; background: var(--view-bg); border-radius: 6px; box-shadow: 0 0 0 1px var(--sep); }
+.os-ubuntu .ub-sm-res canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.os-ubuntu .ub-sm-res .ya { position: absolute; right: calc(100% + 8px); top: -6px; bottom: -6px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 11.5px; color: var(--dim); white-space: nowrap; }
+.os-ubuntu .ub-sm-res .xa { margin-left: 64px; display: flex; justify-content: space-between; font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+.os-ubuntu .ub-sm-res .leg { margin-left: 64px; display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.os-ubuntu .ub-sm-res .leg .it { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.os-ubuntu .ub-sm-res .leg .it.big { flex-wrap: wrap; min-width: 260px; }
+.os-ubuntu .ub-sm-res .leg .it small { width: 100%; padding-left: 20px; color: var(--dim); font-size: 12px; }
+.os-ubuntu .ub-sm-res .leg i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.os-ubuntu .ub-sm-win .ub-viewswitch .ub-ic { width: 16px; height: 16px; }
+
+/* ================= 图像查看器 ================= */
+.os-ubuntu .ub-iv-win .ub-hb, .os-ubuntu .ub-iv-win .ub-wbody { background: var(--win-bg); }
+.os-ubuntu .ub-iv { position: absolute; inset: 0; overflow: hidden; }
+.os-ubuntu .ub-iv-stage { position: absolute; inset: 0; overflow: hidden; }
+.os-ubuntu .ub-iv-stage.grab { cursor: grabbing; }
+.os-ubuntu .ub-iv.zoomed .ub-iv-stage { cursor: grab; }
+.os-ubuntu .ub-iv-img { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; transition: transform .16s ease-out; box-shadow: 0 2px 10px rgba(0,0,0,.18); user-select: none; }
+.os-ubuntu .ub-iv-stage.grab .ub-iv-img { transition: none; }
+.os-ubuntu .ub-iv-nav { position: absolute; top: 50%; margin-top: -21px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; z-index: 2; }
+.os-ubuntu .ub-iv-nav.prev { left: 14px; } .os-ubuntu .ub-iv-nav.next { right: 14px; }
+.os-ubuntu .ub-iv:hover .ub-iv-nav { opacity: 1; }
+.os-ubuntu .ub-iv-nav:hover { background: rgba(0,0,0,.8); }
+.os-ubuntu .ub-iv.single .ub-iv-nav, .os-ubuntu .ub-iv.empty .ub-iv-nav, .os-ubuntu .ub-iv.empty .ub-iv-osd, .os-ubuntu .ub-iv.empty .ub-iv-stage { display: none; }
+.os-ubuntu .ub-iv-osd { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 99px; background: rgba(0,0,0,.65); color: #fff; z-index: 2; opacity: 0; transition: opacity .2s; }
+.os-ubuntu .ub-iv:hover .ub-iv-osd { opacity: 1; }
+.os-ubuntu .ub-iv-osd button { min-width: 34px; height: 34px; border: 0; border-radius: 99px; background: transparent; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0 8px; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.os-ubuntu .ub-iv-osd button:hover { background: rgba(255,255,255,.15); }
+.os-ubuntu .ub-iv-osd .pct { min-width: 58px; font-weight: 700; }
+.os-ubuntu .ub-iv-osd .sep { width: 1px; height: 18px; background: rgba(255,255,255,.25); margin: 0 3px; }
+.os-ubuntu .ub-iv-info { position: absolute; right: 0; top: 0; bottom: 0; width: 280px; padding: 14px; background: var(--side-bg); box-shadow: inset 1px 0 var(--shade); overflow: auto; transform: translateX(100%); transition: transform .2s; z-index: 3; }
+.os-ubuntu .ub-iv.info .ub-iv-info { transform: none; }
+.os-ubuntu .ub-iv.info .ub-iv-stage { right: 280px; }
+.os-ubuntu .ub-iv-info-h { font-weight: 800; margin: 4px 2px 12px; }
+.os-ubuntu .ub-iv-info .ub-list { margin-bottom: 12px; }
+.os-ubuntu .ub-iv-empty { display: none; }
+.os-ubuntu .ub-iv.empty .ub-iv-empty { display: flex; }
+
+/* ================= 扫雷 ================= */
+.os-ubuntu .ub-mines-win { --mn-tile: #c0bfbc; --mn-tile2: #deddda; --mn-open: #f6f5f4; --mn-line: rgba(0,0,0,.06); }
+.os-ubuntu.ub-dark .ub-mines-win { --mn-tile: #5e5c64; --mn-tile2: #77767b; --mn-open: #3d3846; --mn-line: rgba(255,255,255,.04); }
+.os-ubuntu .ub-mines-win .ub-wbody { background: var(--win-bg); }
+.os-ubuntu .ub-mines-new [data-a="back"], .os-ubuntu .ub-mines-new [data-a="pause"] { visibility: hidden; }
+.os-ubuntu .ub-mn-new { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.os-ubuntu .ub-mn-levels { display: grid; grid-template-columns: repeat(2, minmax(160px, 220px)); gap: 18px; }
+.os-ubuntu .ub-mn-level { border: 0; border-radius: 16px; background: var(--card-bg); box-shadow: var(--card-shadow); padding: 16px 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .12s, box-shadow .12s; }
+.os-ubuntu .ub-mn-level:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--border), 0 6px 16px rgba(0,0,0,.14); }
+.os-ubuntu .ub-mn-level .pv { width: 100%; height: 92px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.os-ubuntu .ub-mn-level .pv svg { width: 100%; height: 100%; }
+.os-ubuntu .ub-mn-level .pv.custom .ub-ic { width: 48px; height: 48px; opacity: .45; }
+.os-ubuntu .ub-mn-level .t { font-size: 20px; font-weight: 800; }
+.os-ubuntu .ub-mn-level .d { font-size: 13.5px; color: var(--dim); }
+.os-ubuntu .ub-mn-game { position: absolute; inset: 0; display: flex; padding: 14px; gap: 16px; }
+.os-ubuntu .ub-mn-boardwrap { flex: 1; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; }
+.os-ubuntu .ub-mn-board { display: grid; gap: 0; }
+.os-ubuntu .ub-mn-board .t {
+  border: 0; padding: 0; margin: 1px; border-radius: calc(var(--cell) * .16); background: linear-gradient(var(--mn-tile2), var(--mn-tile)); box-shadow: inset 0 -2px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.1);
+  font-weight: 800; font-size: calc(var(--cell) * .55); display: flex; align-items: center; justify-content: center; color: var(--fg); transition: background .08s;
+}
+.os-ubuntu .ub-mn-board .t:hover { filter: brightness(1.06); }
+.os-ubuntu .ub-mn-board .t.o { background: var(--mn-open); box-shadow: inset 0 0 0 1px var(--mn-line); filter: none; }
+.os-ubuntu .ub-mn-board .t svg { width: 70%; height: 70%; }
+.os-ubuntu .ub-mn-board .t.q { color: var(--dim); }
+.os-ubuntu .ub-mn-board .t.mine { color: #241f31; }
+.os-ubuntu.ub-dark .ub-mn-board .t.mine { color: #deddda; }
+.os-ubuntu .ub-mn-board .t.boom { background: #e01b24; color: #fff; }
+.os-ubuntu .ub-mn-board .t.wrong { background: #f8b8b8; }
+.os-ubuntu .ub-mn-board .n1 { color: #1c71d8; } .os-ubuntu .ub-mn-board .n2 { color: #26a269; } .os-ubuntu .ub-mn-board .n3 { color: #e01b24; } .os-ubuntu .ub-mn-board .n4 { color: #613583; }
+.os-ubuntu .ub-mn-board .n5 { color: #a51d2d; } .os-ubuntu .ub-mn-board .n6 { color: #0d9ba0; } .os-ubuntu .ub-mn-board .n7 { color: #3d3846; } .os-ubuntu .ub-mn-board .n8 { color: #77767b; }
+.os-ubuntu.ub-dark .ub-mn-board .n1 { color: #62a0ea; } .os-ubuntu.ub-dark .ub-mn-board .n2 { color: #57e389; } .os-ubuntu.ub-dark .ub-mn-board .n3 { color: #ff7b63; } .os-ubuntu.ub-dark .ub-mn-board .n4 { color: #c061cb; }
+.os-ubuntu .ub-mn-board.won .t.f { animation: ubuntu-mn-win .6s ease; }
+@keyframes ubuntu-mn-win { 50% { transform: scale(1.15); } }
+.os-ubuntu .ub-mn-pause { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; color: var(--dim); background: var(--win-bg); }
+.os-ubuntu .ub-appbody-mines.paused .ub-mn-pause { display: flex; }
+.os-ubuntu .ub-mn-side { width: 150px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.os-ubuntu .ub-mn-stat { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--card-bg); box-shadow: var(--card-shadow); font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.os-ubuntu .ub-mn-stat .ic { width: 22px; height: 22px; display: flex; color: var(--fg); }
+.os-ubuntu .ub-mn-stat .ic svg, .os-ubuntu .ub-mn-stat .ic .ub-ic { width: 22px; height: 22px; }
+.os-ubuntu .ub-mn-custom { display: flex; gap: 10px; margin-top: 14px; }
+.os-ubuntu .ub-mn-custom label { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--dim); text-align: left; }
+.os-ubuntu .ub-mn-custom input { width: 100%; }

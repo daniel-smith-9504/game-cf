@@ -1,0 +1,57 @@
+/* ChromeOS · shell.css —— 桌面、窗口外框、文件架、概览、窗口切换 */
+.os-chromeos { position:absolute; inset:0; overflow:hidden; }
+.os-chromeos .cr-desktop { position:absolute; inset:0; opacity:0; pointer-events:none; }
+.os-chromeos .cr-desktop.on { opacity:1; pointer-events:auto; transition:opacity .25s; }
+.os-chromeos .cr-wall { position:absolute; inset:0; background-size:cover; background-position:center; }
+.os-chromeos .cr-wm, .os-chromeos .cr-ovl, .os-chromeos .cr-layer, .os-chromeos .cr-popups { position:absolute; inset:0; pointer-events:none; }
+.os-chromeos .cr-wm > * { pointer-events:auto; }
+.os-chromeos .cr-fx { position:absolute; inset:0; pointer-events:none; z-index:20000; opacity:0; }
+.os-chromeos .cr-fx-night { background:#ff8a20; mix-blend-mode:multiply; transition:opacity .4s; } .os-chromeos .cr-fx-dim { background:#000; transition:opacity .2s; will-change:opacity; }
+/* 拖亮度/色温滑块时遮罩不带过渡，跟手（原来每次移动都要 .2s/.4s 才追上） */
+.os-chromeos.cr-sliding .cr-fx { transition:none; }
+.os-chromeos .cr-fx-flash { background:#fff; } .os-chromeos .cr-fx-flash.go { animation:chromeos-flash .35s ease-out; }
+@keyframes chromeos-flash { 0% { opacity:.85; } 100% { opacity:0; } }
+/* 窗口 */
+.os-chromeos .cr-win { border-radius:12px; box-shadow:0 0 0 1px rgba(0,0,0,.14),0 2px 10px rgba(0,0,0,.2); }
+.os-chromeos .cr-win.wm-active { box-shadow:0 0 0 1px rgba(0,0,0,.18),0 8px 28px rgba(0,0,0,.34); }
+.os-chromeos .cr-win.wm-max, .os-chromeos .cr-win.wm-max .cr-frame { border-radius:0; }
+.os-chromeos .cr-win.cr-off-desk { display:none; }
+.os-chromeos .cr-win.cr-float { box-shadow:0 0 0 1px rgba(0,0,0,.2),0 10px 32px rgba(0,0,0,.45); z-index:9000 !important; }
+.os-chromeos .cr-frame { flex:1; display:flex; flex-direction:column; min-height:0; border-radius:12px; overflow:hidden; background:var(--cr-app-base); color:var(--cr-on-surface); }
+.os-chromeos .cr-cap { height:var(--cap-h,40px); flex:none; display:flex; align-items:center; gap:8px; padding:0 6px 0 12px; background:var(--cr-header-inactive); }
+.os-chromeos .wm-active .cr-cap { background:var(--cr-header); }
+.os-chromeos .cap-ic img { width:20px; height:20px; display:block; } .os-chromeos .cap-t { font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:40%; }
+.os-chromeos .cap-slot { flex:1; display:flex; align-items:center; min-width:0; height:100%; }
+.os-chromeos .cap-btns { display:flex; gap:2px; } .os-chromeos .cap-b { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--cr-on-surface-variant); }
+.os-chromeos .cap-b:hover { background:rgba(var(--cr-on-surface-rgb),.1); } .os-chromeos .cap-x:hover { background:var(--cr-error); color:#fff; }
+.os-chromeos .cr-wbody { flex:1; min-height:0; position:relative; overflow:hidden; background:var(--cr-app-base); }
+.os-chromeos .wm-win.wm-max .cap-max .ic { transform:scale(1); }
+.os-chromeos .cr-divider { position:absolute; width:12px; cursor:ew-resize; z-index:3000; display:flex; align-items:center; justify-content:center; } .os-chromeos .cr-divider.hidden { display:none; }
+.os-chromeos .cr-divider span { width:4px; height:48px; border-radius:2px; background:rgba(var(--cr-on-surface-rgb),.4); opacity:0; transition:.15s; } .os-chromeos .cr-divider:hover span, .os-chromeos .cr-divider.drag span { opacity:1; }
+.os-chromeos .cr-mt { padding:12px; border-radius:16px; background:var(--cr-surface-container); box-shadow:0 4px 16px rgba(0,0,0,.3); z-index:9000; }
+.os-chromeos .mt-row { display:flex; gap:12px; } .os-chromeos .mt-o { display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; }
+.os-chromeos .mt-ic { width:64px; height:44px; border-radius:6px; background:var(--cr-surface-container-highest); display:flex; gap:2px; padding:3px; }
+.os-chromeos .mt-ic span { flex:1; border-radius:3px; background:var(--cr-secondary-container); } .os-chromeos .mt-ic span:hover { background:var(--cr-primary); }
+.os-chromeos .mt-ic.partial span:first-child { flex:2; } .os-chromeos .mt-ic.full:hover span, .os-chromeos .mt-ic.float:hover span { background:var(--cr-primary); }
+.os-chromeos .mt-ic.float { align-items:flex-end; justify-content:flex-end; } .os-chromeos .mt-ic.float span { flex:none; width:24px; height:18px; }
+.os-chromeos .cr-wm.desk-in-r { animation:chromeos-din-r .35s ease-out; } .os-chromeos .cr-wm.desk-in-l { animation:chromeos-din-l .35s ease-out; }
+@keyframes chromeos-din-r { from { transform:translateX(60px); opacity:.2; } } @keyframes chromeos-din-l { from { transform:translateX(-60px); opacity:.2; } }
+/* 文件架 */
+.os-chromeos .cr-shelf { position:absolute; z-index:5000; display:flex; align-items:center; background:rgba(var(--cr-shelf-rgb),.82); backdrop-filter:blur(28px) saturate(1.4); transition:transform .22s ease; pointer-events:auto; }
+.os-chromeos .sh-bottom .cr-shelf { left:0; right:0; bottom:0; height:48px; padding:0 8px; }
+.os-chromeos .sh-left .cr-shelf, .os-chromeos .sh-right .cr-shelf { top:0; bottom:0; width:48px; flex-direction:column; padding:8px 0; }
+.os-chromeos .sh-left .cr-shelf { left:0; } .os-chromeos .sh-right .cr-shelf { right:0; }
+.os-chromeos .sh-bottom .cr-shelf.hidden { transform:translateY(100%); } .os-chromeos .sh-left .cr-shelf.hidden { transform:translateX(-100%); } .os-chromeos .sh-right .cr-shelf.hidden { transform:translateX(100%); }
+.os-chromeos .sh-left, .os-chromeos .sh-tray, .os-chromeos .sh-apps { display:flex; align-items:center; gap:4px; }
+.os-chromeos .sh-left, .os-chromeos .sh-tray { flex:none; } .os-chromeos .sh-apps { flex:1; justify-content:center; min-width:0; }
+.os-chromeos .sh-left .sh-launch { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(var(--cr-on-surface-rgb),.08); }
+.os-chromeos .sh-launch:hover { background:rgba(var(--cr-on-surface-rgb),.16); }
+.os-chromeos .sh-launch .ring { width:16px; height:16px; border-radius:50%; border:3px solid var(--cr-primary); background:radial-gradient(circle,var(--cr-primary) 0 30%,transparent 32%); }
+.os-chromeos .sh-desk { height:32px; padding:0 12px; border-radius:16px; font-size:12px; background:rgba(var(--cr-on-surface-rgb),.06); margin-left:4px; white-space:nowrap; display:flex; align-items:center; } .os-chromeos .sh-desk:hover { background:rgba(var(--cr-on-surface-rgb),.14); }
+.os-chromeos .sh-left .sh-launch { flex:none; }
+.os-chromeos .sh-left { flex-direction:row; } .os-chromeos .sh-left, .os-chromeos .sh-apps, .os-chromeos .sh-tray { }
+.os-chromeos .sh-app { position:relative; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background .12s, transform .12s; flex:none; }
+.os-chromeos .sh-app:hover { background:rgba(var(--cr-on-surface-rgb),.1); } .os-chromeos .sh-app.act { background:rgba(var(--cr-primary-rgb),.16); }
+.os-chromeos .sh-app img { width:30px; height:30px; pointer-events:none; } .os-chromeos .sh-app .dot { position:absolute; bottom:1px; width:6px; height:6px; border-radius:50%; background:var(--cr-primary); display:none; }
+.os-chromeos .sh-app.run .dot { display:block; } .os-chromeos .sh-app.act .dot { width:14px; border-radius:3px; }
+.os-chromeos .sh-left .sh-app { } .os-chromeos .sh-app.dragging { z-index:5; transition:none; opacity:.9; transform:scale(1.1); } .os-chromeos .sh-app.unpin { opacity:.4; }

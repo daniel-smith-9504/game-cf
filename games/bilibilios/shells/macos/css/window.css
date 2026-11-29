@@ -1,0 +1,163 @@
+/* ===========================================================
+   macOS · 窗口：圆角 10px、柔和大阴影、红黄绿、统一工具栏、侧边栏毛玻璃、sheet、提醒弹窗
+   =========================================================== */
+.os-macos .wm-win.mx-win { border-radius: 10px; box-shadow: var(--mx-shadow-win-inactive); background: transparent; color: var(--mx-text); --wm-dur: .2s; }
+.os-macos .wm-win.mx-win.wm-active { box-shadow: var(--mx-shadow-win); }
+.os-macos .wm-win.mx-win.wm-max, .os-macos .wm-win.mx-win.mx-fullscreen { border-radius: 10px; }
+.os-macos .wm-win.mx-win.mx-fullscreen { border-radius: 0; box-shadow: none; }
+.os-macos .wm-win.mx-win.mx-fullscreen .mx-win-inner { border-radius: 0; }
+.os-macos .wm-win.mx-app-hidden { visibility: hidden; pointer-events: none; }
+.os-macos .wm-win.mx-fx-hide { opacity: 0 !important; transition: none !important; }
+.os-macos .wm-win.wm-opening { opacity: 0; transform: scale(.94); }
+.os-macos .wm-win.wm-closing { opacity: 0; transform: scale(.94); transition: opacity .18s ease-in, transform .2s ease-in; }
+.os-macos .wm-win.wm-flash .mx-win-inner { animation: macos-shake .35s; }
+
+.os-macos .mx-win-inner {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: var(--mx-win);
+  display: block;
+}
+.os-macos .mx-win .mx-body { position: absolute; left: 0; right: 0; bottom: 0; top: var(--mx-tb-h, 28px); background: var(--mx-content); overflow: hidden; }
+.os-macos .mx-win.mx-has-sb .mx-body, .os-macos .mx-win.mx-tb-none .mx-body { top: 0; }
+
+/* ---------- 标题栏 / 工具栏 ---------- */
+.os-macos .mx-titlebar {
+  position: absolute; left: 0; right: 0; top: 0; height: var(--mx-tb-h, 28px); z-index: 5;
+  display: flex; align-items: center; background: var(--mx-toolbar);
+  box-shadow: inset 0 -.5px 0 var(--mx-sep-strong), inset 0 .5px 0 rgba(255, 255, 255, .5);
+}
+.os-macos.mx-dark .mx-titlebar { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.os-macos .wm-win:not(.wm-active) .mx-titlebar { background: var(--mx-toolbar-inactive); }
+.os-macos .mx-tb-none .mx-titlebar { background: transparent; box-shadow: none; }
+.os-macos .mx-has-sb .mx-titlebar { left: var(--mx-sb-w); background: var(--mx-tb-bg, var(--mx-toolbar)); }
+.os-macos .mx-has-sb.mx-tb-flat .mx-titlebar { box-shadow: none; }
+.os-macos .mx-titlebar .mx-lights {
+  position: absolute; top: 0; height: var(--mx-tb-h, 28px); display: flex; align-items: center; gap: 8px; left: 8px; z-index: 3;
+}
+.os-macos .mx-tb-toolbar .mx-lights { left: 20px; }
+.os-macos .mx-has-sb .mx-lights { left: calc(20px - var(--mx-sb-w)); }
+.os-macos .mx-l {
+  width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; position: relative; flex: none;
+  display: flex; align-items: center; justify-content: center; outline: none;
+}
+.os-macos .mx-l svg { width: 12px; height: 12px; opacity: 0; color: rgba(0, 0, 0, .55); }
+.os-macos .mx-l-close { background: #ff5f57; box-shadow: inset 0 0 0 .5px #e2463f; }
+.os-macos .mx-l-min { background: #febc2e; box-shadow: inset 0 0 0 .5px #e1a116; }
+.os-macos .mx-l-max { background: #28c840; box-shadow: inset 0 0 0 .5px #1aab29; }
+.os-macos .mx-l-close svg { color: #4d0000; } .os-macos .mx-l-min svg { color: #985700; } .os-macos .mx-l-max svg { color: #006500; }
+.os-macos .mx-lights:hover .mx-l svg { opacity: 1; }
+.os-macos .mx-l:active { filter: brightness(.82); }
+.os-macos .wm-win:not(.wm-active) .mx-lights:not(:hover) .mx-l { background: #dcdcdc; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12); }
+.os-macos.mx-dark .wm-win:not(.wm-active) .mx-lights:not(:hover) .mx-l { background: #4d4d4f; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .3); }
+.os-macos .mx-l[disabled] { background: #dcdcdc !important; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .12) !important; pointer-events: none; }
+.os-macos.mx-dark .mx-l[disabled] { background: #4d4d4f !important; }
+.os-macos .mx-l[disabled] svg { opacity: 0 !important; }
+/* 文稿已编辑：关闭按钮里有个小点 */
+.os-macos .mx-edited .mx-l-close::after { content: ""; position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(77, 0, 0, .65); }
+.os-macos .mx-edited .mx-lights:hover .mx-l-close::after { display: none; }
+.os-macos .mx-fullscreen .mx-lights { display: none; }
+
+.os-macos .mx-title {
+  position: absolute; left: 80px; right: 80px; top: 0; height: 28px; display: flex; align-items: center; justify-content: center; gap: 5px;
+  font-size: 13px; font-weight: 600; color: var(--mx-text); pointer-events: none; white-space: nowrap; overflow: hidden;
+}
+.os-macos .mx-title .mx-title-text { overflow: hidden; text-overflow: ellipsis; pointer-events: auto; }
+.os-macos .mx-title-icon:empty { display: none; }
+.os-macos .mx-title-icon svg { width: 16px; height: 16px; }
+.os-macos .wm-win:not(.wm-active) .mx-title { color: var(--mx-text-3); }
+.os-macos .mx-tb-toolbar .mx-title { display: none; }
+.os-macos .mx-toolbar { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; pointer-events: none; }
+.os-macos .mx-toolbar > * { pointer-events: auto; }
+.os-macos .mx-tb-toolbar:not(.mx-has-sb) .mx-toolbar { padding-left: 86px; }
+.os-macos .mx-tb-plain .mx-toolbar, .os-macos .mx-tb-none .mx-toolbar { display: none; }
+.os-macos .mx-toolbar .mx-tb-title { font-size: 15px; font-weight: 700; color: var(--mx-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; pointer-events: none; }
+.os-macos .mx-toolbar .mx-tb-sub { font-size: 11px; font-weight: 400; color: var(--mx-text-2); display: block; margin-top: 1px; }
+.os-macos .wm-win:not(.wm-active) .mx-toolbar .mx-tb-title { color: var(--mx-text-2); }
+.os-macos .mx-toolbar .mx-spacer { flex: 1 1 auto; pointer-events: none; }
+
+/* ---------- 侧边栏（毛玻璃，延伸到标题栏下） ---------- */
+.os-macos .mx-sidebar {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--mx-sb-w, 200px);
+  background: var(--mx-sidebar); -webkit-backdrop-filter: saturate(180%) blur(40px); backdrop-filter: saturate(180%) blur(40px);
+  padding: 52px 10px 10px; overflow-y: auto; box-shadow: inset -.5px 0 0 var(--mx-sep-strong);
+}
+.os-macos.mx-dark .mx-sidebar { box-shadow: inset -1px 0 0 rgba(0, 0, 0, .5); }
+.os-macos .wm-win:not(.wm-active) .mx-sidebar { background: var(--mx-sidebar-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.os-macos .mx-main { position: absolute; left: var(--mx-sb-w, 200px); right: 0; top: var(--mx-tb-h, 52px); bottom: 0; overflow: hidden; background: var(--mx-content); }
+.os-macos .mx-sb-head { font-size: 11px; font-weight: 700; color: var(--mx-text-3); padding: 12px 8px 5px; display: flex; align-items: center; }
+.os-macos.mx-dark .mx-sb-head { color: rgba(255, 255, 255, .3); }
+.os-macos .mx-sb-head:first-child { padding-top: 2px; }
+.os-macos .mx-sb-item {
+  display: flex; align-items: center; gap: 7px; height: 28px; padding: 0 8px; border-radius: 6px; color: var(--mx-text); white-space: nowrap; font-size: 13px;
+}
+.os-macos .mx-sb-item .mx-sym { width: 16px; height: 16px; color: var(--mx-accent); flex: none; }
+.os-macos .mx-sb-item .mx-sb-label { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; }
+.os-macos .mx-sb-item .mx-sb-count { color: var(--mx-text-2); font-size: 12px; }
+.os-macos .mx-sb-item.mx-sel { background: var(--mx-fill-2); }
+.os-macos.mx-dark .mx-sb-item.mx-sel { background: rgba(255, 255, 255, .12); }
+.os-macos .mx-sb-item.mx-drop { box-shadow: inset 0 0 0 2px var(--mx-accent); }
+.os-macos .mx-graphite .mx-sb-item .mx-sym { color: var(--mx-text-2); }
+
+/* ---------- sheet ---------- */
+.os-macos .mx-sheet-wrap { position: absolute; left: 0; right: 0; bottom: 0; top: var(--mx-tb-h, 28px); z-index: 50; display: flex; justify-content: center; align-items: flex-start; background: rgba(0, 0, 0, 0); transition: background .25s; }
+.os-macos .mx-sheet-wrap.mx-in { background: rgba(0, 0, 0, .08); }
+.os-macos .mx-sheet {
+  margin-top: 8px; min-width: 300px; max-width: calc(100% - 40px); max-height: calc(100% - 24px); overflow: auto;
+  background: var(--mx-win); border-radius: 12px; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .25), 0 16px 48px rgba(0, 0, 0, .3);
+  transform: translateY(-110%); opacity: 0; transition: transform .28s cubic-bezier(.2, .8, .25, 1), opacity .2s;
+}
+.os-macos.mx-dark .mx-sheet { background: #2b2b2d; box-shadow: 0 0 0 1px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .12), 0 16px 48px rgba(0, 0, 0, .55); }
+.os-macos .mx-sheet-wrap.mx-in .mx-sheet { transform: none; opacity: 1; }
+.os-macos .mx-sheet-wrap.mx-out .mx-sheet { transform: translateY(-110%); opacity: 0; }
+.os-macos .mx-sheet-pad { padding: 18px 20px 16px; }
+.os-macos .mx-sheet-btns { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 20px 16px; }
+.os-macos .mx-sheet-btns .mx-btn { min-width: 76px; }
+
+/* ---------- 提醒弹窗 ---------- */
+.os-macos .mx-alert-wrap { position: absolute; inset: 0; z-index: 25000; display: flex; align-items: center; justify-content: center; animation: macos-fade-in .15s; }
+.os-macos .mx-alert-wrap.mx-alert-attached { z-index: 60; align-items: flex-start; padding-top: 60px; background: rgba(0, 0, 0, .06); border-radius: inherit; }
+.os-macos .mx-alert-wrap.mx-closing { animation: macos-fade-out .16s forwards; }
+.os-macos .mx-alert {
+  width: 260px; padding: 20px 16px 16px; border-radius: 12px; text-align: center;
+  background: rgba(236, 236, 236, .88); -webkit-backdrop-filter: var(--mx-blur-strong); backdrop-filter: var(--mx-blur-strong);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .22), 0 20px 60px rgba(0, 0, 0, .35); animation: macos-pop-in .2s cubic-bezier(.2, .9, .3, 1.2);
+}
+.os-macos.mx-dark .mx-alert { background: rgba(48, 48, 50, .86); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .14), 0 20px 60px rgba(0, 0, 0, .55); }
+.os-macos .mx-alert.mx-shake { animation: macos-shake .4s; }
+.os-macos .mx-alert-icon { display: flex; justify-content: center; margin-bottom: 10px; }
+.os-macos .mx-alert-icon:empty { display: none; }
+.os-macos .mx-alert-title { font-weight: 700; font-size: 13px; line-height: 1.35; color: var(--mx-text-strong); }
+.os-macos .mx-alert-msg { font-size: 11px; line-height: 1.4; margin-top: 6px; color: var(--mx-text); white-space: pre-line; }
+.os-macos .mx-alert-input { width: 100%; margin-top: 10px; }
+.os-macos .mx-alert-check { margin-top: 10px; font-size: 11px; justify-content: center; }
+.os-macos .mx-alert-btns { display: flex; gap: 8px; margin-top: 16px; flex-direction: row-reverse; }
+.os-macos .mx-alert-btns .mx-btn { flex: 1; height: 28px; border-radius: 7px; min-width: 0; padding: 0 8px; }
+.os-macos .mx-alert-btns.mx-stack { flex-direction: column; }
+
+/* ---------- 关于面板 ---------- */
+.os-macos .mx-about-panel .mx-body { background: var(--mx-win); }
+.os-macos .mx-aboutp { display: flex; flex-direction: column; align-items: center; padding: 34px 20px 16px; text-align: center; }
+.os-macos .mx-aboutp-name { font-size: 15px; font-weight: 700; margin-top: 10px; }
+.os-macos .mx-aboutp-ver { font-size: 11px; color: var(--mx-text-2); margin-top: 5px; }
+.os-macos .mx-aboutp-copy { font-size: 10px; color: var(--mx-text-2); margin-top: 14px; line-height: 1.4; }
+
+/* ---------- 最小化动画条带 / 平铺预览 ---------- */
+.os-macos .mx-genie { position: absolute; inset: 0; z-index: 11990; pointer-events: none; }
+.os-macos .mx-genie-strip { position: absolute !important; transform-origin: 0 0; will-change: transform; pointer-events: none; transition: none !important; visibility: visible !important; opacity: 1 !important; }
+.os-macos .mx-genie-strip * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; transition: none !important; animation: none !important; }
+.os-macos .mx-genie-strip .mx-sidebar { background: var(--mx-sidebar-solid); }
+.os-macos .mx-genie .wm-rs { display: none; }
+.os-macos .wm-snap-preview { border-radius: 10px; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5), 0 8px 30px rgba(0, 0, 0, .2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+/* 通用：窗口内容常用的列表/表格样式 */
+.os-macos .mx-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.os-macos .mx-table th { position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 500; color: var(--mx-text-2); padding: 4px 8px; height: 26px; background: var(--mx-content); box-shadow: inset 0 -.5px 0 var(--mx-sep-strong); white-space: nowrap; }
+.os-macos .mx-table th + th { border-left: .5px solid var(--mx-sep); }
+.os-macos .mx-table td { padding: 0 8px; height: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; }
+.os-macos .mx-table tbody tr:nth-child(even) td { background: var(--mx-content-alt); }
+.os-macos .mx-table tbody tr.mx-sel td { background: var(--mx-sel); color: #fff; }
+.os-macos .wm-win:not(.wm-active) .mx-table tbody tr.mx-sel td { background: var(--mx-sel-inactive); color: var(--mx-text); }
+/* 触屏模式（手机/平板）拖动/缩放窗口时暂停侧栏毛玻璃，减轻 GPU 负担，跟手 */
+html.ossim-touch .os-macos .wm-win.wm-moving .mx-sidebar, html.ossim-touch .os-macos .wm-win.wm-resizing .mx-sidebar { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--mx-sidebar-solid); }
+/* 拖动中的窗口单独成一个合成层：移动只是挪层，不用每帧重画窗口内容、大半径阴影和底下的壁纸（WebKit 里这些都在主线程画） */
+.os-macos .wm-win.wm-moving { will-change: transform; }
+.os-macos .mx-alert-btns.mx-stack .mx-btn { flex: none; }

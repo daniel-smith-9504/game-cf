@@ -1,0 +1,91 @@
+/* Win11 · 外壳：屏幕、壁纸、窗口外框、任务栏、桌面图标 */
+.os-win11 .w11-screen { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.os-win11 .w11-wall { position: absolute; inset: 0; background-size: cover; background-position: center; transition: background-image .3s; }
+.os-win11 .w11-desk { position: absolute; left: 0; top: 0; right: 0; bottom: 48px; overflow: hidden; }
+.os-win11 .w11-winlayer { position: absolute; inset: 0; z-index: 5; }
+.os-win11 .w11-overlay { position: absolute; inset: 0; z-index: 70; pointer-events: none; }
+.os-win11 .w11-overlay > * { pointer-events: auto; }
+.os-win11 .w11-fx { position: absolute; inset: 0; z-index: 400; pointer-events: none; }
+.os-win11 .w11-fx > div { position: absolute; inset: 0; }
+.os-win11 .w11-fx .fx-night { background: #ff8a1e; mix-blend-mode: multiply; opacity: 0; transition: opacity .4s; }
+.os-win11 .w11-fx .fx-dim { background: #000; opacity: 0; }
+
+/* ---------- 窗口外框 ---------- */
+.os-win11 .w11-win { border-radius: 8px; background-color: var(--win11-bg); background-image: var(--win11-mica); background-size: cover; background-position: center; color: var(--win11-fg);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.28), 0 8px 20px rgba(0,0,0,.2); }
+.os-win11 .w11-L .w11-win, .os-win11.w11-L .w11-win { box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 8px 20px rgba(0,0,0,.16); }
+.os-win11 .w11-win.wm-active { box-shadow: 0 0 0 1px rgba(0,0,0,.3), 0 32px 64px rgba(0,0,0,.34), 0 2px 21px rgba(0,0,0,.28); }
+.os-win11.w11-D .w11-win { box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 8px 20px rgba(0,0,0,.4); }
+.os-win11.w11-D .w11-win.wm-active { box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 32px 64px rgba(0,0,0,.6), 0 2px 21px rgba(0,0,0,.5); }
+.os-win11 .w11-win.wm-max { border-radius: 0; box-shadow: none; }
+.os-win11 .w11-tb { flex: none; height: 32px; display: flex; align-items: center; padding: 0 140px 0 12px; gap: 12px; font-size: 12px; overflow: hidden; }
+.os-win11 .w11-ti { display: inline-flex; width: 16px; height: 16px; }
+.os-win11 .w11-ti svg { width: 16px; height: 16px; }
+.os-win11 .w11-tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-left: -4px; }
+.os-win11 .w11-win:not(.wm-active) .w11-tt { color: var(--win11-fg3); }
+.os-win11 .w11-dialog .w11-tb { padding-right: 46px; }
+.os-win11 .w11-caps { position: absolute; top: 0; right: 0; z-index: 6; display: flex; height: 32px; }
+.os-win11 .w11-cap { width: 46px; height: 32px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; color: var(--win11-fg); padding: 0; border-radius: 0; }
+.os-win11 .w11-cap:hover { background: var(--win11-sub-h); }
+.os-win11 .w11-cap:active { background: var(--win11-sub-p); }
+.os-win11 .w11-cap.close { border-top-right-radius: 8px; }
+.os-win11 .w11-cap.close:hover { background: #c42b1c; color: #fff; }
+.os-win11 .w11-cap.off { opacity: .35; }
+.os-win11 .w11-win:not(.wm-active) .w11-cap { opacity: .6; }
+.os-win11 .w11-cap .g-res { display: none; }
+.os-win11 .w11-win.wm-max .w11-cap .g-res { display: inline-flex; }
+.os-win11 .w11-win.wm-max .w11-cap .g-max { display: none; }
+.os-win11 .w11-win.wm-max .w11-cap.close { border-radius: 0; }
+.os-win11 .w11-wbody { background: transparent; border-radius: 8px 0 0 0; }
+.os-win11 .w11-wbody.w11-solid { background: var(--win11-solid); border-radius: 0; }
+.os-win11 .w11-win.w11-ctb .w11-tb { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; overflow: hidden; }
+.os-win11 .w11-win.w11-ctb .w11-wbody { border-radius: 8px; }
+.os-win11 .w11-win .w11-wbody { overflow: hidden; }
+.os-win11 .w11-win.wm-max .w11-wbody { border-radius: 0; }
+.os-win11 .w11-dialog .w11-wbody { border-radius: 0 0 8px 8px; }
+.os-win11 .wm-snap-preview { background: color-mix(in srgb, var(--win11-acc) 22%, transparent); border: 1px solid color-mix(in srgb, var(--win11-acc) 70%, transparent); border-radius: 8px; backdrop-filter: blur(14px); z-index: 60; }
+.os-win11 .w11-win.wm-opening, .os-win11 .w11-win.wm-closing { transform: scale(.96); }
+
+/* ---------- 任务栏 ---------- */
+.os-win11 .w11-taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 48px; z-index: 60; display: flex; align-items: stretch; padding: 0 12px;
+  background: var(--win11-bar); backdrop-filter: blur(40px) saturate(1.6); -webkit-backdrop-filter: blur(40px) saturate(1.6); border-top: 1px solid var(--win11-div); color: var(--win11-fg); user-select: none; }
+.os-win11.w11-notrans .w11-taskbar { background: var(--win11-bar-solid); backdrop-filter: none; }
+.os-win11 .w11-taskbar .tb-l, .os-win11 .w11-taskbar .tb-r { flex: 1; display: flex; align-items: center; min-width: 0; }
+.os-win11 .w11-taskbar .tb-r { justify-content: flex-end; }
+.os-win11 .w11-taskbar .tb-c { display: flex; align-items: center; gap: 4px; }
+.os-win11 .w11-taskbar.left .tb-l { flex: none; } .os-win11 .w11-taskbar.left .tb-c { flex: 1; justify-content: flex-start; }
+.os-win11 .tb-btn { position: relative; width: 44px; height: 40px; border-radius: 4px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; padding: 0; color: inherit; flex: none; }
+.os-win11 .tb-btn:hover { background: var(--win11-sub-h); }
+.os-win11 .tb-btn:active { background: var(--win11-sub-p); }
+.os-win11 .tb-btn:active > svg, .os-win11 .tb-btn:active > .w11-ic { transform: scale(.86); }
+.os-win11 .tb-btn > svg, .os-win11 .tb-btn > .w11-ic { transition: transform .1s; }
+.os-win11 .tb-btn.open::after { content: ''; position: absolute; bottom: 1px; left: 50%; width: 6px; height: 3px; margin-left: -3px; border-radius: 2px; background: var(--win11-ctl-strong); transition: width .15s, margin .15s; }
+.os-win11 .tb-btn.open.act::after { width: 16px; margin-left: -8px; background: var(--win11-acc-l1); }
+.os-win11 .tb-btn.open.act { background: var(--win11-sub-h); }
+.os-win11 .tb-btn.on { background: var(--win11-sub-h); }
+.os-win11 .tb-search { display: flex; align-items: center; gap: 8px; height: 36px; width: 180px; margin: 0 4px; border-radius: 18px; padding: 0 14px; background: var(--win11-ctl); border: 1px solid var(--win11-ctl-b); font-size: 12px; color: var(--win11-fg2); }
+.os-win11 .tb-search:hover { background: var(--win11-ctl-h); }
+.os-win11 .tb-wg { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px; border-radius: 4px; border: 0; background: transparent; color: inherit; font-size: 12px; line-height: 14px; text-align: left; }
+.os-win11 .tb-wg:hover { background: var(--win11-sub-h); }
+.os-win11 .tb-wg b { font-weight: 400; font-size: 13px; display: block; } .os-win11 .tb-wg span { color: var(--win11-fg2); font-size: 12px; }
+.os-win11 .tb-tray { display: flex; align-items: center; gap: 0; }
+.os-win11 .tb-tray .tb-btn { width: 24px; }
+.os-win11 .tb-sys { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 10px; border-radius: 4px; border: 0; background: transparent; color: inherit; margin: 0 2px; }
+.os-win11 .tb-sys:hover, .os-win11 .tb-sys.on { background: var(--win11-sub-h); }
+.os-win11 .tb-sys:active { background: var(--win11-sub-p); }
+.os-win11 .tb-sys.clock { flex-direction: column; justify-content: center; gap: 0; font-size: 12px; line-height: 16px; text-align: right; padding: 0 8px; }
+.os-win11 .tb-sys .ic { display: flex; gap: 12px; align-items: center; }
+.os-win11 .tb-corner { width: 6px; height: 100%; border-left: 1px solid transparent; flex: none; margin-left: 2px; }
+.os-win11 .tb-corner:hover { border-left-color: var(--win11-div); }
+.os-win11 .tb-badge { position: absolute; top: 2px; right: 6px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--win11-acc); color: #fff; font-size: 10px; line-height: 14px; text-align: center; padding: 0 3px; }
+
+/* ---------- 桌面图标 ---------- */
+.os-win11 .dk-item { position: absolute; display: flex; flex-direction: column; align-items: center; padding: 6px 2px 4px; border-radius: 4px; border: 1px solid transparent; font-size: 12px; line-height: 15px; color: #fff; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.6); }
+.os-win11 .dk-item .nm { margin-top: 3px; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.os-win11 .dk-item:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.12); }
+.os-win11 .dk-item.sel { background: rgba(255,255,255,.2); border-color: rgba(255,255,255,.3); }
+.os-win11 .dk-item.cut { opacity: .5; }
+.os-win11 .dk-item .ic .w11-lnk { position: absolute; left: 1px; bottom: 1px; width: 14px; height: 14px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.os-win11 .dk-item .nm input { width: 100%; font: inherit; text-align: center; color: #000; text-shadow: none; background: #fff; border: 1px solid var(--win11-acc); border-radius: 2px; outline: 0; padding: 0; }
+.os-win11 .dk-band { position: absolute; border: 1px solid var(--win11-acc); background: color-mix(in srgb, var(--win11-acc) 28%, transparent); z-index: 3; pointer-events: none; }
+.os-win11 .w11-fx.dragging > div { transition: none; }   /* 拖亮度/夜间模式强度滑块时跟手 */

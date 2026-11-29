@@ -1,0 +1,67 @@
+/* ===========================================================
+   iPadOS · overlays.css —— 警告框、弹出菜单、表单页（控制中心与聚焦搜索的样式在本文件后半）
+   =========================================================== */
+/* ---------- 警告框 ---------- */
+.os-ipados .pd-alert-wrap { position: absolute; inset: 0; z-index: 200; background: rgba(0,0,0,.2); display: flex; align-items: center; justify-content: center; animation: ipados-fade-in .2s; }
+.os-ipados .pd-alert-wrap.al-out { opacity: 0; transition: opacity .2s; }
+.os-ipados .pd-alert { width: 270px; border-radius: 14px; background: rgba(242,242,242,.9); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); overflow: hidden; color: #000; animation: ipados-pop-in .3s cubic-bezier(.3,1.3,.5,1); text-align: center; }
+.os-ipados.pd-dark .pd-alert { background: rgba(37,37,37,.92); color: #fff; }
+.os-ipados .pd-alert .al-body { padding: 19px 16px 18px; }
+.os-ipados .pd-alert .al-title { font-size: 17px; font-weight: 600; line-height: 22px; }
+.os-ipados .pd-alert .al-msg { font-size: 13px; line-height: 17px; margin-top: 3px; white-space: pre-line; }
+.os-ipados .pd-alert .al-input { width: 100%; margin-top: 14px; height: 28px; border-radius: 6px; border: .5px solid rgba(0,0,0,.25); padding: 0 6px; font-size: 13px; outline: 0; background: #fff; color: #000; }
+.os-ipados.pd-dark .pd-alert .al-input { background: #1c1c1e; color: #fff; border-color: rgba(255,255,255,.2); }
+.os-ipados .pd-alert .al-btns { display: flex; flex-direction: column; border-top: .5px solid rgba(60,60,67,.29); }
+.os-ipados .pd-alert .al-btns.two { flex-direction: row; }
+.os-ipados .pd-alert .al-btns button { height: 44px; font-size: 17px; color: var(--ipados-blue); cursor: pointer; flex: 1; }
+.os-ipados .pd-alert .al-btns button + button { border-top: .5px solid rgba(60,60,67,.29); }
+.os-ipados .pd-alert .al-btns.two button + button { border-top: 0; border-left: .5px solid rgba(60,60,67,.29); }
+.os-ipados .pd-alert .al-btns button:active { background: rgba(0,0,0,.08); }
+.os-ipados .pd-alert .al-btns .is-cancel, .os-ipados .pd-alert .al-btns .is-bold { font-weight: 600; }
+.os-ipados .pd-alert .al-btns .is-danger { color: var(--ipados-red); }
+
+/* ---------- 弹出菜单 ---------- */
+.os-ipados .pd-menu-layer { pointer-events: none; }
+.os-ipados .pd-menu-layer.on { pointer-events: auto; }
+.os-ipados .pd-menu-shade { position: absolute; inset: 0; }
+.os-ipados .pd-menu { position: absolute; min-width: 250px; max-width: 320px; border-radius: 14px; background: rgba(240,240,240,.84); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); box-shadow: 0 12px 50px rgba(0,0,0,.24), 0 0 0 .5px rgba(0,0,0,.06); overflow: hidden; color: #000; animation: ipados-menu-in .28s cubic-bezier(.3,1.25,.5,1); z-index: 2; }
+.os-ipados.pd-dark .pd-menu { background: rgba(42,42,42,.86); color: #fff; }
+@keyframes ipados-menu-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.os-ipados .pd-menu.mn-out { opacity: 0; transform: scale(.85); transition: opacity .16s, transform .16s; }
+.os-ipados .pd-menu .mn-title { font-size: 13px; color: rgba(60,60,67,.6); padding: 10px 16px 8px; border-bottom: .5px solid rgba(60,60,67,.2); text-align: center; }
+.os-ipados.pd-dark .pd-menu .mn-title { color: rgba(235,235,245,.6); }
+.os-ipados .pd-menu .mn-item { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 16px 0 10px; font-size: 17px; text-align: left; cursor: pointer; letter-spacing: -.3px; }
+.os-ipados .pd-menu .mn-item + .mn-item { border-top: .5px solid rgba(60,60,67,.18); }
+.os-ipados.pd-dark .pd-menu .mn-item + .mn-item { border-top-color: rgba(255,255,255,.1); }
+.os-ipados .pd-menu .mn-item:active { background: rgba(0,0,0,.08); }
+.os-ipados .pd-menu .mn-item.danger { color: var(--ipados-red); }
+.os-ipados .pd-menu .mn-item.disabled { opacity: .35; }
+.os-ipados .pd-menu .mn-check { width: 22px; flex: none; display: flex; }
+.os-ipados .pd-menu .mn-t { flex: 1; display: flex; flex-direction: column; padding: 10px 0; }
+.os-ipados .pd-menu .mn-t small { font-size: 13px; opacity: .55; }
+.os-ipados .pd-menu .mn-ic { flex: none; display: flex; margin-left: 12px; }
+.os-ipados .pd-menu .mn-sep { height: 8px; background: rgba(0,0,0,.08); }
+.os-ipados.pd-dark .pd-menu .mn-sep { background: rgba(0,0,0,.3); }
+.os-ipados .pd-menu.mn-mt { min-width: 0; border-radius: 22px; }
+.os-ipados .pd-menu .mn-row { display: flex; padding: 6px; gap: 4px; }
+.os-ipados .pd-menu .mn-chip { width: 76px; height: 64px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11px; cursor: pointer; color: inherit; }
+.os-ipados .pd-menu .mn-chip.on { background: var(--ipados-blue); color: #fff; }
+.os-ipados .pd-menu .mn-chip:not(.on):active { background: rgba(0,0,0,.1); }
+
+/* ---------- 表单页（居中卡片） ---------- */
+.os-ipados .pd-sheet-wrap { position: absolute; inset: 0; z-index: 150; }
+.os-ipados .pd-sheet-wrap .sh-dim { position: absolute; inset: 0; background: rgba(0,0,0,.26); }
+.os-ipados .pd-sheet { position: absolute; left: 50%; top: 50%; background: var(--ipados-bg); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 70px rgba(0,0,0,.28); color: var(--ipados-label); }
+.os-ipados.pd-dark .pd-sheet { background: var(--ipados-bg2); }
+.os-ipados .pd-sheet.grouped { background: var(--ipados-gbg); }
+.os-ipados.pd-dark .pd-sheet.grouped { background: #1c1c1e; }
+.os-ipados .pd-sheet-wrap.sh-compact .pd-sheet { left: 0; right: 0; top: auto; bottom: 0; height: calc(100% - 40px); border-radius: 12px 12px 0 0; }
+.os-ipados .pd-sheet .sh-bar { position: relative; height: 56px; display: flex; align-items: center; justify-content: space-between; flex: none; }
+.os-ipados .pd-sheet .sh-bar .nb-left { padding-left: 8px; display: flex; min-width: 90px; }
+.os-ipados .pd-sheet .sh-bar .nb-right { padding-right: 8px; display: flex; justify-content: flex-end; min-width: 90px; }
+.os-ipados .pd-sheet .sh-title { font-size: 17px; font-weight: 600; letter-spacing: -.4px; position: absolute; left: 100px; right: 100px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.os-ipados .pd-sheet .sh-content { flex: 1; min-height: 0; }
+.os-ipados .pd-sheet .sh-inner { min-height: calc(100% + 1px); padding-bottom: 24px; }
+.os-ipados .pd-sheet .pd-group { margin-left: 20px; margin-right: 20px; }
+.os-ipados .pd-modal-layer { pointer-events: none; }
+.os-ipados .pd-modal-layer.on { pointer-events: auto; }
