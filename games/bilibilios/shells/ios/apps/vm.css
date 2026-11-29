@@ -1,0 +1,63 @@
+/* iOS · 虚拟机 */
+.os-ios .ios-app[data-app=vm] { --ios-tint: #5e5ce6; }
+.os-ios.ios-dark .ios-app[data-app=vm] { --ios-tint: #7d7aff; }
+
+/* ---------- 系统列表（大卡片网格） ---------- */
+.os-ios .vm-lead { margin: 2px 20px 14px; display: flex; flex-direction: column; gap: 3px; }
+.os-ios .vm-lead b { font-size: 20px; font-weight: 700; letter-spacing: -.3px; }
+.os-ios .vm-lead span { font-size: 14px; line-height: 19px; color: var(--ios-label2); }
+.os-ios .vm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding: 0 16px; }
+.os-ios .vm-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 132px; padding: 14px 14px 13px; border-radius: 20px; background: var(--ios-gbg2); text-align: left; cursor: pointer; transition: transform .2s cubic-bezier(.3,.7,.4,1), background-color .2s; }
+.os-ios .vm-card:active { transform: scale(.96); background-color: var(--ios-gbg3); transition: none; }
+.os-ios .vm-card .vm-logo { display: block; margin-bottom: 9px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.14)); }
+.os-ios .vm-card b { font-size: 17px; font-weight: 600; letter-spacing: -.3px; line-height: 21px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .vm-sub { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ios-label2); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .vm-sub svg { flex: none; }
+.os-ios .vm-tag { position: absolute; top: 13px; right: 12px; height: 22px; padding: 0 8px; border-radius: 11px; display: flex; align-items: center; font-size: 12px; font-weight: 600; color: var(--ios-tint); background: rgba(94,92,230,.13); }
+.os-ios.ios-dark .vm-tag { background: rgba(125,122,255,.2); }
+.os-ios .vm-foot { display: flex; gap: 8px; margin: 18px 22px 40px; font-size: 13px; line-height: 18px; color: var(--ios-label2); }
+.os-ios .vm-foot svg { flex: none; margin-top: 1px; }
+
+/* ---------- 运行中 ---------- */
+/* 安全区：竖屏上下（灵动岛、主屏幕指示条）；横屏显示时整块转 90°，灵动岛在左、指示条在右 */
+.os-ios .vm-run { position: absolute; inset: 0; z-index: 30; background: #000; color: #fff; transform: translateY(100%); transition: transform .45s cubic-bezier(.32,.72,0,1); visibility: hidden; overflow: hidden;
+  --vm-t: var(--ios-sat); --vm-b: var(--ios-sab); --vm-l: 0px; --vm-r: 0px; }
+.os-ios .vm-run.on { transform: none; visibility: visible; }
+.os-ios .vm-run.land { --vm-t: 0px; --vm-b: 0px; --vm-l: var(--ios-sat); --vm-r: var(--ios-sab); }
+.os-ios .vm-rot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.os-ios .vm-run.land .vm-rot { left: 50%; top: 50%; width: var(--ios-h); height: var(--ios-w); transform: translate(-50%, -50%) rotate(90deg); }
+.os-ios .vm-bar { position: absolute; left: 0; right: 0; top: 0; z-index: 3; height: calc(var(--vm-t) + 50px); padding: var(--vm-t) var(--vm-r) 0 var(--vm-l); box-sizing: border-box; display: flex; align-items: center; gap: 2px; background: rgba(24,24,27,.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: transform .3s cubic-bezier(.32,.72,0,1); }
+.os-ios .vm-back { flex: none; display: flex; align-items: center; height: 44px; padding: 0 6px 0 4px; font-size: 17px; color: #8e8cff; cursor: pointer; }
+.os-ios .vm-title { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+.os-ios .vm-title b { max-width: 100%; font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .vm-title small { font-size: 12px; color: rgba(235,235,245,.6); white-space: nowrap; }
+.os-ios .vm-tools { flex: none; display: flex; padding-right: 4px; }
+.os-ios .vm-tools .ios-btn { width: 42px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #8e8cff; cursor: pointer; }
+.os-ios .vm-tools .ios-btn:active { background: rgba(255,255,255,.12); }
+.os-ios .vm-run.narrow:not(.land) .vm-back span { display: none; }
+.os-ios .vm-run.narrow:not(.land) .vm-tools .ios-btn { width: 38px; }
+.os-ios .vm-run.land .vm-b-land { color: #fff; background: rgba(142,140,255,.38); }
+.os-ios .vm-run.is-phone .vm-b-land { display: none; }
+.os-ios .vm-stage { position: absolute; left: var(--vm-l); right: var(--vm-r); top: calc(var(--vm-t) + 50px); bottom: var(--vm-b); overflow: hidden; background: #000; }
+.os-ios .vm-box { position: absolute; left: 50%; top: 50%; background: #000; transform: translate(-50%, -50%); }
+.os-ios .vm-run.is-phone .vm-box, .os-ios .vm-run.is-tablet .vm-box { border-radius: 22px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+
+/* 全屏（沉浸）：工具栏收起，顶部小把手叫出 */
+.os-ios .vm-run.full .vm-bar { transform: translateY(-100%); pointer-events: none; }
+.os-ios .vm-run.full.peek .vm-bar { transform: none; pointer-events: auto; }
+.os-ios .vm-run.full .vm-stage { top: var(--vm-t); }
+.os-ios .vm-grab { position: absolute; z-index: 4; left: 50%; top: calc(var(--vm-t) - 2px); width: 84px; height: 26px; margin-left: -42px; display: none; align-items: center; justify-content: center; cursor: pointer; touch-action: none; }
+.os-ios .vm-run.land .vm-grab { top: 0; }
+.os-ios .vm-grab i { width: 44px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.6); box-shadow: 0 0 0 1px rgba(0,0,0,.35); opacity: .7; }
+.os-ios .vm-run.full .vm-grab { display: flex; }
+.os-ios .vm-run.full.peek .vm-grab { top: calc(var(--vm-t) + 50px); }
+
+/* "横过来更好用"提示 */
+.os-ios .vm-hint { position: absolute; z-index: 2; left: 50%; bottom: 18px; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 14px; border-radius: 23px; white-space: nowrap;
+  background: rgba(44,44,46,.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 8px 28px rgba(0,0,0,.45); font-size: 15px; font-weight: 500; transition: opacity .3s, transform .4s cubic-bezier(.32,.72,0,1); }
+.os-ios .vm-run.hint:not(.land) .vm-hint { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.os-ios .vm-hint-ic { display: flex; color: #8e8cff; animation: vm-tilt 2.4s ease-in-out infinite; }
+@keyframes vm-tilt { 0%, 45%, 100% { transform: rotate(0); } 60%, 85% { transform: rotate(-90deg); } }
+.os-ios .vm-hint-go { height: 34px; padding: 0 14px; border-radius: 17px; background: #5e5ce6; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+.os-ios .vm-hint-go:active { opacity: .7; }
+.os-ios .vm-hint-x { width: 34px; height: 34px; border-radius: 17px; display: flex; align-items: center; justify-content: center; color: rgba(235,235,245,.6); cursor: pointer; }

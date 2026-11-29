@@ -1,0 +1,195 @@
+/* ===========================================================
+   iOS · 时钟 —— 跟随系统深浅色；强调色为系统橙
+   变量挂在应用容器上（卡片页也在容器里，能继承到）
+   =========================================================== */
+.os-ios .ios-app[data-app="clock"] {
+  --ios-tint: var(--ios-orange);
+  --ios-clk-bg: var(--ios-bg); --ios-clk-sheet-bg: #f2f2f7; --ios-clk-grp: #fff; --ios-clk-grp-in: #f2f2f7;
+  --ios-clk-rb-gray: #e9e9eb; --ios-clk-rb-gray-fg: #000;
+  --ios-clk-rb-green: #d6f4de; --ios-clk-rb-green-fg: #1f9e43;
+  --ios-clk-rb-red: #ffe1df; --ios-clk-rb-red-fg: #ff3b30;
+  --ios-clk-rb-orange: #ffefd6; --ios-clk-rb-orange-fg: #f28c00;
+}
+.os-ios.ios-dark .ios-app[data-app="clock"] {
+  --ios-clk-sheet-bg: #1c1c1e; --ios-clk-grp: #2c2c2e; --ios-clk-grp-in: #1c1c1e;
+  --ios-clk-rb-gray: #333336; --ios-clk-rb-gray-fg: #fff;
+  --ios-clk-rb-green: #0a2a12; --ios-clk-rb-green-fg: #30d158;
+  --ios-clk-rb-red: #330e0c; --ios-clk-rb-red-fg: #ff453a;
+  --ios-clk-rb-orange: #332002; --ios-clk-rb-orange-fg: #ff9f0a;
+}
+.os-ios .clk { position: absolute; inset: 0; background: var(--ios-clk-bg); color: var(--ios-label); }
+.os-ios .clk .ios-group .grp-body { background: var(--ios-clk-grp-in); }
+.os-ios .clk-empty { text-align: center; color: var(--ios-label2); font-size: 24px; padding-top: calc(var(--ios-h) * .26); letter-spacing: 0; }
+
+/* ---------- 列表行：左滑删除 / 编辑模式 ---------- */
+.os-ios .clk-swrow { position: relative; overflow: hidden; }
+.os-ios .clk-sw-act { position: absolute; top: 0; right: 0; bottom: 0; display: flex; justify-content: flex-end; z-index: 2; }
+.os-ios .clk-sw-del { height: 100%; width: 0; background: var(--ios-red); color: #fff; font-size: 17px; overflow: hidden; white-space: nowrap; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: width .3s cubic-bezier(.32,.72,0,1); }
+.os-ios .clk-sw-main { position: relative; z-index: 1; display: flex; align-items: center; background: var(--ios-clk-bg); transition: transform .32s cubic-bezier(.32,.72,0,1); }
+.os-ios .clk-sw-main::after { content: ''; position: absolute; left: 16px; right: 0; bottom: 0; height: .5px; background: var(--ios-sep); }
+.os-ios .clk-ed-minus { flex: none; width: 0; height: 30px; overflow: hidden; opacity: 0; display: flex; align-items: center; cursor: pointer; transition: width .3s cubic-bezier(.32,.72,0,1), opacity .25s; }
+.os-ios .clk-ed-minus svg { transition: transform .3s; }
+.os-ios .editing .clk-ed-minus { width: 39px; opacity: 1; }
+.os-ios .del-armed .clk-ed-minus svg { transform: rotate(-90deg); }
+.os-ios .del-armed .clk-sw-del { width: 82px; }
+.os-ios .clk-ed-grip { flex: none; width: 0; overflow: hidden; opacity: 0; color: var(--ios-gray2); display: flex; justify-content: flex-end; align-self: stretch; align-items: center; cursor: grab; touch-action: none; transition: width .3s, opacity .25s; }
+.os-ios .editing .clk-ed-grip { width: 40px; opacity: 1; }
+.os-ios .editing .del-armed .clk-ed-grip { opacity: 0; }
+.os-ios .clk-swrow.dragging { z-index: 5; box-shadow: 0 8px 24px rgba(0,0,0,.18); transition: none; }
+.os-ios .clk-wc-list .clk-swrow:not(.dragging) { transition: transform .22s; }
+
+/* ---------- 世界时钟 ---------- */
+.os-ios .clk-wc-row .clk-sw-main { min-height: 96px; padding: 0 16px; }
+.os-ios .clk-wc-l { flex: 1; min-width: 0; padding: 12px 0 14px; }
+.os-ios .clk-wc-sub { font-size: 15px; color: var(--ios-label2); letter-spacing: -.2px; line-height: 20px; }
+.os-ios .clk-wc-city { font-size: 24px; line-height: 30px; letter-spacing: .1px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .clk-wc-t { flex: none; font-size: 58px; font-weight: 250; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; line-height: 1; transition: opacity .25s; margin-right: -2px; }
+.os-ios .editing .clk-wc-t { opacity: 0; width: 0; overflow: hidden; }
+
+/* ---------- 闹钟 ---------- */
+.os-ios .clk-al-sec { display: flex; align-items: center; gap: 7px; padding: 14px 16px 6px; font-size: 20px; font-weight: 600; letter-spacing: -.3px; }
+.os-ios .clk-al-sec.clk-al-sec2 { padding-top: 26px; }
+.os-ios .clk-al-sleep { display: flex; align-items: center; justify-content: space-between; margin-left: 16px; padding: 8px 16px 14px 0; font-size: 17px; color: var(--ios-label2); box-shadow: inset 0 -.5px 0 var(--ios-sep); }
+.os-ios .clk-pill { height: 30px; padding: 0 14px; border-radius: 15px; background: var(--ios-fill3); color: var(--ios-tint); font-size: 15px; font-weight: 600; cursor: pointer; transition: opacity .2s; }
+.os-ios .clk-pill:active { opacity: .5; transition: none; }
+.os-ios .clk-al-row .clk-sw-main { min-height: 98px; padding: 0 16px; cursor: pointer; }
+.os-ios .clk-al-l { flex: 1; min-width: 0; padding: 10px 0 13px; }
+.os-ios .clk-al-t { font-size: 58px; font-weight: 250; letter-spacing: -1.2px; font-variant-numeric: tabular-nums; line-height: 1.05; transition: color .25s; }
+.os-ios .clk-al-sub { font-size: 15px; line-height: 20px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
+.os-ios .clk-al-row.off .clk-al-t, .os-ios .clk-al-row.off .clk-al-sub { color: var(--ios-label2); }
+.os-ios .clk-al-tg { flex: none; display: flex; transition: opacity .2s; }
+.os-ios .clk-al-chev { flex: none; width: 0; overflow: hidden; color: var(--ios-gray3); display: flex; opacity: 0; transition: opacity .2s; }
+.os-ios .editing .clk-al-tg { display: none; }
+.os-ios .editing .clk-al-chev { width: 14px; opacity: 1; }
+.os-ios .editing .del-armed .clk-al-chev { opacity: 0; }
+
+/* ---------- 卡片页（闹钟编辑 / 铃声 / 选取城市） ---------- */
+.os-ios .clk-navsheet { background: var(--ios-clk-sheet-bg); }
+.os-ios .clk-navsheet .sh-content, .os-ios .clk-navsheet .sh-grab { display: none; }
+.os-ios .clk-navsheet .ios-navbar { height: 56px; }
+.os-ios .clk-navsheet .ios-navbar .nb-row { top: 6px; }
+.os-ios .clk-navsheet .ios-page-content { padding-top: 56px; }
+.os-ios .clk-navsheet .ios-page-inner { padding-bottom: calc(var(--ios-sab) + 30px); }
+.os-ios .clk-navsheet .ios-group .grp-body { background: var(--ios-clk-grp); }
+.os-ios .clk-navsheet .ios-group { margin-bottom: 28px; }
+.os-ios .clk-al-wheel { padding: 6px 16px 26px; }
+.os-ios .clk-al-lbl, .os-ios .clk-tm-lbl { border: 0; outline: 0; background: none; text-align: right; font-size: 17px; color: var(--ios-label2); width: 190px; max-width: 100%; padding: 0; letter-spacing: -.4px; font-family: inherit; }
+.os-ios .clk-al-lbl::placeholder, .os-ios .clk-tm-lbl::placeholder { color: var(--ios-label2); }
+.os-ios .clk-al-lbl:focus, .os-ios .clk-tm-lbl:focus { color: var(--ios-label); }
+.os-ios .clk-tone-ck { flex: none; width: 24px; margin-right: 8px; color: var(--ios-tint); display: flex; visibility: hidden; }
+.os-ios .clk-tone.on .clk-tone-ck { visibility: visible; }
+.os-ios .clk-tones .ios-row.clk-tone { padding-left: 14px; }
+.os-ios .clk-rep-ck { color: var(--ios-tint); display: flex; visibility: hidden; }
+.os-ios .clk-tone.on .clk-rep-ck { visibility: visible; }
+.os-ios .clk-city-sheet { background: var(--ios-clk-sheet-bg); }
+.os-ios .clk-city-sheet .sh-bar { height: 40px; padding-top: 12px; }
+.os-ios .clk-city-sheet .sh-title { font-size: 13px; font-weight: 500; color: var(--ios-label2); }
+.os-ios .clk-cs-head { position: sticky; top: 0; z-index: 3; padding: 4px 16px 10px; background: var(--ios-clk-sheet-bg); }
+.os-ios .clk-cs-sec { position: sticky; top: 50px; z-index: 2; padding: 6px 16px 4px; font-size: 15px; font-weight: 600; color: var(--ios-label2); background: var(--ios-clk-sheet-bg); }
+.os-ios .clk-cs-item { margin-left: 16px; padding: 11px 16px 11px 0; font-size: 17px; letter-spacing: -.4px; box-shadow: inset 0 -.5px 0 var(--ios-sep); }
+.os-ios .clk-cs-none { text-align: center; color: var(--ios-label2); padding: 60px 0; font-size: 17px; }
+
+/* ---------- 滚轮选择器 ---------- */
+.os-ios .clk-wheel { position: relative; width: 100%; overflow: hidden; user-select: none; -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.55) 16%, #000 36%, #000 64%, rgba(0,0,0,.55) 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.55) 16%, #000 36%, #000 64%, rgba(0,0,0,.55) 84%, transparent 100%); }
+.os-ios .clk-wh-band { position: absolute; left: 0; right: 0; top: 50%; height: 34px; margin-top: -17px; border-radius: 8px; background: var(--ios-fill3); }
+.os-ios .clk-navsheet .clk-wh-band { background: rgba(118,118,128,.12); }
+.os-ios.ios-dark .clk-navsheet .clk-wh-band { background: rgba(118,118,128,.24); }
+.os-ios .clk-wh-cols { position: absolute; inset: 0; display: flex; }
+.os-ios .clk-wh-col { position: relative; height: 100%; cursor: grab; }
+.os-ios .clk-wh-items { position: absolute; inset: 0; perspective: 1000px; }
+.os-ios .clk-wh-item { position: absolute; left: 0; right: 0; top: 50%; height: 32px; margin-top: -16px; line-height: 32px; font-size: 22px; letter-spacing: 0; text-align: right; padding-right: var(--whp, 0px);
+  font-variant-numeric: tabular-nums; white-space: nowrap; backface-visibility: hidden; color: var(--ios-label); }
+.os-ios .clk-wh-col.al-l .clk-wh-item { text-align: left; padding-right: 0; padding-left: var(--whp, 0px); }
+.os-ios .clk-wh-col.al-c .clk-wh-item { text-align: center; padding: 0; }
+.os-ios .clk-wh-label { position: absolute; top: 50%; transform: translateY(-50%); font-size: 17px; font-weight: 600; letter-spacing: -.3px; pointer-events: none; white-space: nowrap; }
+
+/* ---------- 圆形按钮（外圈填色 + 一圈背景色细缝） ---------- */
+.os-ios .clk-rbtn { position: relative; flex: none; width: 82px; height: 82px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--rb-bg); color: var(--rb-fg); font-size: 17px; letter-spacing: -.2px; transition: background .25s, color .25s, opacity .15s; }
+.os-ios .clk-rbtn::before { content: ''; position: absolute; inset: 2.5px; border-radius: 50%; border: 2.2px solid var(--ios-clk-bg); pointer-events: none; }
+.os-ios .clk-rbtn span { position: relative; }
+.os-ios .clk-rbtn:active { opacity: .65; transition: none; }
+.os-ios .clk-rbtn.is-dis { cursor: default; }
+.os-ios .clk-rbtn.is-dis:active { opacity: 1; }
+.os-ios .clk-rbtn.is-dis span { opacity: .45; }
+.os-ios .clk-rb-gray { --rb-bg: var(--ios-clk-rb-gray); --rb-fg: var(--ios-clk-rb-gray-fg); }
+.os-ios .clk-rb-green { --rb-bg: var(--ios-clk-rb-green); --rb-fg: var(--ios-clk-rb-green-fg); }
+.os-ios .clk-rb-red { --rb-bg: var(--ios-clk-rb-red); --rb-fg: var(--ios-clk-rb-red-fg); }
+.os-ios .clk-rb-orange { --rb-bg: var(--ios-clk-rb-orange); --rb-fg: var(--ios-clk-rb-orange-fg); }
+
+/* ---------- 秒表 ---------- */
+.os-ios .clk-sw { position: absolute; inset: 0; background: var(--ios-clk-bg); --swP: calc((var(--ios-h) - var(--ios-sat) - 49px - var(--ios-sab)) * .54); }
+.os-ios .clk-sw-pages { position: absolute; left: 0; right: 0; top: var(--ios-sat); height: var(--swP); scroll-snap-type: x mandatory; }
+.os-ios .clk-sw-strip { display: flex; width: 200%; height: 100%; }
+.os-ios .clk-sw-pg { flex: 0 0 50%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; }
+.os-ios .clk-sw-digits { font-size: min(calc(var(--ios-w) * .222), 92px); font-weight: 200; font-variant-numeric: tabular-nums; letter-spacing: -1px; margin-top: -54px; white-space: nowrap; }
+.os-ios .clk-sw-pg2 { align-items: flex-start; padding-top: 2px; }
+.os-ios .clk-dial { width: min(calc(var(--ios-w) - 28px), calc(var(--swP) - 62px)); height: auto; aspect-ratio: 1; display: block; color: var(--ios-label); }
+.os-ios .clk-dial .tk-a { stroke: var(--ios-label); }
+.os-ios .clk-dial .tk-b { stroke: var(--ios-gray); }
+.os-ios .clk-dial .num { fill: var(--ios-label); font-size: 10.5px; text-anchor: middle; font-family: var(--ios-font); font-weight: 400; }
+.os-ios .clk-dial .num.sm { font-size: 5.4px; }
+.os-ios .clk-dial .dig { fill: var(--ios-label); font-size: 13px; text-anchor: middle; font-family: var(--ios-font); font-weight: 300; font-variant-numeric: tabular-nums; }
+.os-ios .clk-dial .h-sec line, .os-ios .clk-dial .h-min line { stroke: var(--ios-orange); stroke-linecap: round; }
+.os-ios .clk-dial .h-sec circle, .os-ios .clk-dial .h-min circle { fill: var(--ios-orange); }
+.os-ios .clk-dial .h-sec .hole { fill: var(--ios-clk-bg); }
+.os-ios .clk-dial .h-lap line { stroke: var(--ios-blue); stroke-linecap: round; }
+.os-ios .clk-sw-ctl { position: absolute; left: 16px; right: 16px; top: calc(var(--ios-sat) + var(--swP) - 94px); display: flex; justify-content: space-between; align-items: center; pointer-events: none; z-index: 2; }
+.os-ios .clk-sw-ctl > * { pointer-events: auto; }
+.os-ios .clk-dots { display: flex; gap: 8px; padding: 10px; cursor: pointer; }
+.os-ios .clk-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ios-label3); transition: background .25s; }
+.os-ios .clk-dots i.on { background: var(--ios-label); }
+.os-ios .clk-sw-laps { position: absolute; left: 0; right: 0; top: calc(var(--ios-sat) + var(--swP) + 8px); bottom: calc(49px + var(--ios-sab)); }
+.os-ios .clk-sw-lapin { margin: 0 16px; min-height: calc(100% + 1px); }
+.os-ios .clk-lap { display: flex; justify-content: space-between; align-items: center; height: 45px; box-shadow: inset 0 -.5px 0 var(--ios-sep); font-size: 17px; letter-spacing: -.3px; }
+.os-ios .clk-lap:first-child { box-shadow: inset 0 .5px 0 var(--ios-sep), inset 0 -.5px 0 var(--ios-sep); }
+.os-ios .clk-lap b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.os-ios .clk-lap.fast { color: var(--ios-green); }
+.os-ios .clk-lap.slow { color: var(--ios-red); }
+
+/* ---------- 计时器 ---------- */
+.os-ios .clk-tm { position: absolute; inset: 0; background: var(--ios-clk-bg); }
+.os-ios .clk-tm-in { padding: var(--ios-sat) 0 calc(49px + var(--ios-sab) + 24px); min-height: calc(100% + 1px); }
+.os-ios .clk-tm-top { position: relative; height: 300px; margin-top: calc(var(--ios-h) * .035); }
+.os-ios .clk-tm-setup { position: absolute; inset: 0; padding: 4px 16px 0; transition: opacity .3s, transform .4s cubic-bezier(.32,.72,0,1); }
+.os-ios .clk-tm-run { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transform: scale(.94); transition: opacity .3s, transform .45s cubic-bezier(.32,.72,0,1); }
+.os-ios .clk-tm-top.running .clk-tm-setup { opacity: 0; pointer-events: none; transform: scale(.96); }
+.os-ios .clk-tm-top.running .clk-tm-run { opacity: 1; pointer-events: auto; transform: none; }
+.os-ios .clk-ring { position: absolute; left: 50%; top: 0; width: 300px; height: 300px; margin-left: -150px; }
+.os-ios .clk-ring circle { fill: none; stroke-width: 7; }
+.os-ios .clk-ring .trk { stroke: var(--ios-fill3); }
+.os-ios .clk-ring .prg { stroke: var(--ios-orange); stroke-linecap: round; }
+.os-ios .clk-tm-mid { position: relative; text-align: center; margin-top: 8px; }
+.os-ios .clk-tm-time { font-size: 78px; font-weight: 200; font-variant-numeric: tabular-nums; letter-spacing: -1.5px; line-height: 1; }
+.os-ios .clk-tm-time.long { font-size: 62px; }
+.os-ios .clk-tm-end { display: flex; align-items: center; justify-content: center; gap: 4px; color: var(--ios-label2); font-size: 17px; margin-top: 10px; font-variant-numeric: tabular-nums; transition: opacity .25s; }
+.os-ios .clk-tm-end.paused { opacity: .45; }
+.os-ios .clk-tm-ctl { position: relative; z-index: 2; display: flex; justify-content: space-between; padding: 0 16px; margin-top: -60px; pointer-events: none; }
+.os-ios .clk-tm-ctl > * { pointer-events: auto; }
+.os-ios .clk-tm-grp { margin-top: 26px; }
+.os-ios .clk-tm-grp .ios-group { margin-bottom: 30px; }
+.os-ios .clk-rec-h { font-size: 20px; font-weight: 600; letter-spacing: -.3px; padding: 0 16px 4px; }
+.os-ios .clk-rec-row .clk-sw-main { min-height: 86px; padding: 0 16px; }
+.os-ios .clk-rec-l { flex: 1; min-width: 0; padding: 8px 0 11px; }
+.os-ios .clk-rec-t { font-size: 50px; font-weight: 250; letter-spacing: -1px; font-variant-numeric: tabular-nums; line-height: 1.08; }
+.os-ios .clk-rec-sub { font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .clk-rec-play { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--ios-clk-rb-green); color: var(--ios-clk-rb-green-fg); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .15s; }
+.os-ios .clk-rec-play:active { opacity: .55; transition: none; }
+.os-ios .clk-rec-play svg { margin-left: 2px; }
+.os-ios .clk-cs-idx { position: absolute; right: 2px; top: 112px; z-index: 5; display: flex; flex-direction: column; align-items: center; }
+.os-ios .clk-cs-idx b { font-size: 11px; font-weight: 600; line-height: 15px; width: 18px; text-align: center; color: var(--ios-tint); cursor: pointer; }
+.os-ios .clk-cs-idx.off { display: none; }
+/* 睡眠 | 起床 */
+.os-ios .clk-al-sleep.clk-sl-on { color: var(--ios-label); gap: 10px; }
+.os-ios .clk-sl-l { flex: 1; min-width: 0; }
+.os-ios .clk-al-sleep.off .clk-al-t, .os-ios .clk-al-sleep.off .clk-al-sub { color: var(--ios-label2); }
+.os-ios .clk-sl-tg { display: flex; }
+.os-ios .clk-sl-box { margin: 4px 16px 10px; border-radius: 12px; background: var(--ios-clk-grp); overflow: hidden; }
+.os-ios .clk-sl-h { display: flex; align-items: center; gap: 6px; padding: 12px 16px 0; font-size: 15px; font-weight: 600; color: #ff9f0a; }
+.os-ios .clk-sl-wheel { padding: 0 16px 6px; }
+.os-ios .clk-sl-cap { margin: 8px 32px 6px; font-size: 13px; color: var(--ios-label2); }
+.os-ios .clk-sl-days { display: flex; justify-content: space-between; margin: 0 16px 26px; }
+.os-ios .clk-sl-days button { width: 40px; height: 40px; border-radius: 50%; background: var(--ios-fill3); color: var(--ios-label); font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, color .2s; }
+.os-ios .clk-sl-days button.on { background: #ff9f0a; color: #fff; }
