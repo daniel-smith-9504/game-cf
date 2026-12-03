@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=61590506311680;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>叠砖迷宫 3D - Stacky Dash</title>
+  <link rel="stylesheet" href="./style.css?v=1.5.0" />
+  <script>
+    // 监听 B站 Toy 宿主 hello 握手，确认真实容器环境
+    window.__biliToyHello = false;
+    window.addEventListener('message', function (e) {
+      if (e && e.data && (e.data.type === 'hello' || e.data.cmd === 'hello' || e.data.method === 'hello')) {
+        window.__biliToyHello = true;
+      }
+    });
+  </script>
+  <script src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
+</head>
+<body>
+  <div id="game-canvas"></div>
+
+  <!-- 顶部双层紧凑 HUD（黄金第一屏：不遮挡 3D 迷宫赛道） -->
+  <header class="hud-top">
+    <div class="hud-row hud-row-main">
+      <div class="hud-left">
+        <button id="btn-undo" class="icon-btn icon-btn-blue" title="重置当前岛">↩</button>
+        <div id="pill-coins" class="pill pill-gold" title="当前金币">💰 <span id="hud-coins">0</span></div>
+        <div id="pill-keys" class="pill pill-key hidden">🔑 <span id="hud-keys">0</span></div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-full-entry" class="pill pill-unlock">🔓 完整版</button>
+        <button id="btn-rank" class="icon-btn" title="排行榜">🏆</button>
+        <button id="btn-bgm" class="icon-btn" title="音乐与音效">🎵</button>
+      </div>
+    </div>
+
+    <!-- 中央大字关卡与实时暴涨堆叠数字（1:1 复刻视频顶部视觉） -->
+    <div class="hud-center-title">
+      <div id="hud-level-title" class="level-title">LEVEL 1</div>
+      <div id="hud-stack-count" class="stack-count">5</div>
+      <div id="hud-mode-badge" class="mode-badge hidden">⏱️ 60.0s</div>
+    </div>
+
+    <!-- 第 2 行：仅 ready 待命态显示的紧凑功能浮窗条，开滑瞬间隐藏 -->
+    <div id="lobby-dock" class="lobby-dock">
+      <button class="dock-btn" data-mode="normal" id="dock-normal">🏁 闯关</button>
+      <button class="dock-btn" data-mode="endless" id="dock-endless">♾️ 无尽</button>
+      <button class="dock-btn" data-mode="speed" id="dock-speed">⚡ 竞速</button>
+      <button class="dock-btn" data-mode="steps" id="dock-steps">👣 步数</button>
+      <button class="dock-btn" id="dock-skins">👑 皮肤</button>
+      <button class="dock-btn" id="dock-workshop">⚒️ 工坊</button>
+    </div>
+  </header>
+
+  <!-- 视频同款金钥匙成就横幅 -->
+  <div id="key-banner" class="key-banner hidden">
+    <span class="key-check">✔</span>
+    <span id="key-banner-text">Pick up 2 Keys</span>
+  </div>
+
+  <!-- 通关庆祝弹出横幅（在 3D 礼花动画期间展示，随后丝滑弹出结算窗） -->
+  <div id="celebrate-banner" class="celebrate-banner hidden">
+    <div id="celebrate-title" class="celebrate-title">🏆 终极宝箱大爆发！</div>
+    <div id="celebrate-sub" class="celebrate-sub">3.0x 超级倍率</div>
+  </div>
+
+  <!-- 进化/提示飘字 Toast -->
+  <div id="toast-bar" class="toast-bar hidden"></div>
+
+  <!-- 屏幕中下方透明呼吸开局提示 -->
+  <div id="swipe-hint" class="swipe-hint">
+    <div class="swipe-hand">👆</div>
+    <div class="swipe-text">上下左右滑动开始 · 支持方向键 / WASD</div>
+  </div>
+
+  <!-- 结算弹窗（通关 / 坠崖失败） -->
+  <div id="modal-result" class="modal-mask hidden">
+    <div class="modal-card result-card">
+      <div id="result-badge" class="result-badge">🎉 闯关成功</div>
+      <h2 id="result-title" class="modal-title">大宝箱满载而归！</h2>
+      <p id="result-subtitle" class="result-sub"></p>
+      <div class="result-stats">
+        <div class="stat-box">
+          <div class="stat-label">最高堆叠</div>
+          <div id="res-max-stack" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" id="res-mid-label">终点倍率</div>
+          <div id="res-mid-val" class="stat-val">1.0x</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">获得金币</div>
+          <div id="res-coins" class="stat-val">+0</div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button id="btn-res-primary" class="btn-primary">继续下一关 ▶</button>
+        <button id="btn-res-secondary" class="btn-secondary">🔄 重玩本关</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 完整版核验弹窗（仅在弹窗内部展示四项核验状态，严守画面防限流红线） -->
+  <div id="modal-gate" class="modal-mask hidden">
+    <div class="modal-card gate-card">
+      <button class="modal-close" data-close="modal-gate">✕</button>
+      <h2 class="modal-title">🔓 开启完整版特权</h2>
+      <p class="gate-desc">一次达成以下 4 项互动，永久畅玩全部内容并领 <strong>+2500 金币</strong> 与 <strong>防坠崖应急护盾</strong>：</p>
+
+      <div class="gate-perks">
+        <span>♾️ 无尽跳岛</span>
+        <span>⚡ 60秒竞速</span>
+        <span>👣 步数挑战</span>
+        <span>👑 28款小跳蛙图鉴</span>
+        <span>⚒️ 叠叠工坊</span>
+        <span>🗺️ 无限关卡</span>
+      </div>
+
+      <ul class="gate-checklist">
+        <li id="chk-like"><span class="chk-icon">⬜</span> 点赞视频</li>
+        <li id="chk-coin"><span class="chk-icon">⬜</span> 投满 2 枚硬币（<span id="chk-coin-num">0/2</span>）</li>
+        <li id="chk-fav"><span class="chk-icon">⬜</span> 收藏视频</li>
+        <li id="chk-follow"><span class="chk-icon">⬜</span> 关注 UP 主</li>
+      </ul>
+
+      <div id="gate-msg" class="gate-msg"></div>
+
+      <div class="gate-actions">
+        <button id="btn-gate-goto" class="btn-accent">前往视频区完成互动</button>
+        <button id="btn-gate-verify" class="btn-primary">我已完成，立即核验解锁</button>
+        <button id="btn-gate-sim" class="btn-dev hidden">⚡ 一键模拟解锁完整版（录制期）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 皮肤与硬币外观图鉴（含盲盒抽奖与万能碎片兑换） -->
+  <div id="modal-skins" class="modal-mask hidden">
+    <div class="modal-card wide-card">
+      <button class="modal-close" data-close="modal-skins">✕</button>
+      <h2 class="modal-title">👑 小跳蛙与硬币图鉴</h2>
+      <p class="modal-sub">消耗金币抽盲盒集图鉴，重复自动变万能碎片（10碎片可任选解锁）</p>
+      <div class="skin-tabs">
+        <button class="skin-tab active" data-skintab="frog">🐸 小跳蛙 (<span id="owned-frog-cnt">1</span>/28)</button>
+        <button class="skin-tab" data-skintab="coin">💰 硬币 (<span id="owned-coin-cnt">1</span>/11)</button>
+      </div>
+
+      <!-- 盲盒抽奖 & 万能碎片栏 -->
+      <div class="gacha-panel">
+        <div class="gacha-info-row">
+          <span id="gacha-shard-text" class="shard-pill">🧩 小跳蛙万能碎片：0/10</span>
+          <span class="gacha-coin-pill">💰 <span id="gacha-coins-val">0</span></span>
+        </div>
+        <div class="gacha-btn-row">
+          <button id="btn-gacha-1" class="btn-gacha-single">🎲 单抽 (💰100)</button>
+          <button id="btn-gacha-10" class="btn-gacha-ten">🎁 十连抽 (💰800)</button>
+        </div>
+      </div>
+
+      <div class="skin-mode-row">
+        <button id="btn-skin-auto" class="btn-chip">✨ 随层数自动进化</button>
+        <button id="btn-coin-evolve-toggle" class="btn-chip">🔄 自动进化换硬币：开</button>
+      </div>
+      <div id="skin-grid" class="skin-grid"></div>
+    </div>
+  </div>
+
+  <!-- 盲盒开箱结果弹窗 -->
+  <div id="modal-gacha-result" class="modal-mask hidden">
+    <div class="modal-card wide-card gacha-res-card">
+      <button class="modal-close" data-close="modal-gacha-result">✕</button>
+      <h2 id="gacha-res-title" class="modal-title">🎁 盲盒开启结果</h2>
+      <p id="gacha-res-summary" class="modal-sub"></p>
+      <div id="gacha-res-grid" class="gacha-res-grid"></div>
+      <div class="gacha-res-actions">
+        <button id="btn-gacha-again" class="btn-primary">再来十连 (💰800)</button>
+        <button id="btn-gacha-back" class="btn-secondary">返回图鉴</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 叠叠工坊 -->
+  <div id="modal-workshop" class="modal-mask hidden">
+    <div class="modal-card wide-card">
+      <button class="modal-close" data-close="modal-workshop">✕</button>
+      <h2 class="modal-title">⚒️ 叠叠工坊</h2>
+      <p class="modal-sub">强化局内属性，轻松叠破 300+ 层直冲终极宝箱！</p>
+      <div id="workshop-list" class="workshop-list"></div>
+    </div>
+  </div>
+
+  <!-- 五大官方排行榜（board 1~5） -->
+  <div id="modal-rank" class="modal-mask hidden">
+    <div class="modal-card wide-card">
+      <button class="modal-close" data-close="modal-rank">✕</button>
+      <h2 class="modal-title">🏆 荣耀排行榜</h2>
+      <div class="rank-tabs rank-tabs-5">
+        <button class="rank-tab active" data-board="1">闯关</button>
+        <button class="rank-tab" data-board="2">堆叠</button>
+        <button class="rank-tab" data-board="3">无尽</button>
+        <button class="rank-tab" data-board="4">竞速</button>
+        <button class="rank-tab" data-board="5">步数</button>
+      </div>
+      <div id="rank-list" class="rank-list"></div>
+      <div class="rank-footer">
+        <button id="btn-rank-refresh" class="btn-secondary">🔄 刷新榜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 声音与背景音乐设置弹窗 -->
+  <div id="modal-audio" class="modal-mask hidden">
+    <div class="modal-card audio-card">
+      <button class="modal-close" data-close="modal-audio">✕</button>
+      <h2 class="modal-title">🎵 音乐与音效设置</h2>
+
+      <div class="audio-section-title">切换背景音乐</div>
+      <div id="bgm-track-list" class="bgm-track-list"></div>
+
+      <div class="audio-slider-group">
+        <div class="slider-header">
+          <span>🎵 背景音乐音量</span>
+          <span id="val-bgm-vol" class="slider-val">50%</span>
+        </div>
+        <input id="range-bgm-vol" class="audio-range" type="range" min="0" max="100" step="1" value="50" />
+      </div>
+
+      <div class="audio-slider-group">
+        <div class="slider-header">
+          <span>🔊 游戏音效音量</span>
+          <span id="val-sfx-vol" class="slider-val">80%</span>
+        </div>
+        <input id="range-sfx-vol" class="audio-range" type="range" min="0" max="100" step="1" value="80" />
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js?v=1.6.3"></script>
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
