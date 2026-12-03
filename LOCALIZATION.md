@@ -240,6 +240,11 @@ cd /workspace && python3 -m http.server 8000
 | 本地预览仍显示「未关注」 | 代码里 `localPreview` 短路 | 删掉该条件 |
 | 授权按钮报错读不到身份 | `getUserProfile` 返回结构不匹配 | 桩里同时提供顶层和 `data` 字段 |
 | 大游戏测试脚本超时 | 主线程被 WebGL 占满 | 增大 puppeteer `protocolTimeout` |
+| 爬虫下载到 gzip 原始字节 | 服务端返回 `Content-Encoding: gzip` | 请求头加 `Accept-Encoding`，按 `Content-Encoding` 解压 |
+| 静态正则抓不到 ES Module 依赖 | `import ... from './x.js?v=1'` 带 query | 正则需允许扩展名后接 `?query` |
+| 模块内 `./assets/x.png` 404 | 浏览器按**文档根**解析 `img.src`，非模块目录 | 资源放游戏根 `assets/`，别放 `js/assets/` |
+| 离线排行榜空白 | 注入的 SDK 桩 `getRankList` 返回 `[]`，游戏本地兜底分支走不到 | 桩返回空时回落为「你 (本地记录)」 |
+| 封面图在首页不显示 | 卡片用 `loading="lazy"`，视口外不请求 | 属正常，非缺资源 |
 
 ## 10. 本次新增游戏索引
 
@@ -251,3 +256,20 @@ cd /workspace && python3 -m http.server 8000
 | `99U63U2Re7H0AMRB` | 堆顶频谱 · 3D音频可视化 | WebGL，assets/textures |
 | `bilibilios` | BiliBiliOS 多系统模拟器 | 10 个系统、按需加载、gate.js |
 | `windows10` | Windows 10 复刻 | 关注自动激活专业版、图标映射 |
+| `frog-stacky-dash` | 小跳蛙叠砖迷宫 3D | Three.js、ES Module、bili-gate.js 全版本闸门 |
+
+## 11. ES Module + Three.js 类游戏要点
+
+`frog-stacky-dash` 是典型代表（`js/*.js` 为 ES Module，`lib/three.module.min.js` 为本地 Three.js）：
+
+1. 入口 `<script type="module" src="./js/main.js?v=1.6.3">`，静态抓取要同时覆盖
+   `import ... from './x.js?v=1'` 形式；
+2. `config.js` 里 28 张小跳蛙图 + 10 张硬币图 + 2 首 BGM 的路径是 `./assets/...`，
+   写在 `js/config.js` 里但**按文档根解析**，资源必须放游戏根 `assets/`；
+3. 三连闸门集中在 `js/bili-gate.js`（`BiliGateManager`），本地化做法：
+   在构造函数里直接把 `save.fullUnlocked / startShield` 置真并补发解锁金币，
+   再 `persistSave(false)`，这样无尽/竞速/步数模式、皮肤图鉴、工坊全部可用，
+   右上角「🔓 完整版」按钮也会被自动隐藏；
+4. `getRankList` 桩返回空数组时，游戏的「你 (本地记录)」兜底分支进不去，
+   需在 `getLeaderboard` 里对空榜做一次回落。
+
