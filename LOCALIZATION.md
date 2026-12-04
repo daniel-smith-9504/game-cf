@@ -257,6 +257,7 @@ cd /workspace && python3 -m http.server 8000
 | `bilibilios` | BiliBiliOS 多系统模拟器 | 10 个系统、按需加载、gate.js |
 | `windows10` | Windows 10 复刻 | 关注自动激活专业版、图标映射 |
 | `frog-stacky-dash` | 小跳蛙叠砖迷宫 3D | Three.js、ES Module、bili-gate.js 全版本闸门 |
+| `whatif-cut` | 指数之切 | Three.js + 后期处理、platform.js 关注/点赞/收藏闸门 |
 
 ## 11. ES Module + Three.js 类游戏要点
 
@@ -272,4 +273,19 @@ cd /workspace && python3 -m http.server 8000
    右上角「🔓 完整版」按钮也会被自动隐藏；
 4. `getRankList` 桩返回空数组时，游戏的「你 (本地记录)」兜底分支进不去，
    需在 `getLeaderboard` 里对空榜做一次回落。
+
+`whatif-cut`（指数之切）是同类的单入口 Module 游戏：
+
+1. 只有一个 `main.js` + `vendor/`（three、jsm 后期处理、GLTFLoader），
+   `.map()`/动态 `import('./models_land.js')` 这类引用要单独确认已下载；
+2. 闸门不在 main.js 里，而在 `platform.js` 的 `initSocial()`（关注/点赞/收藏），
+   `main.js` 用 `GATE_LIVE` 总开关控制是否拦：本地化时直接改 `const GATE_LIVE = false;`；
+3. `platform.js` 顶部硬编码 `https://s1.hdslb.com/.../toy-sdk.js`，要改成
+   `_ext/s1.hdslb.com/...`；它只在 `localhost / 127.0.0.1 / ''` 时跳过加载，
+   部署到 Vercel 后会真的去拉 SDK，所以必须本地化；
+4. 技能图标清单是运行时读 `assets/icons/icons.json` 再拼 `assets/icons/<id>.png`，
+   静态正则抓不到，要按 json 名单批量下载（本作 30 张）；
+5. 加载画面 `Loading` 会等 `preloadModels()` 里的 GLB 解析，软件渲染的无头浏览器
+   下可能耗时 20~35 秒，验证时要放宽等待，别误判成卡死。
+
 
