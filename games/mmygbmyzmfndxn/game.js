@@ -145,6 +145,29 @@
     return { baseArt, extraArt, groundArt, foregroundArt, midArt };
   }
 
+  // 战场素材按场景缓存；素材缺失时退回默认战场，避免因为背景图 404 而卡住关卡切换。
+  const sceneCache = new Map();
+  const fallbackScene = 2;
+
+  function sceneJob(id) {
+    if (!sceneCache.has(id)) {
+      sceneCache.set(id, readScene(id).then(
+        (art) => ({ art, fallback: false }),
+        async (error) => {
+          if (id === fallbackScene) throw error;
+          console.warn(`战场 ${id} 的素材缺失，改用默认战场。`, error);
+          const spare = await sceneJob(fallbackScene);
+          return { art: spare.art, fallback: true };
+        }
+      ));
+    }
+    return sceneCache.get(id);
+  }
+
+  function loadScene(id) {
+    return sceneJob(Number(id) || fallbackScene);
+  }
+
   function drawLayer(context, piece, x, y, w, h) {
     const [left, top, right, bottom] = piece.bounds;
     context.drawImage(piece.image, left, top, right - left, bottom - top, x, y, w, h);
@@ -1319,12 +1342,12 @@
     const request = ++sceneRequest;
     sceneStatus.textContent = '正在载入战场…';
     try {
-      const loaded = await readScene(sceneSelect.value);
+      const { art, fallback } = await loadScene(sceneSelect.value);
       if (request !== sceneRequest) return;
-      scene = loaded;
+      scene = art;
       paintSky();
       paintGround();
-      sceneStatus.textContent = '';
+      sceneStatus.textContent = fallback ? '该战场素材缺失，已改用默认战场。' : '';
     } catch (error) {
       if (request !== sceneRequest) return;
       sceneStatus.textContent = '战场素材载入失败。';
@@ -1339,27 +1362,26 @@
       updateBirdAccess();
     }
     const request = ++loadRequest;
+    const next = levels[index];
     byId('mission').textContent = '正在切换…';
+    // 背景只是装饰，素材缺失或加载失败时沿用当前战场，不能因此阻断关卡切换。
+    let nextScene = scene;
     try {
-      const next = levels[index];
-      const nextScene = await readScene(next.scene);
-      if (request !== loadRequest) return;
-      sceneRequest++;
-      sceneStatus.textContent = '';
-      scene = nextScene;
-      level = next;
-      levelIndex = index;
-      levelSelect.value = String(index);
-      sceneSelect.value = String(next.scene);
-      paintSky();
-      startGame();
-      playSound('level');
+      nextScene = (await loadScene(next.scene)).art;
     } catch (error) {
-      if (request !== loadRequest) return;
-      levelSelect.value = String(levelIndex);
-      byId('mission').textContent = '关卡载入失败';
-      console.error(error);
+      console.warn('战场素材载入失败，沿用当前战场。', error);
     }
+    if (request !== loadRequest) return;
+    sceneRequest++;
+    sceneStatus.textContent = '';
+    scene = nextScene;
+    level = next;
+    levelIndex = index;
+    levelSelect.value = String(index);
+    sceneSelect.value = String(next.scene);
+    paintSky();
+    startGame();
+    playSound('level');
   }
 
   function buildLoadout() {
@@ -1535,11 +1557,11 @@
     try {
       if (!archive) throw new Error('assets/catalog.js');
       const [initialScene, images] = await Promise.all([
-        readScene(2),
+        loadScene(2),
         Promise.all(Object.entries(commonArt).map(async ([key, path]) => [key, await loadImage(path)]))
       ]);
       Object.assign(art, Object.fromEntries(images));
-      scene = initialScene;
+      scene = initialScene.art;
       buildLoadout();
       levels.forEach((item, index) => levelSelect.add(new Option(levelLabel(item, index), index)));
       levelSelect.disabled = false;
