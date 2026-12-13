@@ -35,7 +35,7 @@ function create ()
   //Speech and laugh text
   speechText = this.add.text(0, 0, '...',
   {
-    fontFamily: 'custom, Helvetica',
+    fontFamily: 'custom, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", Helvetica, sans-serif',
     fontSize: 21,
     color: '#960018',
     stroke: '#000000',
