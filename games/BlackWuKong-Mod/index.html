@@ -287,7 +287,7 @@ else{W.addEventListener("load",arm,false);}
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes, viewport-fit=cover">
     <link rel="icon" href="data:,">
-    <title>黑神话像素版·秒杀版</title>
+    <title>黑神话像素版·悬浮球版</title>
     <script src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js"></script>
     <script src="toy-cloud-save-core.js"></script>
     <script src="toy-leaderboard-core.js"></script>
@@ -540,7 +540,7 @@ else{W.addEventListener("load",arm,false);}
           codeUrl: "Build/01Web.wasm.unityweb",
           streamingAssetsUrl: "StreamingAssets",
           companyName: "火山哥哥",
-          productName: "黑神话像素版·秒杀版",
+          productName: "黑神话像素版·悬浮球版",
           productVersion: "1.1",
           showBanner: unityShowBanner,
           matchWebGLToCanvasSize: !isMobileDevice,
@@ -750,5 +750,109 @@ else{W.addEventListener("load",arm,false);}
   }
   }catch(e){}
 })();
-</script></body>
+</script>
+<style id="cg-style">
+#cg-ball{position:fixed;left:14px;top:68%;width:56px;height:56px;border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#ffe0a0,#d99a3a 55%,#8a5416);
+ box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,225,160,.5);
+ color:#3a2205;font:800 24px/56px "Noto Sans SC","Microsoft YaHei",sans-serif;text-align:center;
+ cursor:grab;z-index:2147483000;user-select:none;touch-action:none}
+#cg-ball:active{cursor:grabbing;transform:scale(.95)}
+#cg-ball .dot{position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;
+ background:#5a5a5a;border:2px solid #1b1208;box-sizing:content-box}
+#cg-ball.on .dot{background:#43e07a;box-shadow:0 0 8px #43e07a}
+#cg-panel{position:fixed;width:238px;background:rgba(16,12,9,.97);border:1px solid rgba(255,205,120,.38);
+ border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.65);z-index:2147483001;color:#f6e8cf;
+ font:14px/1.45 "Noto Sans SC","Microsoft YaHei",sans-serif;overflow:hidden;display:none}
+#cg-panel.show{display:block}
+#cg-panel .hd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;
+ background:linear-gradient(90deg,rgba(180,120,40,.35),rgba(60,35,10,.1));border-bottom:1px solid rgba(255,205,120,.18)}
+#cg-panel .hd b{font-size:15px;letter-spacing:1px;color:#ffd88f}
+#cg-x{cursor:pointer;font-size:20px;line-height:1;color:#c9b090;padding:0 2px}
+#cg-x:hover{color:#fff}
+#cg-panel .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;
+ cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05)}
+#cg-panel .row:hover{background:rgba(255,210,130,.06)}
+#cg-panel .t{font-size:14px;color:#f4e6cf}
+#cg-panel .s{font-size:11px;color:#9f8f79;margin-top:2px}
+.sw{flex:0 0 auto;width:42px;height:23px;border-radius:12px;background:#3a332b;position:relative;transition:.18s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#b9ab97;transition:.18s}
+.row.on .sw{background:#b8792a}
+.row.on .sw::after{left:22px;background:#ffe4ae}
+#cg-panel .tip{padding:9px 14px 11px;font-size:11px;color:#8f7f6a;text-align:center}
+</style>
+<div id="cg-ball" title="悟空修改器">改<span class="dot"></span></div>
+<div id="cg-panel">
+  <div class="hd"><b>悟空修改器</b><span id="cg-x">×</span></div>
+  <div class="row" data-k="god"><div><div class="t">不掉血</div><div class="s">受到攻击不损失生命</div></div><div class="sw"></div></div>
+  <div class="row" data-k="dmg"><div><div class="t">伤害无限</div><div class="s">攻击力拉满，一击必杀</div></div><div class="sw"></div></div>
+  <div class="row" data-k="def"><div><div class="t">防御无限</div><div class="s">生命值提升到 10 亿</div></div><div class="sw"></div></div>
+  <div class="tip">开关即时生效，可随时关闭</div>
+</div>
+<script>
+(function(){
+  var st={god:false,dmg:false,def:false};
+  var ball=document.getElementById('cg-ball');
+  var panel=document.getElementById('cg-panel');
+  function asm(){var u=window.unityInstance;return u&&u.Module&&u.Module.asm;}
+  function apply(){
+    var a=asm();if(!a||!a.cheat_god)return false;
+    a.cheat_god.value=st.god?1:0;
+    a.cheat_dmg.value=st.dmg?1:0;
+    a.cheat_def.value=st.def?1:0;
+    return true;
+  }
+  function paint(){
+    var on=false;
+    document.querySelectorAll('#cg-panel .row').forEach(function(r){
+      var k=r.getAttribute('data-k');r.classList.toggle('on',!!st[k]);if(st[k])on=true;
+    });
+    ball.classList.toggle('on',on);
+  }
+  function place(){
+    var r=ball.getBoundingClientRect(),w=238,h=panel.offsetHeight||190,gap=10;
+    var l=r.right+gap,t=r.top;
+    if(l+w>innerWidth-8)l=r.left-w-gap;
+    if(l<8)l=8;
+    if(t+h>innerHeight-8)t=innerHeight-h-8;
+    if(t<8)t=8;
+    panel.style.left=l+'px';panel.style.top=t+'px';
+  }
+  function openPanel(){panel.classList.add('show');place();}
+  function closePanel(){panel.classList.remove('show');}
+  document.querySelectorAll('#cg-panel .row').forEach(function(r){
+    r.addEventListener('click',function(e){
+      e.stopPropagation();
+      var k=r.getAttribute('data-k');st[k]=!st[k];paint();apply();
+    });
+  });
+  document.getElementById('cg-x').addEventListener('click',function(e){e.stopPropagation();closePanel();});
+  var drag=null;
+  ball.addEventListener('pointerdown',function(e){
+    e.preventDefault();e.stopPropagation();
+    ball.setPointerCapture(e.pointerId);
+    var r=ball.getBoundingClientRect();
+    drag={x:e.clientX,y:e.clientY,l:r.left,t:r.top,moved:false};
+  });
+  ball.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(!drag.moved&&Math.sqrt(dx*dx+dy*dy)>5)drag.moved=true;
+    if(drag.moved){
+      var l=Math.max(4,Math.min(innerWidth-56,drag.l+dx));
+      var t=Math.max(4,Math.min(innerHeight-56,drag.t+dy));
+      ball.style.left=l+'px';ball.style.top=t+'px';
+      if(panel.classList.contains('show'))place();
+    }
+  });
+  ball.addEventListener('pointerup',function(e){
+    if(drag&&!drag.moved){panel.classList.contains('show')?closePanel():openPanel();}
+    drag=null;
+  });
+  ball.addEventListener('pointercancel',function(){drag=null;});
+  setInterval(function(){apply();},400);
+  paint();
+})();
+</script>
+</body>
 </html>
