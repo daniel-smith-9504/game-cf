@@ -258,6 +258,7 @@ cd /workspace && python3 -m http.server 8000
 | `windows10` | Windows 10 复刻 | 关注自动激活专业版、图标映射 |
 | `frog-stacky-dash` | 小跳蛙叠砖迷宫 3D | Three.js、ES Module、bili-gate.js 全版本闸门 |
 | `whatif-cut` | 指数之切 | Three.js + 后期处理、platform.js 关注/点赞/收藏闸门 |
+| `colette-loop` | 科莱特轮回（コレットループ） | RPG Maker MZ、System.json 术语、插件赌场文案、正文批量汉化、localforage 存档 |
 
 ## 11. ES Module + Three.js 类游戏要点
 
@@ -289,3 +290,85 @@ cd /workspace && python3 -m http.server 8000
    下可能耗时 20~35 秒，验证时要放宽等待，别误判成卡死。
 
 
+
+## 12. RPG Maker MZ 游戏（`colette-loop` / 科莱特轮回）
+
+合集里第一款非 B 站 Toy 的游戏，引擎是 RPG Maker MZ 导出的 NW.js 工程，资源**未加密**（没有 `*.png_` 这类重命名），可以直接当静态站点托管。
+
+### 12.1 目录与约定差异
+
+```
+games/colette-loop/
+├── index.html          # MZ 入口（SceneManager 启动）
+├── js/                 # rmmz_*.js 与 plugins/
+├── data/               # System.json、Map001~125.json、CommonEvents.json…
+├── img/ audio/ effects/ fonts/ css/ icon/
+├── saves/              # 4 个 .rmmzsave，供 import-save.html 导入
+├── cover-poster.jpg    # 标题画面
+├── cover-icon.png      # 128×128 图标
+├── meta.json           # 本作自定义字段（slug/title/engine/game_id…）
+└── import-save.html    # 浏览器端存档导入页
+```
+
+与 Toy 类游戏的区别：没有 `_ext/`（无外链资源）、没有 Toy SDK、`meta.json` 是本作自定义的（记录 `engine`、`game_id`、窗口尺寸等），`index.html` 就是 MZ 原生入口，不需要注入解锁脚本。
+
+### 12.2 先看 `data/System.json` 的 `advanced`
+
+```json
+{"gameId": 99587687, "mainFontFilename": "NotoSansSC.woff2",
+ "numberFontFilename": "komorebi-gothic.woff", "fontSize": 26,
+ "screenScale": 1, "windowOpacity": 192, "optDrawTitle": false}
+```
+
+- `gameId` 决定浏览器存档的键前缀（`rmmzsave.<gameId>.<name>`），改存档页时要对齐；
+- `locale` **故意保持 `ja_JP`**：部分插件用 `$gameSystem.isJapanese()` 决定显示日文还是英文文案，改成 `zh_CN` 会让这些界面变英文；
+- 窗口固定 816×624，封面按 4:3 出图正好。
+
+### 12.3 术语、消息与插件文案
+
+1. `System.json` 的 `terms.basic / commands / params / messages`、`armorTypes / elements / equipTypes / skillTypes / weaponTypes` 全量替换成中文；`gameTitle` 改中文，并同步 `package.json` 的 `window.title` 与 `index.html` 的 `<title>`；
+2. 插件里写死的玩家可见文案（本项目是赌场插件 `Tatsu_BlackJack.js`、`Tatsu_HighAndLowVerMZ.js` 的下注、要牌/停牌/双倍、`YOU WIN`、`はい`/`いいえ` 等 28 处）逐条替换；注释、参数键名、插件命令名、调试日志**不动**；
+3. 改完 js 用 `node --check` 过一遍。
+
+### 12.4 字体
+
+把 `fonts/NotoSansSC.woff2` 放进 `fonts/`，`advanced.mainFontFilename` 指向它，`fallbackFonts` 补 `Noto Sans SC, Microsoft YaHei, PingFang SC, sans-serif`；`numberFontFilename` 可保留原数字字体以维持数字手感。
+
+### 12.5 标题画面
+
+原日文 logo「コレット／ループ」是手绘字形，直接擦字会连天空、云和砂漏一起糊掉。做法是**保留原 logo**，在右下空白处叠一行中文名（中心约 51.5% × 42.5%，字号 38，旋转 −4°）：Pillow 画粉紫渐变文字 + 5px 白描边（用 `ImageChops.subtract(dil, mask)` 做膨胀环）+ 高斯投影，再合成回 `img/titles1/*.png`。
+
+### 12.6 正文与数据表的批量汉化
+
+1. **抽取**：遍历 `data/*.json`，把每个字符串按 JSON 指针记进 jsonl（`id` / `file` / `path` / `kind` / `ja`）。本项目 24,824 条、39.7 万字，去重后 12,345 条；
+2. **保护控制符**：`\C[n]`、`\N[n]`、`\V[n]`、`\I[n]`、`\{`、`\}`、`\.`、`\|`、`\!`、`\>`、`\<`、`\^` 先替换成 `Z0Z`、`Z1Z` 之类占位符，译完再逐个还原，否则控制符会被当成正文翻掉；
+3. **保护专名**：人名、地名先换成 `XKA`、`XKB` 这类字母令牌（本项目映射 科莱特 / 利缪尔 / 艾拉 / 菲娅 / 时之圣域 …），译完再换回中文，避免机翻把 `リミュエル` 译成「利尔」；
+4. **按行切分**：MZ 的对话用 `\n` 断行，按行切段单独翻译，再按原结构 `\n` 拼回，行数对不上时退化为整段合一，保证排版不乱；
+5. **回填**：按 `path` 逐层定位写回，落盘用 `json.dumps(..., ensure_ascii=False, separators=(",", ":"))`，与原文件风格保持一致（MZ 不要求缩进）；
+6. **专有名词表**：道具/武器/防具/技能/状态/敌人/地图名的名称与说明单独维护译名表，按 `ja → zh` 字符串直接替换，比机翻稳定得多；
+7. **边界**：露骨性描写段落按约定不翻译，原样保留日文，并输出 `未译清单_露骨.txt`；
+8. **验收**：`name` / `description` / `displayName` / `/list/parameters` 这些玩家可见字段不允许残留假名，动画名、公共事件名、事件页名属于编辑器内部字段，可以保留日文。
+
+### 12.7 网页化
+
+删掉 NW.js 相关文件（`*.exe`、`*.dll`、`*.pak`、`icudtl.dat`、`v8_context_snapshot.bin`、`swiftshader/`、`locales/`、`package.json`），919 MB → 693 MB；用 `icon/icon.png` 转一份多尺寸 `favicon.ico`，消掉浏览器对 `/favicon.ico` 的 404。
+
+### 12.8 存档互通
+
+桌面端存档在 `save/<name>.rmmzsave`；浏览器端 MZ 走 localforage（IndexedDB），键格式为 `rmmzsave.<gameId>.<name>`（见 `js/rmmz_managers.js` 的 `StorageManager.forageKey`）。`import-save.html` 的做法：
+
+```js
+const buf = await (await fetch(`saves/${name}.rmmzsave`)).arrayBuffer();
+await localforage.setItem(`rmmzsave.99587687.${name}`, new Blob([buf]));
+```
+
+四个文件（`file1` / `global` / `config` / `titleInfo`）逐个写入，另配「清除已导入存档」按钮。注意 `gameId` 必须与 `data/System.json` 的 `advanced.gameId` 一致，否则游戏读不到。
+
+### 12.9 验证清单（MZ 专用）
+
+1. 所有 `data/*.json` 能 `JSON.parse`，可见字段无残留假名；
+2. 资源引用静态校验：把 2530 个 `img/`、`audio/` 引用逐个落盘比对，缺失必须为 0；
+3. `js/` 下 151 个文件全部 `node --check`，启用插件无缺失文件；
+4. 本地起静态服务器，逐 URL 探测 `index.html`、`js/main.js`、`data/System.json`、字体、标题图、`saves/*.rmmzsave`、`import-save.html` 全部 200；
+5. 浏览器实跑看 Network：应为 0 失败；无头/软件渲染环境没有 WebGL 时，`SceneManager.checkBrowser` 会停在 `Your browser does not support WebGL.`，这属于环境限制，需在有 GPU 的浏览器里验收画面；
+6. `import-save.html` 点一次导入，用 DevTools → Application → IndexedDB 确认 4 条 `rmmzsave.99587687.*` 的字节数与源文件一致。

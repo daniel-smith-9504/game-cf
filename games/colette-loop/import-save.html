@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导入存档 · 科莱特轮回</title>
+<style>
+  html,body{margin:0;height:100%;background:#12101a;color:#e9e4f2;
+    font-family:"Noto Sans SC","Microsoft YaHei",sans-serif;}
+  body{display:flex;align-items:center;justify-content:center;}
+  .card{width:min(560px,88vw);background:#1c1830;border:1px solid #3a3160;
+    border-radius:14px;padding:28px 30px;box-shadow:0 18px 60px rgba(0,0,0,.5);}
+  h1{font-size:20px;margin:0 0 6px;font-weight:700;letter-spacing:.02em;}
+  p{font-size:14px;line-height:1.75;color:#a89fc4;margin:0 0 18px;}
+  button{appearance:none;border:0;border-radius:9px;padding:12px 20px;font-size:15px;
+    font-weight:700;cursor:pointer;background:linear-gradient(135deg,#e0669f,#7a4fd0);
+    color:#fff;letter-spacing:.03em;}
+  button:disabled{opacity:.5;cursor:default;}
+  button.ghost{background:transparent;border:1px solid #4a3f78;color:#b9aede;font-weight:500;
+    margin-left:10px;}
+  #log{margin-top:18px;font-size:13px;line-height:1.8;color:#8fe0b0;white-space:pre-wrap;
+    font-family:ui-monospace,Menlo,Consolas,monospace;min-height:1.8em;}
+  .ok{color:#8fe0b0}.err{color:#ff9a9a}
+  a{color:#c9a6ff}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>导入存档</h1>
+  <p>网页版的存档放在浏览器的本地数据库里（IndexedDB），和 Windows 版的 <code>save/</code>
+     文件夹不是一回事。点下面的按钮，把压缩包里附带的存档（file1 / global / config）写进浏览器，
+     然后回游戏读取即可。</p>
+  <button id="go">导入存档</button>
+  <button id="clear" class="ghost">清除已导入的存档</button>
+  <div id="log"></div>
+  <p style="margin-top:18px">导入完成后 → <a href="index.html">进入游戏</a>，在标题画面选「继续」。</p>
+</div>
+<script src="js/libs/localforage.min.js"></script>
+<script>
+const GAME_ID = 99587687;                       // data/System.json 里的 advanced.gameId
+const PREFIX = "rmmzsave." + GAME_ID + ".";
+const FILES = ["file1", "global", "config", "titleInfo"];
+
+const log = (msg, cls) => {
+  const el = document.getElementById("log");
+  el.className = cls || "";
+  el.textContent = msg;
+};
+
+async function importSaves() {
+  document.getElementById("go").disabled = true;
+  const lines = [];
+  for (const name of FILES) {
+    try {
+      const res = await fetch("saves/" + name + ".rmmzsave", { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const buf = await res.arrayBuffer();
+      await localforage.setItem(PREFIX + name, new Blob([buf]));
+      lines.push("✔ " + name + "  " + buf.byteLength + " 字节");
+    } catch (e) {
+      lines.push("✘ " + name + "  " + e.message);
+    }
+  }
+  log(lines.join("\n"), lines.some(l => l.startsWith("✘")) ? "err" : "ok");
+  document.getElementById("go").disabled = false;
+}
+
+async function clearSaves() {
+  const keys = await localforage.keys();
+  const mine = keys.filter(k => k.startsWith(PREFIX));
+  for (const k of mine) await localforage.removeItem(k);
+  log("已清除 " + mine.length + " 个存档条目。", "ok");
+}
+
+document.getElementById("go").addEventListener("click", importSaves);
+document.getElementById("clear").addEventListener("click", clearSaves);
+</script>
+</body>
+</html>
