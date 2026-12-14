@@ -110,13 +110,13 @@ function changeMode() {
     mode = 'massage';
     $('#tickleToolButtons, #tickleToolButtons > .menuButton').css({'visibility': 'hidden'});
     $('#teaseToolButtons, #teaseToolButtons > .menuButton').css({'visibility': 'visible'});
-    $('#modeButton .modeText').html('Mode:&nbsp&nbspTease');
+    $('#modeButton .modeText').html('模式：&nbsp&nbsp挑逗');
   }
   else {
     mode = 'tickle';
     $('#tickleToolButtons, #tickleToolButtons > .menuButton').css({'visibility': 'visible'});
     $('#teaseToolButtons, #teaseToolButtons > .menuButton').css({'visibility': 'hidden'});
-    $('#modeButton .modeText').html('Mode:&nbsp&nbspTickle');
+    $('#modeButton .modeText').html('模式：&nbsp&nbsp挠痒');
 
   }
   updateLaugh();
@@ -456,10 +456,10 @@ function toggleSpeech() {
   speechText.visible = !speechText.visible;
   textboxTriangle.visible = !textboxTriangle.visible;
   if (textbox.visible) {
-    $('#speechButton .modeText').html('Speech:&nbsp&nbspOn');
+    $('#speechButton .modeText').html('语音：&nbsp&nbsp开');
   }
   else { 
-    $('#speechButton .modeText').html('Speech:&nbsp&nbspOff');
+    $('#speechButton .modeText').html('语音：&nbsp&nbsp关');
   }
 }
 
