@@ -310,7 +310,7 @@ games/colette-loop/
 └── import-save.html    # 浏览器端存档导入页
 ```
 
-与 Toy 类游戏的区别：没有 `_ext/`（无外链资源）、没有 Toy SDK、`meta.json` 是本作自定义的（记录 `engine`、`game_id`、窗口尺寸等），`index.html` 就是 MZ 原生入口，不需要注入解锁脚本。
+与 Toy 类游戏的区别：没有 `_ext/`（无外链资源）、没有 Toy SDK、`meta.json` 是本作自定义的（记录 `engine`、`game_id`、窗口尺寸等），`index.html` 就是 MZ 原生入口，不需要注入 Toy 的解锁/三连脚本；但**合集级的访问守卫要照旧**：`index.html` 与 `import-save.html` 的 `<head>` 第一行放 `localStorage.toyAuth` 检查，未登录直接 `location.replace('../../index.html')`，`<html lang="zh-CN">`；首页 `ITEMS` 条目带 `tags`，首个 tag 决定它落在哪个分类组。
 
 ### 12.2 先看 `data/System.json` 的 `advanced`
 
