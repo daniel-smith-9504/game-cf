@@ -259,6 +259,7 @@ cd /workspace && python3 -m http.server 8000
 | `frog-stacky-dash` | 小跳蛙叠砖迷宫 3D | Three.js、ES Module、bili-gate.js 全版本闸门 |
 | `whatif-cut` | 指数之切 | Three.js + 后期处理、platform.js 关注/点赞/收藏闸门 |
 | `colette-loop` | 科莱特轮回（コレットループ） | RPG Maker MZ、System.json 术语、插件赌场文案、正文批量汉化、localforage 存档 |
+| `dunner-sister` | 与阴郁系妹妹共度的常识改写生活（ダウナー系妹と過ごす常識改変生活） | RPG Maker MZ、资源加密（*.png_/`*.ogg_`，16 字节头 + 16 字节 XOR）、界面与标题汉化、1120×750 |
 
 ## 11. ES Module + Three.js 类游戏要点
 
@@ -377,3 +378,45 @@ await localforage.setItem(`rmmzsave.99587687.${name}`, new Blob([buf]));
 4. 本地起静态服务器，逐 URL 探测 `index.html`、`js/main.js`、`data/System.json`、字体、标题图、`saves/*.rmmzsave`、`import-save.html` 全部 200；
 5. 浏览器实跑看 Network：应为 0 失败；无头/软件渲染环境没有 WebGL 时，`SceneManager.checkBrowser` 会停在 `Your browser does not support WebGL.`，这属于环境限制，需在有 GPU 的浏览器里验收画面；
 6. `import-save.html` 点一次导入，用 DevTools → Application → IndexedDB 确认 4 条 `rmmzsave.99587687.*` 的字节数与源文件一致。
+
+## 13. 加密资源版 RPG Maker MZ（`dunner-sister` / 与阴郁系妹妹共度的常识改写生活）
+
+同样引擎，差别在于这款**开了资源加密**：`img/`、`audio/` 下的文件都带 `_` 后缀（`*.png_`、`*.ogg_`），密钥在 `data/System.json` 的**顶层** `encryptionKey`（不是 `advanced` 里），本项目是 32 位十六进制串。
+
+```json
+{"hasEncryptedImages": true, "hasEncryptedAudio": true,
+ "encryptionKey": "d1cb93965d9ef357b5b5b9fb9bb6128b"}
+```
+
+### 13.1 解出来才能做封面
+
+MZ 的加密**不是整文件异或**，而是「16 字节容器头 + 前 16 字节载荷异或 + 其余原样」：
+
+```
+raw[0:16]   = "RPGMV" + 版本号，明文，不参与解密
+raw[16:32]  = 载荷前 16 字节，与 key 逐字节异或（key 循环）
+raw[32:]    = 明文
+```
+
+所以正确解法是 `dec = bytes(raw[16:32][i] ^ key[i%16]) + raw[32:]`。若把整段载荷都异或（`raw[16:]` 全解），PNG 签名会对、但 `IHDR` 的宽高会变成乱码——`file` 会报 `PNG image data, -775186442 x 1570697657`，这正好是「多解了一段」的特征。标题图解出来 1120×750，居中裁 4:3 出 `cover-poster.jpg`，`icon/icon.png` 缩 128×128 出 `cover-icon.png`。
+
+### 13.2 与 `colette-loop` 的差异
+
+| 项 | colette-loop | dunner-sister |
+|---|---|---|
+| 资源加密 | 无 | 有（`*.png_` / `*.ogg_`） |
+| `/tmp` 走静态托管 | 可直接 | 可直接（浏览器端由 `rmmz_core.js` 解密） |
+| 浏览器端存档键 | `rmmzsave.99587687.*` | `rmmzsave.73717338.*` |
+| 窗口 | 816×624 | 1120×750 |
+| 汉化范围 | 界面 + 名称 + 正文 | 界面 + 系统消息 + 标题（正文留日文） |
+
+### 13.3 网页版必须走 http
+
+加密资源靠 XHR 拉取再解密，`file://` 下会被同源策略拦掉，表现是黑屏。包内保留了 `启动游戏.bat` / `启动游戏.command` / `serve.py` 三选一，托管到 Pages/Vercel 时这些本地启动件不进仓库。
+
+### 13.4 验收
+
+1. `data/System.json` 能 `JSON.parse`，`terms.commands` / `terms.params` / `terms.messages` 全为中文；
+2. 标题图 `img/titles1/title.png_` 按 13.1 的方式解开能出 1120×750 的 PNG；
+3. 起本地静态服务，`index.html`、`js/main.js`、`data/System.json`、`data/dataEx/*`、`fonts/NotoSansSC.woff2`、`img/titles1/title.png_`、`audio/*` 抽样全部 200；
+4. 首页卡片 `dunner-sister` 有 `cover-poster.jpg` 与 `cover-icon.png`，`meta.json` 的 `game_id` 与 `System.json` 的 `advanced.gameId` 一致（73717338）。
