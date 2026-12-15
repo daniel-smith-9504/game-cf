@@ -38,7 +38,7 @@ const checkSkillAllAchievement = function(actor) {
         if (!achievementManager.getAchievement("skillall") && Array.isArray(achievementManager.achievements)) {
             achievementManager.setAchievements(achievementManager.achievements.concat({
                 key: "skillall",
-                title: "取得可能スキル全取得",
+                title: "一键学会全部可学技能",
                 description: "主人公が取得可能なスキルをすべて取得した。",
                 icon: 0,
                 hint: "主人公が取得可能なスキルをすべて取得する",

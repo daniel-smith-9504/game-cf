@@ -105,12 +105,12 @@
   // クリック時ランダムメッセージ候補
   // --------------------------------------------------
   const DEFAULT_STANDING_CLICK_ENTRIES = [
-    { message: "なに～？", standingPicturePath: "" },
-    { message: "触りすぎじゃない？", standingPicturePath: "" },
-    { message: "…どうしたの？", standingPicturePath: "" },
-    { message: "えっ？", standingPicturePath: "" },
-    { message: "くっ…くすぐったい……", standingPicturePath: "" },
-    { message: "……なんでもない", standingPicturePath: "" },
+    { message: "怎么啦～？", standingPicturePath: "" },
+    { message: "是不是摸得太多了？", standingPicturePath: "" },
+    { message: "……怎么了？", standingPicturePath: "" },
+    { message: "诶？", standingPicturePath: "" },
+    { message: "唔…好痒……", standingPicturePath: "" },
+    { message: "……没什么", standingPicturePath: "" },
   ];
 
   let STANDING_CLICK_ENTRIES = DEFAULT_STANDING_CLICK_ENTRIES.slice();

@@ -527,8 +527,8 @@
     }
 
     makeCommandList() {
-      this.addCommand("Hイベント", RECOLLECTION_TYPE_H_EVENT);
-      this.addCommand("サブHイベント", RECOLLECTION_TYPE_SUB_H_EVENT);
+      this.addCommand("H 事件", RECOLLECTION_TYPE_H_EVENT);
+      this.addCommand("支线 H 事件", RECOLLECTION_TYPE_SUB_H_EVENT);
     }
   }
 
