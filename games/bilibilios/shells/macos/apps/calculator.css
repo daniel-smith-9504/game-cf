@@ -1,0 +1,123 @@
+/* ===========================================================
+   macOS 应用 · 计算器（Sequoia：半透明机身、圆形按键、橙色运算符）
+   =========================================================== */
+.os-macos .mx-calc-win {
+  --calc-body: rgba(232, 232, 235, .8);
+  --calc-body-solid: #e4e4e7;
+  --calc-num: rgba(255, 255, 255, .78);
+  --calc-num-text: #1d1d1f;
+  --calc-fn: rgba(0, 0, 0, .13);
+  --calc-sci: rgba(255, 255, 255, .42);
+  --calc-op: #ff9f0a;
+  --calc-key-shadow: 0 .5px 1px rgba(0, 0, 0, .1), inset 0 0 0 .5px rgba(0, 0, 0, .04);
+  --calc-press: brightness(.86);
+  --calc-hist: rgba(0, 0, 0, .035);
+}
+.os-macos.mx-dark .mx-calc-win {
+  --calc-body: rgba(28, 28, 30, .86);
+  --calc-body-solid: #262628;
+  --calc-num: rgba(255, 255, 255, .2);
+  --calc-num-text: #fff;
+  --calc-fn: rgba(255, 255, 255, .36);
+  --calc-sci: rgba(255, 255, 255, .1);
+  --calc-key-shadow: none;
+  --calc-press: brightness(1.45);
+  --calc-hist: rgba(255, 255, 255, .03);
+}
+.os-macos .mx-calc-win .mx-win-inner { background: var(--calc-body); -webkit-backdrop-filter: saturate(170%) blur(34px); backdrop-filter: saturate(170%) blur(34px); }
+.os-macos .mx-calc-win:not(.wm-active) .mx-win-inner { background: var(--calc-body-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.os-macos .mx-calc-win .mx-body { background: transparent; }
+.os-macos .mx-calc-win .mx-titlebar .mx-lights { left: 12px; }
+.os-macos .mx-calc-win .mx-toolbar { display: flex; padding-left: 76px; }
+.os-macos .mx-calc-win .mx-calc-hbtn { height: 22px; min-width: 26px; padding: 0 4px; border-radius: 5px; color: var(--mx-text-2); }
+.os-macos .mx-calc-win .mx-calc-hbtn svg { width: 17px; height: 17px; }
+.os-macos .mx-calc-win .mx-calc-hbtn.mx-on { background: var(--mx-fill-2); color: var(--mx-text); }
+
+.os-macos .mx-calc { position: absolute; inset: 0; display: flex; user-select: none; -webkit-user-select: none; color: var(--mx-text-strong); }
+
+/* ---------- 历史记录侧栏 ---------- */
+.os-macos .mx-calc-hist { display: none; flex: none; width: 210px; flex-direction: column; padding-top: 34px; background: var(--calc-hist); box-shadow: inset -.5px 0 0 var(--mx-sep-strong); }
+.os-macos.mx-dark .mx-calc-hist { box-shadow: inset -1px 0 0 rgba(0, 0, 0, .45); }
+.os-macos .mx-calc-hon .mx-calc-hist { display: flex; }
+.os-macos .mx-calc-hlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px 8px 8px; }
+.os-macos .mx-calc-hi { padding: 6px 9px 7px; border-radius: 7px; text-align: right; }
+.os-macos .mx-calc-hi + .mx-calc-hi { margin-top: 2px; }
+.os-macos .mx-calc-hi:hover { background: var(--mx-fill); }
+.os-macos .mx-calc-hi:active { background: var(--mx-fill-2); }
+.os-macos .mx-calc-he { font-size: 11.5px; color: var(--mx-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; unicode-bidi: plaintext; }
+.os-macos .mx-calc-hr { font-size: 17px; font-weight: 400; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.os-macos .mx-calc-hempty { padding-top: 40%; text-align: center; color: var(--mx-text-3); font-size: 13px; }
+.os-macos .mx-calc-hfoot { flex: none; display: flex; justify-content: center; padding: 8px 10px 10px; box-shadow: inset 0 .5px 0 var(--mx-sep); }
+.os-macos .mx-calc-hclear { height: 22px; padding: 0 16px; border: 0; border-radius: 6px; background: var(--mx-fill-2); color: var(--mx-text); font-size: 12px; outline: none; }
+.os-macos .mx-calc-hclear:active { background: var(--mx-fill-3); }
+.os-macos .mx-calc-hclear[disabled] { opacity: .4; }
+
+/* ---------- 显示区 ---------- */
+.os-macos .mx-calc-main { position: relative; flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; padding: 0 12px 12px; }
+.os-macos .mx-calc-disp { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 30px 6px 8px; }
+.os-macos .mx-calc-line1 { display: flex; align-items: flex-end; gap: 8px; height: 20px; font-size: 16px; line-height: 20px; color: var(--mx-text-2); font-weight: 400; }
+.os-macos .mx-calc-flag { font-size: 12px; font-weight: 500; flex: none; }
+.os-macos .mx-calc-expr { margin-left: auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; unicode-bidi: plaintext; font-variant-numeric: tabular-nums; }
+.os-macos .mx-calc-big { display: flex; justify-content: flex-end; align-items: flex-end; overflow: hidden; height: 64px; margin-right: -2px; }
+.os-macos .mx-calc-big span { flex: none; font-size: 50px; font-weight: 300; line-height: 1.15; white-space: nowrap; letter-spacing: -.015em; font-variant-numeric: tabular-nums; }
+.os-macos .mx-calc-flash span { animation: macos-calc-flash .35s ease-out; }
+@keyframes macos-calc-flash { 0% { opacity: .15; } 100% { opacity: 1; } }
+.os-macos .mx-calc-m-sci .mx-calc-big { height: 58px; }
+.os-macos .mx-calc-m-prog .mx-calc-big { height: 48px; }
+
+/* ---------- 按键 ---------- */
+.os-macos .mx-calc-keys { flex: none; display: grid; gap: 10px; }
+.os-macos .mx-calc-m-basic .mx-calc-keys { grid-template-columns: repeat(4, 1fr); }
+.os-macos .mx-calc-m-sci .mx-calc-keys { grid-template-columns: repeat(10, 1fr); gap: 8px; }
+.os-macos .mx-calc-m-prog .mx-calc-keys { grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.os-macos .mx-calc-k {
+  position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0; border: 0; outline: none;
+  border-radius: 999px; background: var(--calc-num); color: var(--calc-num-text); box-shadow: var(--calc-key-shadow);
+  font-size: 25px; font-weight: 400; line-height: 1; transition: background .25s, color .25s, filter .25s;
+}
+.os-macos .mx-calc-m-basic .mx-calc-k { aspect-ratio: 1; }
+.os-macos .mx-calc-m-sci .mx-calc-k { height: 40px; font-size: 19px; }
+.os-macos .mx-calc-m-prog .mx-calc-k { height: 38px; font-size: 17px; }
+.os-macos .mx-calc-k:active, .os-macos .mx-calc-k.mx-calc-hit { filter: var(--calc-press); transition: none; }
+.os-macos .mx-calc-k[disabled] { opacity: .35; pointer-events: none; }
+.os-macos .mx-calc-kl { display: flex; align-items: center; justify-content: center; pointer-events: none; white-space: nowrap; }
+.os-macos .mx-calc-kl sup { font-size: .62em; line-height: 0; position: relative; top: -.42em; vertical-align: baseline; margin-left: .04em; }
+.os-macos .mx-calc-kl sub { font-size: .62em; line-height: 0; position: relative; top: .3em; vertical-align: baseline; margin-left: .04em; }
+.os-macos .mx-calc-k .mx-calc-g { width: 24px; height: 24px; }
+.os-macos .mx-calc-k .mx-calc-g-del { width: 26px; height: 20px; }
+.os-macos .mx-calc-k .mx-calc-g-modes { width: 24px; height: 24px; }
+.os-macos .mx-calc-m-sci .mx-calc-k .mx-calc-g, .os-macos .mx-calc-m-prog .mx-calc-k .mx-calc-g { width: 20px; height: 20px; }
+.os-macos .mx-calc-m-sci .mx-calc-k .mx-calc-g-del, .os-macos .mx-calc-m-prog .mx-calc-k .mx-calc-g-del { width: 22px; height: 17px; }
+
+.os-macos .mx-calc-fn { background: var(--calc-fn); }
+.os-macos .mx-calc-fn.mx-calc-ac .mx-calc-kl { font-size: 21px; font-weight: 500; }
+.os-macos .mx-calc-m-sci .mx-calc-fn.mx-calc-ac .mx-calc-kl, .os-macos .mx-calc-m-prog .mx-calc-fn .mx-calc-kl { font-size: 16px; }
+.os-macos .mx-calc-sci { background: var(--calc-sci); font-size: 15px; }
+.os-macos .mx-calc-m-sci .mx-calc-sci { font-size: 15.5px; }
+.os-macos .mx-calc-m-prog .mx-calc-sci { font-size: 14px; }
+.os-macos .mx-calc-sci.mx-calc-small .mx-calc-kl { font-size: 13.5px; }
+.os-macos .mx-calc-m-prog .mx-calc-sci .mx-calc-kl { font-size: 13px; line-height: 1.05; text-align: center; white-space: normal; }
+.os-macos .mx-calc-sci.mx-on { background: var(--calc-fn); }
+.os-macos .mx-calc-sci.mx-calc-mem::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1.5px var(--calc-op); }
+.os-macos .mx-calc-op { background: var(--calc-op); color: #fff; }
+.os-macos .mx-calc-op.mx-calc-sel { background: #fff; color: var(--calc-op); }
+.os-macos .mx-calc-op:active { filter: brightness(1.15); }
+.os-macos .mx-calc-win:not(.wm-active) .mx-calc-op { background: color-mix(in srgb, var(--calc-op) 82%, var(--calc-body-solid)); }
+.os-macos .mx-calc-win:not(.wm-active) .mx-calc-op.mx-calc-sel { background: #f6f6f6; }
+
+/* ---------- 程序员：位显示 + 进制 ---------- */
+.os-macos .mx-calc-bits, .os-macos .mx-calc-pbar { display: none; }
+.os-macos .mx-calc-m-prog .mx-calc-bits { display: block; margin: 0 -4px 4px; font-family: var(--mx-mono); }
+.os-macos .mx-calc-m-prog .mx-calc-pbar { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.os-macos .mx-calc-bitrow { display: grid; grid-template-columns: repeat(8, 1fr); }
+.os-macos .mx-calc-nib { display: flex; justify-content: center; gap: 2px; }
+.os-macos .mx-calc-nib i { position: relative; width: 10px; font-style: normal; text-align: center; font-size: 13px; line-height: 17px; color: var(--mx-text-3); border-radius: 3px; }
+.os-macos .mx-calc-bitrow:not(.mx-calc-bitlbl) .mx-calc-nib i:hover { background: var(--mx-fill-2); }
+.os-macos .mx-calc-nib i.mx-on { color: var(--mx-text-strong); font-weight: 600; }
+.os-macos .mx-calc-bitlbl { height: 13px; margin-bottom: 3px; }
+.os-macos .mx-calc-bitlbl .mx-calc-nib i { height: 13px; }
+.os-macos .mx-calc-bitlbl b { position: absolute; left: 50%; top: 0; transform: translateX(-50%); font: 500 9.5px/13px var(--mx-font); color: var(--mx-text-2); }
+.os-macos .mx-calc-base { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--mx-fill); box-shadow: inset 0 0 0 .5px var(--mx-fill-2); }
+.os-macos .mx-calc-base button { min-width: 34px; height: 20px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: var(--mx-text); font-size: 12px; font-weight: 500; outline: none; }
+.os-macos .mx-calc-base button.mx-on { background: var(--calc-op); color: #fff; box-shadow: 0 .5px 1px rgba(0, 0, 0, .2); }
+.os-macos .mx-calc-pinfo { font-size: 11px; color: var(--mx-text-2); }

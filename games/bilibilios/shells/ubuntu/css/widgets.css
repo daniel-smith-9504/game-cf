@@ -1,0 +1,269 @@
+/* ===========================================================
+   OSSim · Ubuntu —— 窗口外框与 libadwaita 风格控件
+   =========================================================== */
+
+/* ---------------- 窗口 ---------------- */
+.os-ubuntu .ub-win {
+  border-radius: 12px; background: var(--win-bg); color: var(--fg); font-size: 14.5px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.14), 0 2px 6px 1px rgba(0,0,0,.1), 0 4px 16px 2px rgba(0,0,0,.06);
+}
+.os-ubuntu .ub-win.wm-active { box-shadow: 0 0 0 1px rgba(0,0,0,.2), 0 2px 8px 2px rgba(0,0,0,.16), 0 6px 26px 8px rgba(0,0,0,.14), 0 12px 40px 16px rgba(0,0,0,.05); }
+.os-ubuntu.ub-dark .ub-win { box-shadow: 0 0 0 1px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.07), 0 2px 8px 2px rgba(0,0,0,.25); }
+.os-ubuntu.ub-dark .ub-win.wm-active { box-shadow: 0 0 0 1px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,255,255,.07), 0 2px 8px 2px rgba(0,0,0,.35), 0 8px 30px 8px rgba(0,0,0,.35); }
+.os-ubuntu .ub-win.wm-max { border-radius: 0; box-shadow: none; }
+.os-ubuntu .ub-win.wm-opening { opacity: 0; transform: scale(.9); }
+.os-ubuntu .ub-win.wm-closing { opacity: 0; transform: scale(.94); }
+.os-ubuntu .ub-win { transition: opacity .2s cubic-bezier(.25,.46,.45,.94), transform .2s cubic-bezier(.25,.46,.45,.94); }
+.os-ubuntu .ub-win.wm-flash .ub-hb { animation: ubuntu-flash-hb .5s; }
+@keyframes ubuntu-flash-hb { 30% { filter: brightness(.85); } }
+.os-ubuntu .ub-frame { display: flex; flex-direction: column; height: 100%; border-radius: inherit; overflow: hidden; position: relative; }
+.os-ubuntu .ub-hb {
+  position: relative; z-index: 3; flex: none; display: flex; height: 47px; min-height: 47px; background: var(--hb-bg); color: var(--fg);
+  box-shadow: inset 0 -1px var(--shade); user-select: none;
+}
+.os-ubuntu .ub-hb-side { width: var(--ub-side, 0px); flex: none; display: none; align-items: center; gap: 4px; padding: 0 6px; background: var(--side-bg); box-shadow: inset -1px 0 var(--shade), inset 0 -1px var(--shade); }
+.os-ubuntu .ub-has-side .ub-hb-side { display: flex; }
+.os-ubuntu .ub-hb-main { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) minmax(0, 1fr); align-items: center; padding: 0 6px; column-gap: 6px; }
+.os-ubuntu .ub-hb-start { grid-column: 1; display: flex; align-items: center; gap: 6px; min-width: 0; justify-self: start; }
+.os-ubuntu .ub-hb-right { grid-column: 3; display: flex; align-items: center; justify-self: end; min-width: 0; }
+.os-ubuntu .ub-hb-end { display: flex; align-items: center; gap: 6px; flex-direction: row; }
+.os-ubuntu .ub-hb-center { grid-column: 2; text-align: center; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; }
+.os-ubuntu .ub-hb-title { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.os-ubuntu .ub-hb-sub { font-size: 12.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: none; }
+.os-ubuntu .ub-has-sub .ub-hb-sub { display: block; }
+.os-ubuntu .ub-wc { display: flex; align-items: center; gap: 12px; padding: 0 6px 0 12px; }
+.os-ubuntu .ub-wc-btn { width: 24px; height: 24px; border: 0; padding: 0; border-radius: 50%; background: var(--fill); color: var(--fg); display: flex; align-items: center; justify-content: center; transition: background .12s; position: relative; }
+.os-ubuntu .ub-wc-btn::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+.os-ubuntu .ub-wc-btn:hover { background: var(--fill-h); }
+.os-ubuntu .ub-wc-btn:active { background: var(--fill-a); }
+.os-ubuntu .ub-wc-btn .ub-ic { width: 16px; height: 16px; }
+.os-ubuntu .ub-wc-restore { display: none; }
+.os-ubuntu .wm-max .ub-wc-restore { display: inline-block; }
+.os-ubuntu .wm-max .ub-wc-max { display: none; }
+.os-ubuntu .ub-win:not(.wm-active) .ub-hb-center,
+.os-ubuntu .ub-win:not(.wm-active) .ub-wc,
+.os-ubuntu .ub-win:not(.wm-active) .ub-hb-start > *,
+.os-ubuntu .ub-win:not(.wm-active) .ub-hb-end > *,
+.os-ubuntu .ub-win:not(.wm-active) .ub-hb-side > * { opacity: .5; transition: opacity .15s; }
+.os-ubuntu .ub-wbody { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--win-bg); }
+.os-ubuntu .ub-app { }
+.os-ubuntu .wm-snap-preview { border-radius: 14px; background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); backdrop-filter: blur(4px); }
+/* 头栏覆盖内容（图像查看器等） */
+.os-ubuntu .ub-win.ub-hb-overlay .ub-hb { position: absolute; left: 0; right: 0; top: 0; background: transparent; box-shadow: none; }
+.os-ubuntu .ub-win.ub-hb-flat .ub-hb { box-shadow: none; }
+.os-ubuntu .ub-win.ub-hb-view .ub-hb { background: var(--win-bg); }
+
+/* ---------------- 按钮 ---------------- */
+.os-ubuntu .ub-btn {
+  min-height: 34px; min-width: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--fill); color: var(--fg);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 14.5px; white-space: nowrap;
+  transition: background-color .12s, box-shadow .12s; outline: none;
+}
+.os-ubuntu .ub-btn:hover { background: var(--fill-h); }
+.os-ubuntu .ub-btn:active, .os-ubuntu .ub-btn.checked { background: var(--fill-a); }
+.os-ubuntu .ub-btn:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ub-accent) 55%, transparent); }
+.os-ubuntu .ub-btn:disabled { opacity: .5; pointer-events: none; }
+.os-ubuntu .ub-btn.flat { background: transparent; }
+.os-ubuntu .ub-btn.flat:hover { background: var(--fill); }
+.os-ubuntu .ub-btn.flat:active, .os-ubuntu .ub-btn.flat.checked { background: var(--fill-h); }
+.os-ubuntu .ub-btn.circular { border-radius: 50%; padding: 0; width: 34px; }
+.os-ubuntu .ub-btn.pill { border-radius: 99px; padding: 0 32px; min-height: 40px; }
+.os-ubuntu .ub-btn.icon { padding: 0; width: 34px; }
+.os-ubuntu .ub-btn.small { min-height: 26px; min-width: 26px; padding: 0 8px; font-size: 13px; }
+.os-ubuntu .ub-btn.suggested { background: var(--ub-accent); color: #fff; }
+.os-ubuntu .ub-btn.suggested:hover { background: color-mix(in srgb, var(--ub-accent) 88%, #fff); }
+.os-ubuntu .ub-btn.suggested:active { background: color-mix(in srgb, var(--ub-accent) 80%, #000); }
+.os-ubuntu .ub-btn.destructive { background: #c01c28; color: #fff; }
+.os-ubuntu .ub-btn.destructive:hover { background: #d4313d; }
+.os-ubuntu .ub-btn.destructive-flat { background: var(--fill); color: #c01c28; }
+.os-ubuntu.ub-dark .ub-btn.destructive-flat { color: #ff7b63; }
+.os-ubuntu .ub-btn.opaque { background: var(--card-bg); box-shadow: var(--card-shadow); }
+.os-ubuntu .ub-hb .ub-btn { background: transparent; }
+.os-ubuntu .ub-hb .ub-btn:hover { background: var(--fill); }
+.os-ubuntu .ub-hb .ub-btn:active, .os-ubuntu .ub-hb .ub-btn.checked { background: var(--fill-h); }
+.os-ubuntu .ub-hb .ub-btn.raised { background: var(--fill); }
+.os-ubuntu .ub-hb .ub-btn.suggested { background: var(--ub-accent); color: #fff; }
+.os-ubuntu .ub-hb-btn { padding: 0 9px; }
+.os-ubuntu .ub-linked { display: inline-flex; }
+.os-ubuntu .ub-linked > .ub-btn { border-radius: 0; }
+.os-ubuntu .ub-linked > .ub-btn:first-child { border-radius: 6px 0 0 6px; }
+.os-ubuntu .ub-linked > .ub-btn:last-child { border-radius: 0 6px 6px 0; }
+.os-ubuntu .ub-linked > .ub-btn + .ub-btn { box-shadow: inset 1px 0 var(--shade); }
+.os-ubuntu .ub-dropdown { gap: 8px; font-weight: 400; padding: 0 10px 0 12px; }
+.os-ubuntu .ub-dropdown .ub-dd-label { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------------- 输入框 ---------------- */
+.os-ubuntu .ub-entry {
+  height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--fill); color: var(--fg); outline: none; font-size: 14.5px;
+  box-shadow: inset 0 0 0 0 transparent; transition: box-shadow .12s; min-width: 0;
+}
+.os-ubuntu .ub-entry:focus { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ub-accent) 55%, transparent); }
+.os-ubuntu .ub-entry::placeholder { color: var(--faint); }
+.os-ubuntu .ub-entry.error { box-shadow: inset 0 0 0 2px rgba(192,28,40,.6); }
+.os-ubuntu .ub-search-entry { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border-radius: 6px; background: var(--fill); }
+.os-ubuntu .ub-search-entry:focus-within { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ub-accent) 55%, transparent); }
+.os-ubuntu .ub-search-entry input { flex: 1; min-width: 0; border: 0; background: transparent; outline: 0; font-size: 14.5px; }
+.os-ubuntu .ub-search-entry .ub-ic { opacity: .6; }
+
+/* ---------------- 开关 ---------------- */
+.os-ubuntu .ub-switch {
+  position: relative; width: 48px; height: 26px; flex: none; border: 0; padding: 0; border-radius: 99px; background: var(--fill-h);
+  transition: background .2s; outline: none;
+}
+.os-ubuntu .ub-switch:hover { background: var(--fill-a); }
+.os-ubuntu .ub-switch .knob { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.05); transition: left .2s cubic-bezier(.25,.46,.45,.94); }
+.os-ubuntu .ub-switch.on { background: var(--ub-accent); }
+.os-ubuntu .ub-switch.on:hover { background: color-mix(in srgb, var(--ub-accent) 88%, #fff); }
+.os-ubuntu .ub-switch.on .knob { left: 25px; }
+.os-ubuntu .ub-switch:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ub-accent) 55%, transparent); }
+.os-ubuntu .ub-shpop .ub-switch { background: var(--sh-btn-h); }
+.os-ubuntu .ub-shpop .ub-switch.on { background: var(--ub-accent); }
+
+/* ---------------- 滑块 ---------------- */
+.os-ubuntu .ub-scale { position: relative; height: 28px; min-width: 60px; touch-action: none; }
+.os-ubuntu .ub-scale .trough { position: absolute; left: 10px; right: 10px; top: 50%; height: 4px; margin-top: -2px; border-radius: 99px; background: var(--fill-h); }
+.os-ubuntu .ub-shpop .ub-scale .trough { height: 6px; margin-top: -3px; background: var(--sh-btn-h); }
+.os-ubuntu .ub-scale .fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v) * 100%); border-radius: 99px; background: var(--ub-accent); }
+.os-ubuntu .ub-scale .knob { position: absolute; top: 50%; left: calc(10px + var(--v) * (100% - 20px)); width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 2px 4px rgba(0,0,0,.25); transition: transform .1s; }
+.os-ubuntu .ub-scale:hover .knob, .os-ubuntu .ub-scale.dragging .knob { transform: scale(1.08); }
+.os-ubuntu .ub-scale-marks { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--dim); padding: 0 4px; }
+
+/* ---------------- 复选 / 单选 ---------------- */
+.os-ubuntu .ub-check { width: 20px; height: 20px; flex: none; border-radius: 6px; box-shadow: inset 0 0 0 2px var(--fill-a); display: inline-flex; align-items: center; justify-content: center; transition: background .12s; border: 0; padding: 0; background: transparent; }
+.os-ubuntu .ub-check.on { background: var(--ub-accent); box-shadow: none; }
+.os-ubuntu .ub-check.on::after { content: ''; width: 10px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: rotate(-45deg) translate(1px, -1px); }
+.os-ubuntu .ub-radio { width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--fill-a); display: inline-flex; align-items: center; justify-content: center; }
+.os-ubuntu .ub-radio.on { background: var(--ub-accent); box-shadow: none; }
+.os-ubuntu .ub-radio.on::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+
+/* ---------------- 列表（boxed-list / AdwPreferences） ---------------- */
+.os-ubuntu .ub-page { position: absolute; inset: 0; overflow: auto; }
+.os-ubuntu .ub-clamp { max-width: 640px; margin: 0 auto; padding: 24px 12px 32px; }
+.os-ubuntu .ub-group { margin-bottom: 24px; }
+.os-ubuntu .ub-group-head { display: flex; align-items: flex-end; gap: 12px; margin: 0 0 10px; }
+.os-ubuntu .ub-group-head .txt { flex: 1; min-width: 0; }
+.os-ubuntu .ub-group-title { font-weight: 700; font-size: 15px; }
+.os-ubuntu .ub-group-desc { font-size: 13.5px; color: var(--dim); margin-top: 3px; line-height: 1.4; }
+.os-ubuntu .ub-list { background: var(--card-bg); border-radius: 12px; box-shadow: var(--card-shadow); overflow: hidden; }
+.os-ubuntu .ub-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; position: relative; }
+.os-ubuntu .ub-row + .ub-row { box-shadow: inset 0 1px var(--sep); }
+.os-ubuntu .ub-row.act { cursor: default; transition: background .12s; }
+.os-ubuntu .ub-row.act:hover { background: var(--row-h); }
+.os-ubuntu .ub-row.act:active { background: var(--fill); }
+.os-ubuntu .ub-row-icon { width: 16px; height: 16px; flex: none; display: flex; }
+.os-ubuntu .ub-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.os-ubuntu .ub-row-title { font-size: 14.5px; line-height: 1.3; }
+.os-ubuntu .ub-row-sub { font-size: 13px; color: var(--dim); line-height: 1.35; }
+.os-ubuntu .ub-row-value { color: var(--dim); font-size: 14px; text-align: right; }
+.os-ubuntu .ub-row-arrow { opacity: .55; }
+.os-ubuntu .ub-row.property .ub-row-title { font-size: 13px; color: var(--dim); }
+.os-ubuntu .ub-row.property .ub-row-sub { font-size: 14.5px; color: var(--fg); }
+.os-ubuntu .ub-row .ub-entry { flex: 1; }
+.os-ubuntu .ub-row.entry-row { padding-top: 6px; padding-bottom: 6px; }
+.os-ubuntu .ub-banner-info { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--ub-accent-soft); margin-bottom: 18px; font-size: 14px; }
+
+/* ---------------- 弹出菜单 ---------------- */
+.os-ubuntu .ub-menu {
+  z-index: 7200; min-width: 180px; max-width: 360px; padding: 6px; font: 400 14.5px/1.3 var(--ub-font); opacity: 0; transform: scale(.97); transition: opacity .1s, transform .1s; transform-origin: top center;
+}
+.os-ubuntu .ub-menu.show { opacity: 1; transform: none; }
+.os-ubuntu .ub-popover { background: var(--pop-bg); color: var(--fg); border-radius: 12px; box-shadow: 0 0 0 1px var(--pop-border), 0 2px 6px 1px rgba(0,0,0,.1), 0 6px 18px 3px rgba(0,0,0,.1); }
+.os-ubuntu .ub-shmenu { background: var(--sh-bg); color: var(--sh-fg); border-radius: 16px; box-shadow: var(--sh-shadow); padding: 8px; min-width: 210px; }
+.os-ubuntu .ub-menu-item { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 6px 12px; border-radius: 6px; white-space: nowrap; }
+.os-ubuntu .ub-shmenu .ub-menu-item { min-height: 36px; border-radius: 10px; padding: 8px 12px; }
+.os-ubuntu .ub-menu-item:hover { background: var(--fill); }
+.os-ubuntu .ub-shmenu .ub-menu-item:hover { background: var(--sh-card-h); }
+.os-ubuntu .ub-menu-item.disabled { opacity: .45; }
+.os-ubuntu .ub-menu-item.disabled:hover { background: transparent; }
+.os-ubuntu .ub-menu-item.danger { color: #c01c28; }
+.os-ubuntu .ub-menu-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.os-ubuntu .ub-menu-accel { color: var(--dim); font-size: 13.5px; margin-left: 24px; }
+.os-ubuntu .ub-menu-icon { display: flex; width: 16px; justify-content: center; }
+.os-ubuntu .ub-menu-icon .ub-menu-appic { width: 20px; height: 20px; }
+.os-ubuntu .ub-menu-check { width: 16px; display: flex; align-items: center; justify-content: center; margin-left: -4px; }
+.os-ubuntu .ub-menu-check .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.os-ubuntu .ub-menu-arrow { opacity: .6; }
+.os-ubuntu .ub-menu-sep { height: 1px; background: var(--sep); margin: 6px 0; }
+.os-ubuntu .ub-shmenu .ub-menu-sep { background: var(--sh-sep); margin: 6px 8px; }
+.os-ubuntu .ub-menu-header { padding: 8px 12px 4px; font-size: 13px; font-weight: 700; color: var(--dim); }
+.os-ubuntu .ub-shmenu .ub-menu-header { color: var(--sh-dim); }
+.os-ubuntu .ub-menu-back { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-weight: 700; border-radius: 6px; margin-bottom: 4px; }
+.os-ubuntu .ub-menu-back:hover { background: var(--fill); }
+.os-ubuntu .ub-menu-zoom { display: flex; align-items: center; gap: 6px; padding: 2px 4px 2px 12px; }
+.os-ubuntu .ub-menu-zoom .flex { flex: 1; }
+.os-ubuntu .ub-menu-zoom .pct { min-width: 46px; text-align: center; font-variant-numeric: tabular-nums; }
+.os-ubuntu .ub-menu-zoom .ub-btn { min-height: 30px; width: 30px; min-width: 30px; }
+.os-ubuntu .ub-menu-custom { padding: 2px 0; }
+
+/* ---------------- 对话框（AdwAlertDialog） ---------------- */
+.os-ubuntu .ub-dialog-scrim { position: absolute; inset: 0; z-index: 7300; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0); transition: background .18s; }
+.os-ubuntu .ub-dialog-scrim.in-win { z-index: 50; border-radius: inherit; }
+.os-ubuntu .ub-dialog-scrim.show { background: rgba(0,0,0,.32); }
+.os-ubuntu .ub-alert {
+  width: 372px; max-width: calc(100% - 24px); background: var(--dialog-bg); color: var(--fg); border-radius: 16px; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.25), 0 12px 40px rgba(0,0,0,.18); transform: scale(.92); opacity: 0; transition: transform .2s cubic-bezier(.25,.46,.45,.94), opacity .18s;
+}
+.os-ubuntu .ub-dialog-scrim.show .ub-alert { transform: none; opacity: 1; }
+.os-ubuntu .ub-dialog-scrim.hide .ub-alert { transform: scale(.96); opacity: 0; }
+.os-ubuntu .ub-alert-body { padding: 26px 24px 18px; text-align: center; }
+.os-ubuntu .ub-alert-title { font-size: 19px; font-weight: 800; line-height: 1.3; }
+.os-ubuntu .ub-alert-text { margin-top: 10px; font-size: 14.5px; line-height: 1.45; white-space: pre-line; }
+.os-ubuntu .ub-alert-entry { width: 100%; margin-top: 16px; }
+.os-ubuntu .ub-alert-hint { margin-top: 8px; font-size: 13px; color: var(--dim); }
+.os-ubuntu .ub-alert-btns { display: flex; gap: 12px; padding: 6px 24px 24px; }
+.os-ubuntu .ub-alert-btns.many { flex-direction: column; }
+.os-ubuntu .ub-alert-btn { flex: 1; min-height: 40px; border: 0; border-radius: 99px; background: var(--fill); font-weight: 700; font-size: 14.5px; padding: 0 16px; outline: none; }
+.os-ubuntu .ub-alert-btn:hover { background: var(--fill-h); }
+.os-ubuntu .ub-alert-btn:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ub-accent) 55%, transparent); }
+.os-ubuntu .ub-alert-btn.suggested { background: var(--ub-accent); color: #fff; }
+.os-ubuntu .ub-alert-btn.suggested:hover { background: color-mix(in srgb, var(--ub-accent) 88%, #fff); }
+.os-ubuntu .ub-alert-btn.destructive { color: #c01c28; }
+.os-ubuntu.ub-dark .ub-alert-btn.destructive { color: #ff7b63; }
+
+/* 普通对话框窗口（属性、偏好设置） */
+.os-ubuntu .ub-sheet-scrim { position: absolute; inset: 0; z-index: 50; background: rgba(0,0,0,.28); display: flex; align-items: center; justify-content: center; border-radius: inherit; opacity: 0; transition: opacity .18s; }
+.os-ubuntu .ub-sheet-scrim.show { opacity: 1; }
+.os-ubuntu .ub-sheet { width: 420px; max-width: calc(100% - 30px); max-height: calc(100% - 30px); background: var(--win-bg); border-radius: 14px; box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 8px 30px rgba(0,0,0,.3); display: flex; flex-direction: column; overflow: hidden; transform: translateY(20px); transition: transform .2s; }
+.os-ubuntu .ub-sheet-scrim.show .ub-sheet { transform: none; }
+.os-ubuntu .ub-sheet-hb { height: 47px; flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 8px; font-weight: 700; }
+.os-ubuntu .ub-sheet-hb > :first-child { justify-self: start; }
+.os-ubuntu .ub-sheet-hb > :last-child { justify-self: end; }
+.os-ubuntu .ub-sheet-body { flex: 1; overflow: auto; padding: 6px 18px 20px; }
+
+/* ---------------- Toast ---------------- */
+.os-ubuntu .ub-toasts { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
+.os-ubuntu .ub-toast { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 18px; min-height: 42px; border-radius: 99px; background: rgba(40,40,40,.95); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.3); transform: translateY(30px); opacity: 0; transition: transform .22s, opacity .2s; font-size: 14.5px; }
+.os-ubuntu .ub-toast.show { transform: none; opacity: 1; }
+.os-ubuntu .ub-toast .ub-btn { color: #fff; }
+.os-ubuntu .ub-toast .ub-btn:hover { background: rgba(255,255,255,.12); }
+.os-ubuntu .ub-toast-x { min-height: 30px; width: 30px; min-width: 30px; }
+
+/* ---------------- 状态页 / 加载 ---------------- */
+.os-ubuntu .ub-status-page { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 8px; }
+.os-ubuntu .ub-sp-icon { width: 128px; height: 128px; margin-bottom: 18px; }
+.os-ubuntu .ub-sp-sym { width: 96px; height: 96px; opacity: .45; margin-bottom: 18px; }
+.os-ubuntu .ub-sp-title { font-size: 24px; font-weight: 800; }
+.os-ubuntu .ub-sp-desc { color: var(--fg); opacity: .8; max-width: 420px; line-height: 1.45; }
+.os-ubuntu .ub-sp-note { color: var(--dim); font-size: 13.5px; margin: 6px 0 16px; max-width: 420px; }
+.os-ubuntu .ub-spinner { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; border-bottom-color: transparent; opacity: .75; animation: ubuntu-rot .7s linear infinite; flex: none; }
+@keyframes ubuntu-rot { to { transform: rotate(360deg); } }
+.os-ubuntu .ub-progress { height: 6px; border-radius: 99px; background: var(--fill-h); overflow: hidden; }
+.os-ubuntu .ub-progress > i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: var(--ub-accent); border-radius: 99px; transition: width .2s; }
+.os-ubuntu .ub-pill-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 99px; background: var(--fill); font-size: 13px; }
+.os-ubuntu .dim { color: var(--dim); }
+.os-ubuntu .flex { flex: 1; }
+
+/* ---------------- 滚动条（GTK4 覆盖式风格） ---------------- */
+.os-ubuntu ::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+.os-ubuntu ::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 99px; border: 4px solid transparent; background-clip: padding-box; min-height: 40px; }
+.os-ubuntu ::-webkit-scrollbar-thumb:hover { border-width: 3px; background-color: color-mix(in srgb, var(--scroll) 100%, #888); }
+.os-ubuntu ::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------------- 视图切换（AdwViewSwitcher） ---------------- */
+.os-ubuntu .ub-viewswitch { display: inline-flex; gap: 4px; }
+.os-ubuntu .ub-viewswitch button { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; font-weight: 700; }
+.os-ubuntu .ub-viewswitch button:hover { background: var(--fill); }
+.os-ubuntu .ub-viewswitch button.on { background: var(--fill-h); }
+.os-ubuntu .ub-tabs-pill { display: inline-flex; background: var(--fill); border-radius: 8px; padding: 3px; gap: 2px; }
+.os-ubuntu .ub-tabs-pill button { border: 0; background: transparent; padding: 5px 14px; border-radius: 6px; font-weight: 700; }
+.os-ubuntu .ub-tabs-pill button.on { background: var(--view-bg); box-shadow: 0 1px 2px rgba(0,0,0,.15); }

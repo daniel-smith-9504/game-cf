@@ -1,0 +1,147 @@
+/* ===========================================================
+   iOS · shell.css —— 状态栏、灵动岛、锁屏、密码页、通知卡片、底部横条
+   =========================================================== */
+/* ---------- 状态栏 ---------- */
+.os-ios .ios-statusbar { position: absolute; left: 0; right: 0; top: 0; bottom: auto; height: 54px; color: #fff; pointer-events: none; transition: color .25s, opacity .25s; }
+.os-ios .ios-statusbar.sb-dark { color: #000; }
+.os-ios .ios-statusbar.sb-hidden { opacity: 0; }
+.os-ios .ios-statusbar .sb-left, .os-ios .ios-statusbar .sb-right {
+  position: absolute; top: 11px; height: 37px; width: calc(50% - var(--ios-isl-w, 126px) / 2); display: flex; align-items: center; justify-content: center; transition: width .45s cubic-bezier(.28,1.2,.42,1);
+}
+.os-ios .ios-statusbar .sb-left { left: 0; padding-left: 12px; gap: 4px; }
+.os-ios .ios-statusbar .sb-right { right: 0; padding-right: 10px; gap: 6px; }
+.os-ios .ios-statusbar .sb-time { font-size: 17px; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.os-ios .ios-statusbar.sb-lockmode .sb-time { font-size: 15px; font-weight: 600; letter-spacing: 0; }
+.os-ios .ios-statusbar .sb-focus:empty { display: none; }
+.os-ios .ios-statusbar .sb-ic { display: flex; align-items: center; }
+.os-ios .ios-statusbar .sb-5g { font-size: 13px; font-weight: 700; letter-spacing: -.2px; }
+.os-ios .ios-statusbar .sb-bat { margin-left: 1px; }
+
+/* ---------- 灵动岛 ---------- */
+.os-ios .ios-island-layer { pointer-events: none; bottom: auto; height: 0; overflow: visible; }
+.os-ios .ios-island {
+  position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 126px; height: 37px; border-radius: 19px;
+  background: #000; color: #fff; pointer-events: auto; overflow: hidden; cursor: pointer;
+  transition: width .5s cubic-bezier(.28,1.25,.42,1), height .5s cubic-bezier(.28,1.22,.42,1), border-radius .45s, top .45s, box-shadow .3s;
+}
+.os-ios .ios-island.isl-active { width: 204px; }
+.os-ios .ios-island.isl-wide { width: 232px; }
+.os-ios .ios-island.isl-expanded-on { width: calc(var(--ios-w) - 22px); height: var(--ios-isl-h, 178px); border-radius: 46px; box-shadow: 0 8px 30px rgba(0,0,0,.35); cursor: default; }
+.os-ios .ios-island .isl-compact { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; transition: opacity .2s; }
+.os-ios .ios-island.isl-expanded-on .isl-compact { opacity: 0; pointer-events: none; }
+.os-ios .ios-island .isl-lead, .os-ios .ios-island .isl-trail { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .25s .12s; }
+.os-ios .ios-island.isl-active .isl-lead, .os-ios .ios-island.isl-active .isl-trail { opacity: 1; }
+.os-ios .ios-island .isl-expanded { position: absolute; left: 0; top: 0; width: calc(var(--ios-w) - 22px); height: var(--ios-isl-h, 178px); padding: 18px 22px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.os-ios .ios-island.isl-expanded-on .isl-expanded { opacity: 1; transition: opacity .3s .15s; pointer-events: auto; }
+.os-ios .ios-island .isl-art { width: 24px; height: 24px; border-radius: 6px; background-size: cover; flex: none; }
+.os-ios .ios-island .isl-wave { display: flex; align-items: center; gap: 2px; height: 16px; }
+.os-ios .ios-island .isl-wave i { width: 3px; border-radius: 2px; background: var(--ios-isl-wave, #f6a7c1); height: 6px; animation: ios-wave .9s ease-in-out infinite; }
+.os-ios .ios-island .isl-wave i:nth-child(2) { animation-delay: -.3s; } .os-ios .ios-island .isl-wave i:nth-child(3) { animation-delay: -.6s; }
+.os-ios .ios-island .isl-wave i:nth-child(4) { animation-delay: -.15s; } .os-ios .ios-island .isl-wave i:nth-child(5) { animation-delay: -.45s; }
+.os-ios .ios-island .isl-wave.paused i { animation: none; height: 3px; }
+@keyframes ios-wave { 0%, 100% { height: 4px; } 50% { height: 15px; } }
+
+/* ---------- 锁屏 ---------- */
+.os-ios .ios-lock { overflow: hidden; background: #000; will-change: transform; }
+.os-ios .ios-lock .lk-wall, .os-ios .ios-lock .lk-wall-fg { position: absolute; inset: 0; background: center / cover no-repeat; pointer-events: none; }
+.os-ios .ios-lock .lk-wall-fg { z-index: 3; }
+.os-ios .ios-lock .lk-dim { position: absolute; inset: 0; background: rgba(0,0,0,.08); pointer-events: none; }
+.os-ios .ios-lock .lk-top { position: absolute; left: 0; right: 0; top: calc(var(--ios-sat) + 2px); z-index: 2; display: flex; flex-direction: column; align-items: center; color: #fff; pointer-events: none; }
+.os-ios .ios-lock .lk-padlock { height: 26px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: 8px; transition: transform .3s; }
+.os-ios .ios-lock .lk-padlock.lk-pad-bounce { animation: ios-pad-bounce .5s; }
+@keyframes ios-pad-bounce { 30% { transform: scale(1.18); } 60% { transform: scale(.95); } }
+.os-ios .ios-lock .lk-date { font-size: 21px; font-weight: 600; letter-spacing: .2px; opacity: .92; text-shadow: 0 1px 8px rgba(0,0,0,.08); }
+.os-ios .ios-lock .lk-time { margin-top: -4px; opacity: .93; filter: drop-shadow(0 2px 14px rgba(0,0,0,.08)); }
+.os-ios .ios-lock .lk-time svg { display: block; }
+.os-ios .ios-lock .lk-widgets { position: absolute; z-index: 4; left: 0; right: 0; top: calc(var(--ios-sat) + 36px + var(--ios-w) * .3 + 30px); display: flex; justify-content: center; gap: 12px; color: #fff; pointer-events: none; }
+.os-ios .ios-lock .lkw { height: 66px; border-radius: 33px; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); position: relative; }
+.os-ios .ios-lock .lkw-circ { width: 66px; }
+.os-ios .ios-lock .lkw-ring { position: absolute; inset: 6px; }
+.os-ios .ios-lock .lkw-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.os-ios .ios-lock .lkw-c b { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
+.os-ios .ios-lock .lkw-rect { width: 144px; border-radius: 16px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 4px 2px; display: flex; flex-direction: column; justify-content: center; }
+.os-ios .ios-lock .lkw-r1 { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 700; }
+.os-ios .ios-lock .lkw-r2 { font-size: 15px; font-weight: 600; margin-top: 2px; }
+.os-ios .ios-lock .lkw-r3 { font-size: 13px; opacity: .75; }
+.os-ios .ios-lock.lk-has-depth .lk-widgets { display: none; }
+.os-ios .ios-lock .lk-notifs { position: absolute; z-index: 5; left: 0; right: 0; top: 46%; bottom: 128px; display: flex; flex-direction: column; }
+.os-ios .ios-lock .lk-notifs-in { margin-top: auto; padding: 0 8px; display: flex; flex-direction: column; gap: 8px; }
+.os-ios .ios-lock.lk-ncmode .lk-notifs { top: calc(var(--ios-sat) + 36px + var(--ios-w) * .3 + 14px); }
+.os-ios .ios-lock .lk-nc-title { color: #fff; font-size: 22px; font-weight: 700; padding: 0 10px 2px; }
+.os-ios .ios-lock .lk-nc-title:empty { display: none; }
+.os-ios .ios-lock .lk-nc-empty { color: rgba(255,255,255,.7); text-align: center; font-size: 15px; padding-bottom: 20px; }
+.os-ios .ios-lock .lk-actions { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(var(--ios-sab) + 14px); display: flex; justify-content: space-between; padding: 0 46px; }
+.os-ios .ios-lock .lk-act { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(30,30,30,.36); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition: transform .25s cubic-bezier(.3,1.5,.5,1), background .2s; }
+.os-ios .ios-lock .lk-act:active { transform: scale(1.18); }
+.os-ios .ios-lock .lk-act.on { background: #fff; }
+.os-ios .ios-lock .lk-hint { position: absolute; z-index: 6; left: 0; right: 0; bottom: calc(var(--ios-sab) - 6px); text-align: center; color: rgba(255,255,255,.88); font-size: 14px; font-weight: 500; transition: opacity .2s; }
+.os-ios .ios-lock .lk-hint.lk-hint-hide { opacity: 0; }
+.os-ios .ios-lock .lk-hint.lk-hint-nudge { animation: ios-nudge .6s; }
+@keyframes ios-nudge { 30% { transform: translateY(-10px); } 60% { transform: translateY(2px); } }
+.os-ios .ios-lock.lk-ncmode .lk-hint, .os-ios .ios-lock.lk-ncmode .lk-widgets { display: none; }
+
+/* 密码页 */
+.os-ios .ios-lock .lk-pass { position: absolute; inset: 0; z-index: 10; pointer-events: none; opacity: 0; transition: opacity .3s; -webkit-backdrop-filter: blur(30px) saturate(130%) brightness(.72); backdrop-filter: blur(30px) saturate(130%) brightness(.72); background: rgba(0,0,0,.18); }
+.os-ios .ios-lock.lk-passmode .lk-pass { opacity: 1; pointer-events: auto; }
+.os-ios .ios-lock .pc-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; color: #fff; padding-top: calc(var(--ios-sat) + 30px); }
+.os-ios .ios-lock .pc-lock { margin-bottom: 14px; }
+.os-ios .ios-lock .pc-title { font-size: 20px; font-weight: 400; letter-spacing: .3px; }
+.os-ios .ios-lock .pc-dots { display: flex; gap: 22px; margin: 18px 0 calc(min(9vh, 64px)); }
+.os-ios .ios-lock .pc-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.2px solid #fff; transition: background .1s; }
+.os-ios .ios-lock .pc-dots i.on { background: #fff; }
+.os-ios .ios-lock .pc-keys { display: grid; grid-template-columns: repeat(3, 78px); gap: 16px 26px; }
+.os-ios .ios-lock .pc-key { width: 78px; height: 78px; border-radius: 50%; background: rgba(255,255,255,.17); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background .4s; }
+.os-ios .ios-lock .pc-key:active { background: rgba(255,255,255,.55); transition: none; }
+.os-ios .ios-lock .pc-key b { font-size: 36px; font-weight: 400; line-height: 1; letter-spacing: 0; font-family: var(--ios-font); }
+.os-ios .ios-lock .pc-key small { font-size: 10px; font-weight: 700; letter-spacing: 2px; margin-top: 1px; }
+.os-ios .ios-lock .pc-key small:empty { display: none; }
+.os-ios .ios-lock .pc-foot { position: absolute; left: 0; right: 0; bottom: calc(var(--ios-sab) + 18px); display: flex; justify-content: space-between; padding: 0 50px; }
+.os-ios .ios-lock .pc-foot button { color: #fff; font-size: 17px; cursor: pointer; }
+.os-ios.ios-small .ios-lock .pc-key { width: 66px; height: 66px; } .os-ios.ios-small .ios-lock .pc-keys { grid-template-columns: repeat(3, 66px); gap: 12px 24px; }
+.os-ios.ios-small .ios-lock .pc-key b { font-size: 30px; }
+
+/* ---------- 通知卡片（锁屏 / 通知中心 / 横幅） ---------- */
+.os-ios .ios-notif {
+  display: flex; gap: 10px; align-items: flex-start; padding: 13px 14px 13px 12px; border-radius: 22px; cursor: pointer;
+  background: rgba(245,245,245,.62); color: #000; -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%);
+}
+.os-ios.ios-dark .ios-notif { background: rgba(32,32,32,.6); color: #fff; }
+.os-ios .ios-notif .ios-icon { width: 38px; height: 38px; margin-top: 1px; }
+.os-ios .ios-notif .nt-body { flex: 1; min-width: 0; }
+.os-ios .ios-notif .nt-head { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; line-height: 20px; }
+.os-ios .ios-notif .nt-head b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-ios .ios-notif .nt-head span { font-size: 13px; opacity: .55; flex: none; }
+.os-ios .ios-notif .nt-text { font-size: 15px; line-height: 20px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------- 底部横条（主屏幕指示器）与边缘手势区 ---------- */
+.os-ios .ios-gesture-layer { pointer-events: none; }
+.os-ios .ios-homebar-zone { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; pointer-events: auto; touch-action: none; cursor: grab; }
+.os-ios .ios-homebar { position: absolute; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #fff; transition: background .3s, opacity .3s; pointer-events: none; }
+.os-ios .ios-homebar.hb-dark { background: #000; }
+.os-ios .ios-homebar.hb-hide { opacity: 0; }
+.os-ios .ios-edge-zone { position: absolute; top: 0; height: 46px; pointer-events: auto; touch-action: none; }
+.os-ios .ios-edge-zone.ez-left { left: 0; width: 62%; }
+.os-ios .ios-edge-zone.ez-right { right: 0; width: 38%; }
+/* 锁屏实时活动 */
+.os-ios .ios-lock .lk-live { border-radius: 22px; padding: 14px 16px; color: #fff; background: rgba(40,40,46,.42); -webkit-backdrop-filter: blur(30px) saturate(160%); backdrop-filter: blur(30px) saturate(160%); }
+.os-ios .ios-lock .np-top { display: flex; align-items: center; gap: 12px; }
+.os-ios .ios-lock .np-art { width: 50px; height: 50px; border-radius: 9px; background: center/cover; flex: none; }
+.os-ios .ios-lock .np-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.os-ios .ios-lock .np-t b { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .ios-lock .np-t span { font-size: 15px; opacity: .65; }
+.os-ios .ios-lock .np-air { opacity: .7; display: flex; }
+.os-ios .ios-lock .np-bar { display: flex; align-items: center; gap: 10px; margin: 14px 0 8px; font-size: 12px; opacity: .85; font-variant-numeric: tabular-nums; }
+.os-ios .ios-lock .np-track { flex: 1; height: 6px; border-radius: 3px; background: rgba(255,255,255,.25); overflow: hidden; }
+.os-ios .ios-lock .np-track i { display: block; height: 100%; background: #fff; }
+.os-ios .ios-lock .np-ctl { display: flex; justify-content: center; gap: 54px; color: #fff; }
+.os-ios .ios-lock .np-ctl button { display: flex; color: #fff; cursor: pointer; }
+.os-ios .ios-lock .lk-tm { display: flex; align-items: center; gap: 12px; }
+.os-ios .ios-lock .lt-ic { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,159,10,.22); display: flex; align-items: center; justify-content: center; }
+.os-ios .ios-lock .lt-t { flex: 1; display: flex; flex-direction: column; color: #ff9f0a; }
+.os-ios .ios-lock .lt-t span { font-size: 13px; font-weight: 600; }
+.os-ios .ios-lock .lt-t b { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.os-ios .ios-lock .lk-tm button { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,159,10,.24); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.os-ios .ios-lock .lk-tm button.x { background: rgba(255,255,255,.2); }
+.os-ios .ios-lock .lk-notifs { top: 40%; }
+/* 触屏：自定义手势区域不让浏览器接管（滚动区自己有 pan-y） */
+.os-ios .ios-lock, .os-ios .ios-island, .os-ios .ios-banner { touch-action: none; }

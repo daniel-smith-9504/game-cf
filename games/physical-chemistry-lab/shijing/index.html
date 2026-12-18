@@ -1,0 +1,237 @@
+<!doctype html><html lang="zh-CN"><head><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=48592144304128;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script><script>if(window.self===window.top){window.location.replace("https://www.bilibili.com/toy/physical-chemistry-lab/48592144304128-v94538/shijing/index.html");}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#edece6"><title>实境实验室 · 理化实验台</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mobile.css"></head><body>
+<header><div class="brand"><span class="brand-icon" aria-hidden="true"></span><strong>实境实验室</strong></div><div class="header-right"><button class="mobile-only change-lab" id="chooseLab" aria-haspopup="dialog">切换实验 <span aria-hidden="true">⌄</span></button><button id="source" class="quiet" aria-haspopup="dialog"><i data-icon="book"></i><span>操作手册</span></button><button id="help" class="quiet" aria-label="操作指南"><i data-icon="help"></i><span>操作指南</span></button></div></header>
+<main>
+<nav id="experiments" aria-label="选择实验"><span class="nav-title">实验台</span><button data-mode="filter" aria-pressed="true"><i data-icon="flask"></i>粗盐水过滤</button><button data-mode="solution" aria-pressed="false"><i data-icon="flask"></i>配制盐溶液</button><button data-mode="metals" aria-pressed="false"><i data-icon="flask"></i>金属活动性</button><button data-mode="heat" aria-pressed="false"><i data-icon="temp"></i>观察水沸腾</button><button data-mode="density" aria-pressed="false"><i data-icon="scale"></i>测金属密度</button><button data-mode="reflection" aria-pressed="false"><i data-icon="ray"></i>光的反射</button><button data-mode="ph" aria-pressed="false"><i data-icon="flask"></i>测溶液 pH</button><button data-mode="lever" aria-pressed="false"><i data-icon="scale"></i>杠杆平衡</button><button data-mode="lens" aria-pressed="false"><i data-icon="lens"></i>凸透镜成像</button></nav>
+<div class="layout"><section class="stage" aria-label="三维实验台"><div id="viewport" tabindex="0" aria-label="三维实验，可拖动旋转，滚轮缩放。也可通过操作面板完成实验。"></div>
+<div class="stage-title"><span class="stage-ident" id="discipline">化学实验</span><h1 id="stationTitle">粗盐水过滤</h1></div>
+<button type="button" id="freeze" aria-pressed="false">暂停动画</button><div id="loading">正在布置实验台…</div><div id="hover" hidden></div><div id="toast" role="status" hidden></div>
+<div class="view-bar"><div class="view-selector"><select id="phoneCamera" class="mobile-only" aria-label="切换观察视角"><option value="orbit">自由视角</option><option value="close">操作特写</option><option value="front">正面</option><option value="side">右侧</option><option value="top">斜俯视</option></select><button id="orbit" class="chosen"><i data-icon="orbit"></i><span>自由视角</span></button><button id="closeup"><i data-icon="lens"></i><span>操作特写</span></button><select id="cameraPreset" aria-label="固定观察角度"><option value="">固定视角</option><option value="front">正面</option><option value="side">右侧</option><option value="top">斜俯视</option></select></div><div class="lens-tools"><button id="minus" title="拉远" aria-label="拉远"><i data-icon="minus"></i></button><button id="plus" title="拉近" aria-label="拉近"><i data-icon="plus"></i></button><button id="home" title="复位视角" aria-label="复位视角"><i data-icon="focus"></i></button><button id="expand" title="展开实验台" aria-label="展开实验台"><i data-icon="expand"></i></button></div></div></section>
+<aside id="notebook" data-pane="work">
+<div class="mobile-only phone-tabs"><button id="workTab" aria-pressed="true" aria-controls="workPane">动手操作</button><button id="recordTab" aria-pressed="false" aria-controls="recordPane">实验记录</button><button id="phoneBook" aria-haspopup="dialog"><i data-icon="book"></i>本步手册</button></div>
+<div class="paper-top"><span><i data-icon="notes"></i>实验记录</span><button id="reset" class="small" title="重做实验"><i data-icon="reset"></i>重做</button></div>
+<div class="paper-body"><div id="workPane"><div class="step-row"><span id="stepNum"></span><span id="stepPercent"></span></div><div id="steps" aria-hidden="true"></div><h2 id="title">准备实验</h2><p id="instruction"></p><button id="stepManual" aria-haspopup="dialog"><i data-icon="book"></i>查看本步手册</button><div id="readingDetail" hidden></div><div id="controls"></div><div id="actionHome"><div id="actions"></div></div><p id="phoneTip" class="mobile-only"></p></div><div id="recordPane"><div id="metrics"></div><div id="trialTable" hidden></div><div id="chart"></div><p id="note"></p><details id="reference" open><summary>装置参考图</summary><div id="diagram"></div></details><button id="phoneReset" class="mobile-only" type="button"><i data-icon="reset"></i>重做本实验</button></div></div>
+<div id="actionDock" class="mobile-only"></div></aside></div>
+</main><dialog id="labPicker" aria-labelledby="pickerTitle"><div class="book-head"><h2 id="pickerTitle">选择实验</h2><button id="closePicker" aria-label="关闭实验选择">×</button></div><div id="labChoices"></div></dialog><dialog id="info"><div class="dialogHead"><h2 id="dialogTitle"></h2><button id="dismiss" aria-label="关闭"><i data-icon="x"></i></button></div><div id="dialogBody"></div><div id="dialogActions"></div></dialog>
+<dialog id="manualBook" aria-labelledby="manualTitle">
+  <div class="book-head"><div><small>实验操作手册</small><h2 id="manualTitle"></h2></div><button id="closeBook" aria-label="关闭操作手册">×</button></div>
+  <div class="book-spread"><div class="book-index"><h3>步骤目录</h3><div id="bookContents"></div></div>
+  <div class="book-page"><select id="bookSelect" aria-label="选择手册步骤"></select><article id="bookArticle" tabindex="-1"></article></div></div>
+  <div class="book-footer"><button id="bookPrev">← 上一步</button><span id="bookCounter" aria-live="polite"></span><button id="bookNext">下一步 →</button></div>
+</dialog>
+<script src="three.min.js"></script><script src="software.js"></script><script src="room.js"></script><script src="filter.js"></script><script src="heat.js"></script><script src="daylight.js"></script><script src="diagrams.js"></script><script src="solution.js"></script><script src="metals.js"></script><script src="density.js"></script><script src="reflection.js"></script><script src="readouts.js"></script><script src="catalog.js"></script><script src="manual.js"></script><script src="manual-dongguan.js"></script><script src="manual-heat.js"></script><script src="manual-metals.js"></script><script src="lever.js"></script><script src="lens.js"></script><script src="ph.js"></script><script src="app.js"></script></body></html>

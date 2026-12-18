@@ -1,0 +1,124 @@
+/* ===========================================================
+   iOS · 钱包 —— 卡片堆叠、卡面、展开详情、交易列表
+   =========================================================== */
+.os-ios .wl { position: absolute; inset: 0; overflow: hidden; background: var(--ios-bg); --wl-p: 0; }
+.os-ios .wl::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--ios-sat); z-index: 70; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: var(--ios-bar); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.os-ios .wl.wl-scrolled:not(.wl-detail)::after { opacity: 1; }
+.os-ios .wl-sc { position: absolute; inset: 0; }
+.os-ios .wl-sc.wl-lock { overflow: hidden; }
+.os-ios .wl-in { position: relative; min-height: 100%; }
+.os-ios .wl-head { position: absolute; left: 0; right: 0; top: var(--ios-sat); height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; opacity: calc(1 - var(--wl-p) * 1.6); }
+.os-ios .wl-head b { font-size: 34px; font-weight: 700; letter-spacing: .3px; }
+.os-ios .wl-hb { display: flex; gap: 12px; }
+.os-ios .wl-cb { width: 32px; height: 32px; border-radius: 50%; background: var(--ios-fill3); color: var(--ios-blue); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .2s; }
+.os-ios .wl-cb:active { opacity: .45; }
+.os-ios .wl-dbar { position: absolute; top: var(--ios-sat); right: 16px; height: 46px; display: flex; align-items: center; gap: 16px; opacity: var(--wl-p); pointer-events: none; z-index: 80; }
+.os-ios .wl.wl-detail .wl-dbar { pointer-events: auto; }
+.os-ios .wl-done { font-size: 17px; font-weight: 600; }
+
+/* ---------- 卡片 ---------- */
+.os-ios .wl-card { position: absolute; left: 16px; top: 0; transform-origin: 50% 0; border-radius: 14px; cursor: pointer;
+  box-shadow: 0 -1px 8px rgba(0,0,0,.16), 0 4px 14px rgba(0,0,0,.12); }
+.os-ios.ios-dark .wl-card { box-shadow: 0 -1px 10px rgba(0,0,0,.6); }
+.os-ios .wl-face { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; color: #fff; padding: 15px 18px 16px; display: flex; flex-direction: column; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
+.os-ios .wl-face > * { position: relative; }
+.os-ios .wl-tex { position: absolute !important; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.os-ios .wl-top { display: flex; align-items: center; justify-content: space-between; min-height: 30px; }
+.os-ios .wl-bank { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; letter-spacing: .3px; }
+.os-ios .wl-dim { font-size: 13px; font-weight: 600; opacity: .75; }
+.os-ios .wl-bank-mark { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(from 30deg, #60a5fa, #a78bfa, #f472b6, #fbbf24, #60a5fa); position: relative; flex: none; }
+.os-ios .wl-bank-mark::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #1e2f8a; }
+.os-ios .wl-bank-mark.wl-leaf { background: linear-gradient(135deg, #fde68a, #d97706); border-radius: 2px 13px 2px 13px; }
+.os-ios .wl-bank-mark.wl-leaf::after { display: none; }
+.os-ios .wl-mid { display: flex; align-items: center; gap: 14px; margin: auto 0; }
+.os-ios .wl-chip { width: 44px; height: 34px; border-radius: 7px; position: relative; flex: none; background: linear-gradient(135deg, #fbe7ad, #d4a64a 45%, #f4d68c 70%, #b8862f); box-shadow: inset 0 0 0 .5px rgba(80,50,0,.45); }
+.os-ios .wl-chip i { position: absolute; background: rgba(90,60,10,.42); }
+.os-ios .wl-chip i:nth-child(1) { left: 0; right: 0; top: 11px; height: .8px; }
+.os-ios .wl-chip i:nth-child(2) { left: 0; right: 0; top: 22px; height: .8px; }
+.os-ios .wl-chip i:nth-child(3) { top: 0; bottom: 0; left: 15px; width: .8px; }
+.os-ios .wl-chip i:nth-child(4) { top: 0; bottom: 0; left: 29px; width: .8px; }
+.os-ios .wl-bot { display: flex; align-items: flex-end; justify-content: space-between; }
+.os-ios .wl-num { font-size: 16px; font-weight: 600; letter-spacing: 1.5px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.os-ios .wl-net { display: flex; align-items: center; gap: 2px; }
+.os-ios .wl-net i { width: 6px; height: 18px; border-radius: 1.5px; transform: skewX(-18deg); }
+.os-ios .wl-net i:nth-child(1) { background: #f43f5e; } .os-ios .wl-net i:nth-child(2) { background: #f59e0b; } .os-ios .wl-net i:nth-child(3) { background: #22d3ee; }
+.os-ios .wl-net b { font-size: 13px; font-weight: 900; font-style: italic; letter-spacing: .5px; margin-left: 5px; }
+/* 借记卡 / 信用卡 */
+.os-ios .wl-debit { background: radial-gradient(120% 90% at 85% 0%, rgba(125,160,255,.45), transparent 60%), linear-gradient(135deg, #2b4fd6 0%, #1e2a78 48%, #0b1030 100%); }
+.os-ios .wl-credit { background: radial-gradient(120% 90% at 10% 0%, rgba(255,236,170,.18), transparent 55%), linear-gradient(140deg, #146b45, #064e3b 50%, #02261c); }
+.os-ios .wl-gold { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #f6d78b; }
+/* 现金卡（流光） */
+.os-ios .wl-cash { background: #0c0c10; }
+.os-ios .wl-sheen { position: absolute !important; inset: -60%; background: conic-gradient(from 0deg, rgba(255,0,128,0), rgba(255,94,58,.4), rgba(255,214,10,.32), rgba(52,199,89,.32), rgba(10,132,255,.4), rgba(191,90,242,.4), rgba(255,0,128,0)); filter: blur(34px); opacity: .75; animation: ios-wl-sheen 16s linear infinite; }
+@keyframes ios-wl-sheen { to { transform: rotate(360deg); } }
+.os-ios .wl-cash-logo { display: flex; align-items: center; gap: 7px; font-size: 20px; font-weight: 700; }
+.os-ios .wl-cash-bal { margin-top: auto; font-size: 34px; font-weight: 700; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.os-ios .wl-cash-name { font-size: 13px; opacity: .7; margin-top: 2px; }
+/* 交通卡 */
+.os-ios .wl-transit { background: linear-gradient(160deg, #26c6c8, #0f766e); }
+.os-ios .wl-sky { position: absolute !important; left: 0; right: 0; bottom: 0; width: 100%; height: 44%; }
+.os-ios .wl-tbal { display: flex; flex-direction: column; align-items: flex-end; font-size: 20px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.os-ios .wl-tbal small, .os-ios .wl-pf small { font-size: 11px; font-weight: 600; opacity: .8; }
+.os-ios .wl-tno { margin-top: auto; align-items: center; font-size: 13px; letter-spacing: 1px; }
+.os-ios .wl-express { font-size: 11px; letter-spacing: 0; padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,.22); font-weight: 600; }
+/* 登机牌 */
+.os-ios .wl-board { background: radial-gradient(100% 60% at 100% 0%, rgba(125,211,252,.35), transparent 60%), linear-gradient(170deg, #1d4ed8, #0c4a6e); }
+.os-ios .wl-air { width: 24px; height: 15px; border-radius: 12px 12px 3px 12px; background: linear-gradient(90deg, #7dd3fc, #fff); flex: none; }
+.os-ios .wl-pf { display: flex; flex-direction: column; align-items: flex-end; font-size: 22px; font-weight: 600; line-height: 1.05; }
+.os-ios .wl-route { display: flex; align-items: center; justify-content: space-between; margin: 20px 0 8px; }
+.os-ios .wl-route div { display: flex; flex-direction: column; }
+.os-ios .wl-route .r { align-items: flex-end; }
+.os-ios .wl-route small { font-size: 12px; opacity: .8; }
+.os-ios .wl-route b { font-size: 40px; font-weight: 600; letter-spacing: 1px; line-height: 1.05; }
+.os-ios .wl-fields { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.os-ios .wl-fields div { display: flex; flex-direction: column; min-width: 0; }
+.os-ios .wl-fields div:nth-child(2) { align-items: center; }
+.os-ios .wl-fields div:last-child { align-items: flex-end; }
+.os-ios .wl-fields small { font-size: 11px; opacity: .75; }
+.os-ios .wl-fields b { font-size: 17px; font-weight: 600; white-space: nowrap; }
+.os-ios .wl-code { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.os-ios .wl-qr { width: 118px; height: 118px; padding: 8px; background: #fff; border-radius: 8px; }
+.os-ios .wl-code span { font-size: 11px; opacity: .8; }
+/* 会员卡 */
+.os-ios .wl-member { background: linear-gradient(160deg, #9a4a12, #451a03); }
+.os-ios .wl-beans { position: absolute !important; inset: 0; opacity: .9;
+  background-image: radial-gradient(ellipse 6px 9px at 14px 16px, rgba(255,255,255,.08) 96%, transparent), radial-gradient(ellipse 6px 9px at 38px 40px, rgba(255,255,255,.06) 96%, transparent); background-size: 48px 48px; }
+.os-ios .wl-cup { width: 26px; height: 26px; border-radius: 50%; background: #fde68a; display: flex; align-items: center; justify-content: center; flex: none; }
+.os-ios .wl-mtitle { font-size: 26px; font-weight: 700; margin-top: 16px; color: #fde68a; letter-spacing: 1px; }
+.os-ios .wl-bar { width: 230px; height: 62px; padding: 8px 10px; background: #fff; border-radius: 6px; box-sizing: border-box; }
+.os-ios .wl-code-bar span { letter-spacing: 2px; font-variant-numeric: tabular-nums; }
+
+/* ---------- 展开详情 ---------- */
+.os-ios .wl-det { position: absolute; left: 0; right: 0; top: 300px; bottom: 100px; z-index: 40; padding: 0 16px; opacity: var(--wl-p); pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent); }
+.os-ios .wl.wl-detail .wl-det { pointer-events: auto; }
+.os-ios .wl-det-in { padding-bottom: 40px; transform: translateY(calc((1 - var(--wl-p)) * 30px)); }
+.os-ios .wl-h { font-size: 20px; font-weight: 700; margin: 16px 4px 8px; }
+.os-ios .wl-tx { border-radius: 12px; background: var(--ios-bg2); overflow: hidden; }
+.os-ios.ios-dark .wl-tx, .os-ios.ios-dark .wl-acts button, .os-ios.ios-dark .wl-note, .os-ios.ios-dark .wl-card-info { background: #1c1c1e; }
+.os-ios .wl-tx-r { display: flex; align-items: center; padding-left: 12px; min-height: 64px; cursor: pointer; }
+.os-ios .wl-tx-r:active { background: var(--ios-press); }
+.os-ios .wl-tx-ic { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
+.os-ios .wl-tx-m { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; align-self: stretch; margin-left: 12px; padding: 10px 12px 10px 0; color: var(--ios-label3);
+  background: linear-gradient(var(--ios-sep), var(--ios-sep)) left bottom / 100% .5px no-repeat; }
+.os-ios .wl-tx-r:last-child .wl-tx-m { background: none; }
+.os-ios .wl-tx-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.os-ios .wl-tx-t b { font-size: 16px; font-weight: 600; color: var(--ios-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .wl-tx-t span { font-size: 13px; color: var(--ios-label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .wl-tx-t em { font-style: normal; font-size: 12px; color: var(--ios-label2); }
+.os-ios .wl-tx-a { font-size: 16px; color: var(--ios-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.os-ios .wl-tx-a.plus { color: var(--ios-green); }
+.os-ios .wl-acts { display: flex; gap: 10px; margin-top: 4px; }
+.os-ios .wl-acts button { flex: 1; height: 64px; border-radius: 12px; background: var(--ios-bg2); color: var(--ios-blue); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.os-ios .wl-acts button:active { opacity: .5; }
+.os-ios .wl-note { display: flex; gap: 10px; padding: 14px; border-radius: 12px; background: var(--ios-bg2); font-size: 14px; line-height: 20px; color: var(--ios-label2); margin-top: 4px; }
+.os-ios .wl-note svg { color: var(--ios-blue); flex: none; margin-top: 1px; }
+.os-ios .wl-note b { color: var(--ios-label); }
+.os-ios .wl-card-info { margin-top: 14px; border-radius: 12px; background: var(--ios-bg2); overflow: hidden; }
+.os-ios .wl-card-info div { display: flex; justify-content: space-between; padding: 12px 14px; font-size: 15px; background: linear-gradient(var(--ios-sep), var(--ios-sep)) 14px bottom / calc(100% - 14px) .5px no-repeat; }
+.os-ios .wl-card-info div:last-child { background: none; }
+.os-ios .wl-card-info span { color: var(--ios-label2); }
+.os-ios .wl-card-info b { font-weight: 400; }
+.os-ios .wl-add-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 34px 22px; text-align: center; }
+.os-ios .wl-add-hero p { margin: 0; font-size: 15px; line-height: 21px; color: var(--ios-label2); }

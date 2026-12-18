@@ -1,0 +1,139 @@
+/* ===========================================================
+   iPadOS · shell.css —— 状态栏、开机、锁屏/通知中心、密码键盘、关机滑块、熄屏、音量 HUD、提示条、横幅、手势区、警告框、菜单、表单页
+   =========================================================== */
+/* ---------- 状态栏 ---------- */
+.os-ipados .pd-statusbar { height: 24px; bottom: auto; pointer-events: none; display: flex; justify-content: space-between; align-items: center; padding: 0 20px 0 22px; font-size: 14px; font-weight: 600; letter-spacing: -.1px; color: #fff; transition: opacity .3s; }
+.os-ipados .pd-statusbar.sb-hidden { opacity: 0; }
+.os-ipados .pd-statusbar .sb-left, .os-ipados .pd-statusbar .sb-right { display: flex; align-items: center; gap: 6px; color: #fff; transition: color .25s; height: 24px; }
+.os-ipados .pd-statusbar .sb-dark { color: #000; }
+.os-ipados .pd-statusbar .sb-date { font-weight: 600; margin-left: 4px; }
+.os-ipados .pd-statusbar.sb-lock .sb-left { visibility: hidden; }
+.os-ipados .pd-statusbar .sb-extra { display: flex; gap: 6px; align-items: center; }
+.os-ipados .pd-statusbar .sb-wifi { display: flex; margin-right: 1px; }
+.os-ipados .pd-statusbar .sb-pct { font-size: 13px; font-weight: 600; margin-right: -1px; }
+.os-ipados .pd-statusbar .sb-batt { display: flex; }
+.os-ipados .pd-statusbar svg { display: block; }
+
+/* ---------- 开机 ---------- */
+.os-ipados .pd-boot { background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity .6s; }
+.os-ipados .pd-boot.bt-done { opacity: 0; pointer-events: none; }
+.os-ipados .pd-boot .bt-logo { margin-top: -20px; }
+.os-ipados .pd-boot .bt-bar { width: 150px; height: 5px; border-radius: 3px; background: #3a3a3c; margin-top: 64px; overflow: hidden; opacity: 0; transition: opacity .3s; }
+.os-ipados .pd-boot .bt-bar.on { opacity: 1; }
+.os-ipados .pd-boot .bt-bar i { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; transition: width .5s ease-out; }
+
+/* ---------- 壁纸 ---------- */
+.os-ipados .pd-wall .wl-img { position: absolute; inset: -2%; background: center / cover no-repeat; }
+/* will-change：模糊半径跟手变化时交给合成器（GPU 滤镜），不用每帧在主线程软件模糊整张壁纸 */
+.os-ipados .pd-wall.wl-blur .wl-img { filter: blur(var(--blur, 0px)) brightness(calc(1 - var(--dimp, 0))); will-change: filter; }
+
+/* ---------- 锁屏 / 通知中心 ---------- */
+.os-ipados .pd-lock { overflow: hidden; color: #fff; will-change: transform; }
+.os-ipados .pd-lock .lk-wall { position: absolute; inset: 0; background: center / cover no-repeat; }
+.os-ipados .pd-lock .lk-blur { position: absolute; inset: 0; background: rgba(0,0,0,.18); -webkit-backdrop-filter: blur(34px); backdrop-filter: blur(34px); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.os-ipados .pd-lock.lk-nc .lk-blur, .os-ipados .pd-lock.lk-passmode .lk-blur { opacity: 1; }
+.os-ipados .pd-lock .lk-padlock { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); transition: opacity .3s; }
+.os-ipados .pd-lock.lk-nc .lk-padlock, .os-ipados .pd-lock .lk-padlock.open { opacity: 0; }
+.os-ipados .pd-lock .lk-main { position: absolute; left: 60px; top: 70px; width: 420px; display: flex; flex-direction: column; align-items: center; text-shadow: 0 1px 12px rgba(0,0,0,.12); }
+.os-ipados .pd-lock .lk-clock { text-align: center; }
+.os-ipados .pd-lock .lk-date { font-size: 22px; font-weight: 600; letter-spacing: .2px; opacity: .92; }
+.os-ipados .pd-lock .lk-time { font-size: 112px; line-height: 1; font-weight: 700; letter-spacing: -2px; font-family: var(--ipados-font-round); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.os-ipados .pd-lock .lk-widgets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 26px; width: 340px; }
+.os-ipados .pd-lock .lkw { height: 76px; border-radius: 20px; background: rgba(255,255,255,.18); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); padding: 10px 12px; display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 13px; cursor: pointer; overflow: hidden; text-shadow: none; }
+.os-ipados .pd-lock .lkw.wide { grid-column: span 2; }
+.os-ipados .pd-lock .lkw b { font-size: 17px; font-weight: 600; }
+.os-ipados .pd-lock .lkw .lkw-row { display: flex; align-items: center; gap: 6px; opacity: .9; }
+.os-ipados .pd-lock .lkw small { opacity: .75; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ipados .pd-lock .lk-notifs { position: absolute; right: 40px; top: 70px; bottom: 60px; width: 420px; }
+.os-ipados .pd-lock .lk-ninner { min-height: calc(100% + 1px); display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+.os-ipados .pd-lock .lk-nhead { display: flex; justify-content: space-between; align-items: center; font-size: 20px; font-weight: 700; padding: 0 4px 4px; text-shadow: 0 1px 6px rgba(0,0,0,.15); }
+.os-ipados .pd-lock .lk-nclear { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,.25); display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; }
+.os-ipados .pd-lock .lk-none { text-align: center; opacity: .7; font-size: 15px; padding-top: 40px; }
+.os-ipados .pd-lock .lk-n { position: relative; border-radius: 22px; overflow: hidden; flex: none; }
+.os-ipados .pd-lock .lk-nslide { position: relative; z-index: 2; }
+.os-ipados .pd-lock .lk-nrow { display: flex; gap: 10px; padding: 12px 14px; background: rgba(245,245,245,.72); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); color: #000; border-radius: 22px; cursor: pointer; }
+.os-ipados.pd-dark .pd-lock .lk-nrow { background: rgba(40,40,40,.72); color: #fff; }
+.os-ipados .pd-lock .lk-nbody { flex: 1; min-width: 0; }
+.os-ipados .pd-lock .lk-ntop { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.os-ipados .pd-lock .lk-ntop span { font-size: 13px; opacity: .55; flex: none; }
+.os-ipados .pd-lock .lk-ntext { font-size: 15px; line-height: 20px; margin-top: 1px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.os-ipados .pd-lock .lk-nx { position: absolute; right: 0; top: 0; bottom: 0; width: 78px; border-radius: 22px; background: rgba(120,120,128,.55); color: #fff; font-size: 15px; font-weight: 500; cursor: pointer; }
+.os-ipados .pd-lock .lk-hint { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-size: 15px; font-weight: 500; opacity: .85; cursor: pointer; animation: ipados-pulse 3s ease-in-out infinite; }
+.os-ipados .pd-lock.lk-nc .lk-hint { display: none; }
+.os-ipados.pd-portrait .pd-lock .lk-main { left: 0; right: 0; width: auto; top: 80px; }
+.os-ipados.pd-portrait .pd-lock .lk-time { font-size: 120px; }
+.os-ipados.pd-portrait .pd-lock .lk-widgets { grid-template-columns: repeat(4, 1fr); width: 600px; }
+.os-ipados.pd-portrait .pd-lock .lk-notifs { left: 50%; right: auto; margin-left: -230px; width: 460px; top: 430px; bottom: 70px; }
+.os-ipados.pd-narrow .pd-lock .lk-widgets { width: calc(100% - 40px); grid-template-columns: repeat(2, 1fr); }
+.os-ipados.pd-narrow .pd-lock .lk-notifs { left: 16px; right: 16px; width: auto; margin: 0; top: 400px; }
+/* 密码 */
+.os-ipados .pd-lock .lk-pass { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 5; }
+.os-ipados .pd-lock.lk-passmode .lk-pass { display: flex; animation: ipados-fade-in .25s; }
+.os-ipados .pd-lock.lk-passmode .lk-main, .os-ipados .pd-lock.lk-passmode .lk-notifs, .os-ipados .pd-lock.lk-passmode .lk-hint { opacity: 0; pointer-events: none; }
+.os-ipados .pd-lock .lp-title { font-size: 20px; font-weight: 500; }
+.os-ipados .pd-lock .lp-dots { display: flex; gap: 22px; margin: 20px 0 34px; }
+.os-ipados .pd-lock .lp-dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #fff; }
+.os-ipados .pd-lock .lp-dots i.on { background: #fff; }
+.os-ipados .pd-lock .lp-dots.shake { animation: ipados-shake .5s; }
+@keyframes ipados-shake { 0%, 100% { transform: none; } 15%, 55% { transform: translateX(-16px); } 35%, 75% { transform: translateX(14px); } 90% { transform: translateX(-4px); } }
+.os-ipados .pd-lock .lp-pad { display: grid; grid-template-columns: repeat(3, 78px); gap: 16px 26px; }
+.os-ipados .pd-lock .lp-key { width: 78px; height: 78px; border-radius: 50%; background: rgba(255,255,255,.2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: background .3s; }
+.os-ipados .pd-lock .lp-key:active { background: rgba(255,255,255,.55); transition: none; }
+.os-ipados .pd-lock .lp-key b { font-size: 34px; font-weight: 400; line-height: 1; }
+.os-ipados .pd-lock .lp-key small { font-size: 10px; letter-spacing: 1.6px; font-weight: 600; margin-top: 2px; min-height: 12px; }
+.os-ipados .pd-lock .lp-foot { width: 290px; display: flex; justify-content: flex-end; margin-top: 16px; }
+.os-ipados .pd-lock .lp-cancel { color: #fff; font-size: 17px; }
+
+/* ---------- 关机 / 熄屏 / 夜览 / 亮度 ---------- */
+.os-ipados .pd-poweroff { background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); display: none; }
+.os-ipados .pd-poweroff.on { display: block; animation: ipados-fade-in .25s; }
+.os-ipados .pd-poweroff .po-slider { position: absolute; top: 70px; left: 50%; width: 300px; margin-left: -150px; height: 72px; border-radius: 36px; background: rgba(120,120,128,.45); overflow: hidden; }
+.os-ipados .pd-poweroff .po-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 36px; background: rgba(255,255,255,.2); }
+.os-ipados .pd-poweroff .po-knob { position: absolute; left: 4px; top: 4px; width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #ff3b30; display: flex; align-items: center; justify-content: center; cursor: grab; touch-action: none; z-index: 2; }
+.os-ipados .pd-poweroff .po-text { position: absolute; left: 80px; right: 10px; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 19px; font-weight: 500; pointer-events: none; }
+.os-ipados .pd-poweroff .po-cancel { position: absolute; left: 50%; bottom: 90px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; background: rgba(120,120,128,.5); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.os-ipados .pd-poweroff .po-cancel-t { position: absolute; left: 0; right: 0; bottom: 62px; text-align: center; color: #fff; font-size: 14px; }
+.os-ipados .pd-poweroff .po-spin { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: #000; color: #fff; }
+.os-ipados .pd-poweroff .po-spin .pd-spinner { width: 34px; height: 34px; }
+.os-ipados .pd-poweroff.shutting .po-spin { display: flex; animation: ipados-fade-in .5s; }
+.os-ipados .pd-screenoff { background: #000; display: none; }
+.os-ipados .pd-screenoff.on { display: block; }
+.os-ipados .pd-night { background: rgba(255,140,30,.16); mix-blend-mode: multiply; pointer-events: none; transition: opacity .6s; opacity: 0; }
+.os-ipados .pd-dimmer { background: #000; pointer-events: none; opacity: 0; }
+
+/* ---------- HUD / 提示条 / 横幅 ---------- */
+.os-ipados .pd-hud { pointer-events: none; }
+.os-ipados .pd-hud .hud-vol { position: absolute; left: 2px; top: 80px; width: 12px; height: 150px; transform: translateX(-30px); opacity: 0; transition: transform .35s cubic-bezier(.3,1.2,.5,1), opacity .25s, width .3s cubic-bezier(.3,1.2,.5,1); pointer-events: none; touch-action: none; }
+.os-ipados .pd-hud .hud-vol.r { left: auto; right: 2px; transform: translateX(30px); }
+.os-ipados .pd-hud .hud-vol::before { content: ''; position: absolute; left: -2px; top: -6px; bottom: -6px; width: 34px; }
+.os-ipados .pd-hud .hud-vol.r::before { left: auto; right: -2px; }
+.os-ipados .pd-hud .hud-vol.on { transform: none; opacity: 1; pointer-events: auto; }
+.os-ipados .pd-hud .hud-vol.drag { width: 46px; }
+.os-ipados .pd-hud .vh-track { position: relative; width: 100%; height: 100%; border-radius: 999px; overflow: hidden; background: rgba(150,150,155,.45); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 2px 12px rgba(0,0,0,.18); cursor: ns-resize; }
+.os-ipados .pd-hud .vh-track i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: #fff; transform-origin: 50% 100%; transition: transform .12s ease-out; will-change: transform; }
+.os-ipados .pd-hud .hud-vol.drag .vh-track i { transition: none; }
+.os-ipados .pd-hud .vh-ic { position: absolute; left: 0; right: 0; bottom: 10px; height: 22px; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .2s; mix-blend-mode: difference; pointer-events: none; }
+.os-ipados .pd-hud .hud-vol.drag .vh-ic { opacity: 1; }
+.os-ipados .pd-toast { position: absolute; left: 50%; top: 40px; transform: translate(-50%, -16px); opacity: 0; display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 22px; background: rgba(250,250,250,.9); color: #000; font-size: 15px; font-weight: 500; box-shadow: 0 8px 30px rgba(0,0,0,.18); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); transition: opacity .25s, transform .3s; white-space: nowrap; }
+.os-ipados.pd-dark .pd-toast { background: rgba(44,44,46,.92); color: #fff; }
+.os-ipados .pd-toast.on { opacity: 1; transform: translate(-50%, 0); }
+.os-ipados .pd-banners { pointer-events: none; }
+.os-ipados .pd-banner { position: absolute; left: 50%; top: 8px; width: 420px; margin-left: -210px; display: flex; gap: 10px; padding: 12px 14px; border-radius: 22px; background: rgba(246,246,246,.88); -webkit-backdrop-filter: blur(30px) saturate(180%); backdrop-filter: blur(30px) saturate(180%); box-shadow: 0 10px 40px rgba(0,0,0,.2); color: #000; transform: translateY(-140%); transition: transform .45s cubic-bezier(.3,1.2,.5,1); pointer-events: auto; cursor: pointer; }
+.os-ipados.pd-dark .pd-banner { background: rgba(40,40,40,.9); color: #fff; }
+.os-ipados .pd-banner.on { transform: none; }
+.os-ipados .pd-banner .bn-body { flex: 1; min-width: 0; }
+.os-ipados .pd-banner .bn-top { display: flex; justify-content: space-between; font-size: 15px; }
+.os-ipados .pd-banner .bn-top span { font-size: 13px; opacity: .5; }
+.os-ipados .pd-banner .bn-text { font-size: 15px; line-height: 20px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+/* ---------- 手势区 ---------- */
+.os-ipados .pd-gesture-layer { pointer-events: none; }
+.os-ipados .pd-gesture-layer > * { pointer-events: auto; position: absolute; touch-action: none; }
+.os-ipados .pd-edge.ez-top-left { left: 0; top: 0; height: 10px; }
+.os-ipados .pd-edge.ez-top-right { right: 0; top: 0; height: 24px; }
+.os-ipados .pd-edge.ez-left { left: 0; top: 80px; bottom: 80px; width: 6px; }
+.os-ipados .pd-edge.ez-right { right: 0; top: 80px; bottom: 80px; width: 6px; }
+.os-ipados .pd-homebar-zone { left: 50%; width: 440px; margin-left: -220px; bottom: 0; height: 20px; cursor: grab; }
+.os-ipados .pd-homebar { left: 50%; width: 300px; margin-left: -150px; bottom: 8px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.88); pointer-events: none !important; transition: opacity .3s, background .3s; }
+.os-ipados .pd-homebar.hb-dark { background: rgba(0,0,0,.82); }
+.os-ipados .pd-homebar.hb-hide { opacity: 0; }
