@@ -1,129 +1,210 @@
-<!DOCTYPE html>
-<html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Nemurimouto</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-    <link rel="manifest" href="manifest.webmanifest">
-  </head>
-  <body>
-    <div id="unity-viewport">
-    <div id="unity-container">
-      <canvas id="unity-canvas" width=450 height=800 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nemurimouto · 离线典藏版</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+
+<!-- 18+ 入口 -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-icon">🌸</div>
+    <h1>Nemurimouto <span>离线典藏版</span></h1>
+    <p class="gate-sub">Offline Archive · Built from local game files</p>
+    <div class="gate-warn">
+      <strong>18+ 内容提示</strong>
+      <p>本页由本地游戏文件逆向提取而来，包含成人向的视觉内容与语音。请确认你已年满 18 周岁，并在所在地法律允许的范围内访问。</p>
+    </div>
+    <div class="gate-actions">
+      <button id="gateEnter" class="btn primary">我已满 18 岁，进入</button>
+      <button id="gateLeave" class="btn ghost">离开</button>
+    </div>
+    <p class="gate-foot">仅限个人学习、备份与离线欣赏 · 与原作者及 itch.io 无关</p>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">眠</div>
+    <div class="brand-text">
+      <h1>Nemurimouto</h1>
+      <p>离线典藏版 · v0.11c</p>
+    </div>
+  </div>
+  <nav id="nav" class="nav">
+    <button data-tab="live2d" class="active"><i>◕</i>Live2D 角色</button>
+    <button data-tab="cg"><i>✦</i>CG 画廊</button>
+    <button data-tab="bg"><i>▣</i>场景背景</button>
+    <button data-tab="audio"><i>♪</i>音乐 · 语音</button>
+    <button data-tab="about"><i>⌬</i>逆向笔记</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ Live2D ============ -->
+  <section id="tab-live2d" class="tab active">
+    <div class="live-layout">
+      <div class="stage-wrap">
+        <div id="stage" class="stage">
+          <canvas id="live-canvas"></canvas>
+          <div class="stage-glow"></div>
+          <div class="stage-loading" id="stageLoading">
+            <div class="spinner"></div><span>正在解析 moc3 与贴图…</span>
+          </div>
+          <div class="stage-info" id="stageInfo"></div>
+          <div class="stage-hint">移动鼠标 · 视线跟随　|　拖拽 · 平移　|　滚轮 · 缩放</div>
         </div>
       </div>
-      <div id="unity-warning"> </div>
+      <aside class="side-panel">
+        <div class="panel-block">
+          <h2><span>01</span>模型选择 <em>Live2D / moc3</em></h2>
+          <div id="modelGrid" class="model-grid"></div>
+        </div>
+        <div class="panel-block">
+          <h2><span>02</span>表情预设 <em>Parameter</em></h2>
+          <div id="exprChips" class="chips"></div>
+        </div>
+        <div class="panel-block">
+          <h2><span>03</span>舞台控制 <em>Stage</em></h2>
+          <div class="ctrl-row"><label>视线跟随</label><button id="tglFollow" class="switch on" aria-label="视线跟随"></button></div>
+          <div class="ctrl-row"><label>自动摇曳</label><button id="tglSway" class="switch" aria-label="自动摇曳"></button></div>
+          <div class="ctrl-row"><label>微动呼吸</label><button id="tglBreath" class="switch on" aria-label="微动呼吸"></button></div>
+          <div class="ctrl-slider">
+            <label>缩放 <b id="zoomVal">100%</b></label>
+            <input id="zoomSlider" type="range" min="40" max="260" value="100">
+          </div>
+          <button id="resetView" class="btn small">重置视图</button>
+        </div>
+      </aside>
     </div>
+  </section>
+
+  <!-- ============ CG ============ -->
+  <section id="tab-cg" class="tab">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">CG 画廊 <em id="cgCount"></em></h2>
+        <p class="section-sub">从 Addressables 资源包的 SpriteAtlas / Texture2D 中提取的 24 张 CG 与结局插画</p>
+      </div>
+      <div class="head-tools">
+        <label class="check"><input type="checkbox" id="cgBlur" checked><span>模糊预览（悬停或点开查看原图）</span></label>
+      </div>
     </div>
-    <script>
-      window.addEventListener("load", function () {
-        if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("ServiceWorker.js");
-        }
-      });
+    <div id="cgGrid" class="masonry blur-preview"></div>
+  </section>
 
-      var container = document.querySelector("#unity-container");
-      var canvas = document.querySelector("#unity-canvas");
-      var viewport = document.querySelector("#unity-viewport");
-      // Fullscreen the outer viewport: browsers force a fullscreen element to
-      // fill the display, but its child canvas can keep the aspect-ratio cap.
-      ["requestFullscreen", "webkitRequestFullscreen", "webkitRequestFullScreen"].forEach(function (method) {
-        if (typeof viewport[method] === "function") {
-          canvas[method] = function (options) { return viewport[method](options); };
-        }
-      });
-      var loadingBar = document.querySelector("#unity-loading-bar");
-      var progressBarFull = document.querySelector("#unity-progress-bar-full");
-      var warningBanner = document.querySelector("#unity-warning");
+  <!-- ============ BG ============ -->
+  <section id="tab-bg" class="tab">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">场景背景 <em id="bgCount"></em></h2>
+        <p class="section-sub">卧室、客厅、街道、公园…… 共 21 张场景插画</p>
+      </div>
+    </div>
+    <div id="bgGrid" class="masonry"></div>
+  </section>
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
-      function unityShowBanner(msg, type) {
-        function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
-        }
-        var div = document.createElement('div');
-        div.innerHTML = msg;
-        warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
-          }, 20000);
-        }
-        updateBannerVisibility();
-      }
+  <!-- ============ AUDIO ============ -->
+  <section id="tab-audio" class="tab">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">音乐 · 语音 <em id="audioCount"></em></h2>
+        <p class="section-sub">从 AudioClip 解码并转码的 296 段音频：BGM、事件语音与小游戏音效</p>
+      </div>
+      <div class="head-tools">
+        <input id="audioSearch" class="search" type="search" placeholder="搜索曲名 / 音效名…">
+      </div>
+    </div>
+    <div class="subtabs" id="audioTabs">
+      <button data-cat="bgm" class="active">BGM <span id="cntBgm"></span></button>
+      <button data-cat="voice">语音 <span id="cntVoice"></span></button>
+      <button data-cat="sfx">音效 <span id="cntSfx"></span></button>
+    </div>
+    <div id="audioList" class="audio-list"></div>
+  </section>
 
-      var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/web_c.loader.js";
-      var config = {
-        arguments: [],
-        dataUrl: buildUrl + "/web_c.data.unityweb",
-        frameworkUrl: buildUrl + "/web_c.framework.js.unityweb",
-        codeUrl: buildUrl + "/web_c.wasm.unityweb",
-        symbolsUrl: buildUrl + "/web_c.symbols.json.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "pachipoi",
-        productName: "Nemurimouto",
-        productVersion: "0.11c",
-        showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
-      };
+  <!-- ============ ABOUT ============ -->
+  <section id="tab-about" class="tab">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title">逆向笔记 <em>Reverse Notes</em></h2>
+        <p class="section-sub">这个离线网页是怎么从 APK + Windows 版两个文件里「拼」出来的</p>
+      </div>
+    </div>
+    <div class="about-grid">
+      <article class="about-card">
+        <h3>① 两套文件的配合</h3>
+        <p><b>win_c.zip（Windows / Mono）</b>：保留了可读的 <code>Assembly-CSharp.dll</code>、完整的 Addressables 资源目录以及最高质量的资源包，是主力提取源。</p>
+        <p><b>nemurimouto_v0.11c_android.apk（Android / ARM64 il2cpp）</b>：同一版本的另一套打包，用于对照确认资源清单（资源包名称、moc3 版本、贴图规格一致），并可在没有 PC 文件时提供同一批素材。</p>
+        <p>两者都是 Unity 6000.3.18f1 工程，资源以 Addressables bundle 形式存放在 <code>assets/aa/</code>（APK）与 <code>StreamingAssets/aa/StandaloneWindows64/</code>（PC）。</p>
+      </article>
+      <article class="about-card">
+        <h3>② Live2D 模型的拆解</h3>
+        <p>· <b>moc3</b>：并非独立文件，而是藏在模型 prefab 的 <code>CubismMoc._bytes</code> 字段里（2 MB 左右的字节数组），按原样导出为 <code>model.moc3</code>。</p>
+        <p>· <b>贴图</b>：模型 bundle 里的 4096×4096 BC7 Texture2D，经 UnityPy 解码为 RGBA，再转成带透明通道的 WebP。</p>
+        <p>· <b>贴图顺序</b>：逐一读取 <code>CubismRenderController._renderers</code> 中每个 <code>CubismRenderer._mainTexture</code> 指向的贴图名，再与 Cubism Core 给出的 <code>drawable.textureIndices</code> 对照，还原出 <code>model3.json</code> 里正确的 Textures 数组顺序。</p>
+        <p>· <b>运行时</b>：moc3 v4/v5 需要 Cubism Core 5（v5.0.0）+ pixi-live2d-display 0.4.0 的 Cubism 4 运行时来加载渲染。</p>
+      </article>
+      <article class="about-card">
+        <h3>③ CG / 背景 / 音频</h3>
+        <p>· <b>CG（24 张）</b>：优先导出完整的 Texture2D；只有图集的 bundle 则挑出基底 Sprite（全身合成图）从 4096 SpriteAtlas 中裁出。</p>
+        <p>· <b>背景（21 张）</b>：来自 <code>backgrounds*</code> 系列 bundle 的 Texture2D 或单张 Sprite。</p>
+        <p>· <b>音频（296 段）</b>：AudioClip 使用 UnityPy 的 vgmstream 解码为 WAV，再用 ffmpeg 转成 MP3（BGM 11 / 语音 170 / 音效 115）。</p>
+        <p>· <b>未做的事</b>：没有使用 itch.io 官方的 HTML5/WebGL 页面；也没有重写游戏主流程（工作、商店、剧情演出、H 互动等逻辑都还在原 DLL 里）。</p>
+      </article>
+      <article class="about-card">
+        <h3>④ 技术栈与声明</h3>
+        <p>UnityPy 1.25 · dnfile/ilspycmd（仅用于阅读代码辅助定位）· Live2D Cubism Core for Web 5.0.0 · pixi.js 6.5.10 · pixi-live2d-display 0.4.0 · 纯静态 HTML/CSS/JS，无任何联网请求。</p>
+        <p class="muted">本页面仅作为个人离线收藏与学习之用，所有角色、美术、音乐、语音版权归原作者 pachipoi 所有；请勿二次分发原始素材。若喜欢本作，请前往 itch.io 支持作者。</p>
+      </article>
+    </div>
+  </section>
+</main>
 
-      // By default Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+<!-- 音频播放器 -->
+<div id="player" class="player">
+  <div class="player-now">
+    <div class="disc" id="disc">♪</div>
+    <div class="player-meta">
+      <div id="pTitle">未播放</div>
+      <div id="pSub">从列表选择一首开始</div>
+    </div>
+  </div>
+  <div class="player-ctrl">
+    <button id="btnPrev" class="pbtn" title="上一首">⏮</button>
+    <button id="btnPlay" class="pbtn play" title="播放 / 暂停">▶</button>
+    <button id="btnNext" class="pbtn" title="下一首">⏭</button>
+  </div>
+  <div class="player-bar">
+    <span id="tCur">0:00</span>
+    <input id="seek" type="range" min="0" max="1000" value="0">
+    <span id="tDur">0:00</span>
+  </div>
+  <div class="player-vol">
+    <button id="btnLoop" class="pbtn small on" title="单曲循环">↻</button>
+    <span>🔊</span>
+    <input id="vol" type="range" min="0" max="100" value="90">
+  </div>
+</div>
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-        var meta = document.createElement('meta');
+<!-- 灯箱 -->
+<div id="lightbox" class="lightbox">
+  <button class="lb-close" id="lbClose">✕</button>
+  <button class="lb-arrow prev" id="lbPrev">‹</button>
+  <div class="lb-body">
+    <img id="lbImg" alt="">
+    <div class="lb-cap"><span id="lbTitle"></span><em id="lbMeta"></em></div>
+  </div>
+  <button class="lb-arrow next" id="lbNext">›</button>
+</div>
 
-		config.devicePixelRatio = Math.min(window.devicePixelRatio, 1.5);
-
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-		
-		unityShowBanner('WebGL build is not supported for Mobile Phones and you may run into various issues in your playthrough. <br>For best experience please download the APK instead. <br>32-bit devices and 32-bit OS are not supported. <br>iOS is not supported.', 'warning');
-
-      }
-
-
-      loadingBar.style.display = "block";
-
-      var script = document.createElement("script");
-      script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          progressBarFull.style.width = 100 * progress + "%";
-        }).then((unityInstance) => {
-          loadingBar.style.display = "none";
-        }).catch((message) => {
-          alert(message);
-        });
-      };
-      document.body.appendChild(script);
-    </script>
-  </body>
+<script src="vendor/live2dcubismcore.min.js"></script>
+<script src="vendor/pixi.min.js"></script>
+<script src="vendor/cubism4.min.js"></script>
+<script src="js/app.js"></script>
+</body>
 </html>
-<script defer src="https://static.itch.io/htmlgame.js" type="text/javascript"></script>

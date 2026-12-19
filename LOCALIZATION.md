@@ -517,6 +517,10 @@ No Location found for Key=<32位hex>
 3. 本地起服务后无头浏览器跑：无 4xx 资源（`/favicon.ico` 除外）、控制台无 `InvalidKeyException`/`No Location found for Key`；
 4. 手机浏览器不作为验收标准（官方不支持）。
 
+### 14.6 内容替换：离线典藏版（Nemurimouto_OfflineWeb_v0.11c）
+
+后来站点里的 `games/nemurimouto/` 已替换为用户提供的 `Nemurimouto_OfflineWeb_v0.11c.zip` 内容：不再使用 Unity WebGL 官方免费构建，而是从 APK/win_c.zip 提取素材重组的纯静态离线网页（Live2D 11 个模型、24 张 CG、21 张背景、296 段音频、无联网请求）。入口仍是 `games/nemurimouto/index.html`，通过静态 HTTP 访问；旧的 `cover-poster.jpg`/`cover-icon.png` 保留用于首页卡片。
+
 ## 15. itch.io Unity WebGL 未删减化（`bocchi-the-fakku-ex`）
 
 itch 页面（`pachipoi.itch.io/bocchi-the-fakku-ex`）只提供一份网页构建 `bocchi-the-fakku-ex_v1.0_webgl_censored`，但作者公开免费提供了未删减的 Windows zip 与 Android apk。对比后确认网页版**不是**用了打码贴图，而是运行时渲染遮罩，因此可以在网页构建上直接改开关得到未删减版。
