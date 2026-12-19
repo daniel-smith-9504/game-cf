@@ -1,42 +1,39 @@
-// Nemurimouto 独立站（全部在 Cloudflare）：Worker 负责转发 ——
-//   小文件（符合 Pages 上限：单文件 ≤25MiB、≤20000 个）→ Cloudflare Pages 项目 nemuri-game（nemuri-game.pages.dev）；
-//   大文件（Android 镜像 / 手机快照 / 数据盘 / APK）→ R2 存储桶 nemuri-assets（对象直接放在桶根）；
-//   /session 自检直接由 Worker 应答。
-const R2_PREFIX = "";
-const PAGES_ORIGIN = "https://nemuri-game.pages.dev";
-const BIG_BY_PATH = {
-  "/files/distros/android-25b3694716302df8.erofs": ["android-25b3694716302df8.erofs", "application/octet-stream"],
-  "/lineage/v6/1080/light/home.kwsnap.xz": ["set-1080-4cpus-home.kwsnap.xz", "application/x-xz"],
-  "/lineage/v6/1080/light/data.kwsparse.gz": ["set-1080-4cpus-data.kwsparse.gz", "application/gzip"],
-  "/apk/nemurimouto_v0.11c_android.apk.xz": ["nemurimouto_v0.11c_android.apk.xz", "application/x-xz"],
+var __defProp = Object.defineProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+
+// worker.js
+var PAGES_ORIGIN = "https://game-cf.pages.dev";
+var R2 = {
+  "games/BlackWuKong/Build/01Web.data.unityweb": "application/octet-stream",
+  "games/tickle-coco/Build/MY_TK_GAME_IN_WEB.data.unityweb": "application/octet-stream",
+  "games/liuxiaoyan-action/data.183205bc5c0cb42b.data": "application/octet-stream",
+  "games/pvz_perf/pvz-perf.data": "application/octet-stream",
+  "games/mUkdMZw0U2ejkJIW/Build/ToyPortraitChoices-20260930.data.unityweb": "application/octet-stream",
+  "games/mmyhcbbb/index.wasm": "application/wasm",
+  "games/bocchi-the-fakku-ex/Build/bocchi-the-fakku-ex_v1.0_webgl_censored.data.unityweb": "application/octet-stream",
+  "games/bocchi-the-fakku-ex/Build/bocchi-the-fakku-ex_v1.0_webgl_censored.wasm.unityweb": "application/octet-stream",
+  "games/pvz_perf/pvz-perf-webgl-wasm64.wasm.gz": "application/gzip",
+  "games/country-balls-world-war/Build/81538ec33d7f7011d64f5e305888f7a9.data": "application/octet-stream",
+  "games/perfect-landing-plane-pilot/Build/2de2d2a4182db5da62cf816c505d2b46.wasm.unityweb": "application/octet-stream",
+  "games/nemurimouto/web/Build/web_c.data.unityweb": "application/octet-stream",
+  "games/nemurimouto/web/Build/web_c.wasm.unityweb": "application/octet-stream",
+  "games/nemurimouto/web/StreamingAssets/aa/WebGL/gamecontent-sharedfonts_assets_all_16f139c75a3c3d37ab752dea45753aa3.bundle": "application/octet-stream"
 };
-const BIG_BY_KEY = {
-  distro: BIG_BY_PATH["/files/distros/android-25b3694716302df8.erofs"],
-  home: BIG_BY_PATH["/lineage/v6/1080/light/home.kwsnap.xz"],
-  data: BIG_BY_PATH["/lineage/v6/1080/light/data.kwsparse.gz"],
-  apk: BIG_BY_PATH["/apk/nemurimouto_v0.11c_android.apk.xz"],
-};
-const ISOLATION = {
+var ISOLATION = {
   "cross-origin-opener-policy": "same-origin",
   "cross-origin-embedder-policy": "require-corp",
-  "cross-origin-resource-policy": "same-origin",
+  "cross-origin-resource-policy": "same-origin"
 };
-
-function withHeaders(resp, extra) {
-  const h = new Headers(resp.headers);
-  for (const [k, v] of Object.entries(extra)) h.set(k, v);
-  return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers: h });
-}
-
 function parseRange(header, size) {
   if (!header) return null;
   const m = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
-  if (!m || (m[1] === "" && m[2] === "")) return null;
+  if (!m || m[1] === "" && m[2] === "") return null;
   let start, end;
   if (m[1] === "") {
     const n = Number(m[2]);
     if (!(n > 0)) return { invalid: true };
-    start = Math.max(0, size - n); end = size - 1;
+    start = Math.max(0, size - n);
+    end = size - 1;
   } else {
     start = Number(m[1]);
     end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
@@ -44,60 +41,57 @@ function parseRange(header, size) {
   if (!(start >= 0 && start <= end && start < size)) return { invalid: true };
   return { start, end };
 }
-
-async function serveBig(request, env, entry, dl) {
-  const [name, type] = entry;
-  const key = R2_PREFIX + name;
+__name(parseRange, "parseRange");
+async function serveR2(request, env, key, type, iso) {
   const base = {
     "content-type": type,
     "accept-ranges": "bytes",
-    "cache-control": "public, max-age=31536000, immutable",
-    "x-wasmdroid": "1",
+    "cache-control": "public, max-age=604800"
   };
-  if (dl) base["content-disposition"] = `attachment; filename="${name}"`;
+  if (key.startsWith("games/nemurimouto/")) base["x-wasmdroid"] = "1";
   const head = request.method === "HEAD";
-  if (head) {
-    const obj = await env.BUCKET.head(key);
-    if (!obj) return new Response("not found", { status: 404, headers: ISOLATION });
-    const h = { ...ISOLATION, ...base, "content-length": String(obj.size), etag: `"${obj.etag}"` };
-    return new Response(null, { status: 200, headers: h });
-  }
   const meta = await env.BUCKET.head(key);
-  if (!meta) return new Response("not found", { status: 404, headers: ISOLATION });
+  if (!meta) return new Response("not found", { status: 404, headers: { ...iso ? ISOLATION : {}, "content-type": "text/plain" } });
   const size = meta.size;
+  if (head) {
+    return new Response(null, {
+      status: 200,
+      headers: { ...iso ? ISOLATION : {}, ...base, "content-length": String(size), etag: `"${meta.etag}"` }
+    });
+  }
   const range = parseRange(request.headers.get("range"), size);
   if (range && range.invalid) {
-    return new Response(null, { status: 416, headers: { ...ISOLATION, ...base, "content-range": `bytes */${size}` } });
+    return new Response(null, { status: 416, headers: { ...iso ? ISOLATION : {}, ...base, "content-range": `bytes */${size}` } });
   }
   if (range) {
     const len = range.end - range.start + 1;
-    const obj = await env.BUCKET.get(key, { range: { offset: range.start, length: len } });
-    if (!obj) return new Response("not found", { status: 404, headers: ISOLATION });
-    return new Response(obj.body, {
+    const obj2 = await env.BUCKET.get(key, { range: { offset: range.start, length: len } });
+    if (!obj2) return new Response("not found", { status: 404, headers: { ...iso ? ISOLATION : {} } });
+    return new Response(obj2.body, {
       status: 206,
       headers: {
-        ...ISOLATION, ...base,
+        ...iso ? ISOLATION : {},
+        ...base,
         "content-range": `bytes ${range.start}-${range.end}/${size}`,
         "content-length": String(len),
-        etag: `"${obj.etag}"`,
-      },
+        etag: `"${obj2.etag}"`
+      }
     });
   }
   const obj = await env.BUCKET.get(key);
-  if (!obj) return new Response("not found", { status: 404, headers: ISOLATION });
+  if (!obj) return new Response("not found", { status: 404, headers: { ...iso ? ISOLATION : {} } });
   return new Response(obj.body, {
     status: 200,
-    headers: { ...ISOLATION, ...base, "content-length": String(size), etag: `"${obj.etag}"` },
+    headers: { ...iso ? ISOLATION : {}, ...base, "content-length": String(size), etag: `"${obj.etag}"` }
   });
 }
-
-export default {
+__name(serveR2, "serveR2");
+var worker_default = {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-
-    // wasmdroid 的启动自检（要求响应头 x-wasmdroid: 1）
-    if (path === "/session") {
+    const iso = path === "/games/nemurimouto" || path.startsWith("/games/nemurimouto/");
+    if (path === "/games/nemurimouto/session") {
       return new Response(JSON.stringify({ ok: true }), {
         status: 200,
         headers: {
@@ -105,32 +99,25 @@ export default {
           "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store",
           "x-wasmdroid": "1",
-          "set-cookie": "wd=ok; Path=/; SameSite=Lax",
-        },
+          "set-cookie": "wd=ok; Path=/; SameSite=Lax"
+        }
       });
     }
-
-    // 同源大文件接口 /api/nemuri/asset?f=distro|home|data|apk[&dl=1]
-    if (path === "/api/nemuri/asset") {
-      const f = url.searchParams.get("f");
-      const ent = BIG_BY_KEY[f];
-      if (!ent) return new Response(JSON.stringify({ error: "unknown file", allowed: Object.keys(BIG_BY_KEY) }), { status: 404, headers: { ...ISOLATION, "content-type": "application/json" } });
-      return serveBig(request, env, ent, !!url.searchParams.get("dl"));
+    const key = path.replace(/^\/+/, "");
+    if (Object.prototype.hasOwnProperty.call(R2, key)) {
+      return serveR2(request, env, key, R2[key], iso);
     }
-
-    // 固定路径的大文件 → R2
-    const big = BIG_BY_PATH[path];
-    if (big) return serveBig(request, env, big, false);
-
-    // 其余静态文件 → Cloudflare Pages（/lineage/v6/* 在 Pages 里位于 /w/lineage/v6/*；/w/index.html 归一到 /w/ 避免 308）
     let staticPath = path;
-    if (staticPath === "/w/index.html") staticPath = "/w/";
-    else if (staticPath.startsWith("/lineage/")) staticPath = "/w" + staticPath;
+    if (staticPath === "/games/nemurimouto/web/index.html") staticPath = "/games/nemurimouto/web/";
     const target = PAGES_ORIGIN + staticPath + url.search;
-    const pres = await fetch(target, { method: request.method === "HEAD" ? "HEAD" : "GET", headers: request.headers });
+    const method = request.method === "GET" || request.method === "HEAD" ? request.method : "GET";
+    const pres = await fetch(target, { method, headers: request.headers });
     const h = new Headers(pres.headers);
-    for (const [k, v] of Object.entries(ISOLATION)) h.set(k, v);
-    if (!h.has("cache-control")) h.set("cache-control", "public, max-age=600");
+    if (iso) for (const [k, v] of Object.entries(ISOLATION)) h.set(k, v);
     return new Response(pres.body, { status: pres.status, statusText: pres.statusText, headers: h });
-  },
+  }
 };
+export {
+  worker_default as default
+};
+//# sourceMappingURL=worker.js.map
