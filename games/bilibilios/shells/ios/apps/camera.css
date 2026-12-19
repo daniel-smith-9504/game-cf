@@ -1,0 +1,100 @@
+/* ===========================================================
+   iOS · 相机（iOS 18）—— 黑底、4:3 取景框、缩放胶囊、模式条、快门
+   =========================================================== */
+.os-ios .cam-app { background: #000; }
+.os-ios .cam { position: absolute; inset: 0; background: #000; color: #fff; overflow: hidden; user-select: none; -webkit-user-select: none; }
+.os-ios .cam-video { position: absolute; left: -10px; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+
+/* 取景框 */
+.os-ios .cam-vf { position: absolute; left: 0; right: 0; top: 100px; height: 524px; overflow: hidden; background: #0d0d0f; touch-action: none; cursor: crosshair;
+  transition: top .38s cubic-bezier(.32,.72,0,1), height .38s cubic-bezier(.32,.72,0,1); }
+.os-ios .cam-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.os-ios .cam-vf.cam-flipping { animation: ios-cam-flip .56s ease-in-out; }
+@keyframes ios-cam-flip { 0% { transform: none; filter: none; } 40% { transform: perspective(900px) rotateY(88deg) scale(.9); filter: blur(12px); } 41% { transform: perspective(900px) rotateY(-88deg) scale(.9); filter: blur(12px); } 100% { transform: none; filter: none; } }
+.os-ios .cam-gridl { display: none; }
+.os-ios .cam-blink { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+.os-ios .cam-blink.on { animation: ios-cam-blink .3s ease-out; }
+@keyframes ios-cam-blink { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+.os-ios .cam-white { position: absolute; inset: 0; z-index: 30; background: #fff; opacity: 0; pointer-events: none; }
+.os-ios .cam-white.on { animation: ios-cam-white .5s ease-out; }
+@keyframes ios-cam-white { 0% { opacity: 0; } 20% { opacity: .95; } 100% { opacity: 0; } }
+.os-ios .cam-focus { position: absolute; left: 50%; top: 50%; width: 74px; height: 74px; margin: -37px 0 0 -37px; border: 1.4px solid #ffd60a; opacity: 0; pointer-events: none; }
+.os-ios .cam-focus::before, .os-ios .cam-focus::after { content: ''; position: absolute; background: #ffd60a; }
+.os-ios .cam-focus::before { left: 50%; top: 0; width: 1.4px; height: 6px; }
+.os-ios .cam-focus::after { left: 0; top: 50%; width: 6px; height: 1.4px; }
+.os-ios .cam-focus.on { animation: ios-cam-focus 1.5s ease-out forwards; }
+@keyframes ios-cam-focus { 0% { opacity: 1; transform: scale(1.45); } 18% { transform: scale(1); } 30% { opacity: .55; } 40% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.os-ios .cam-count { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 132px; font-weight: 200; color: #fff; text-shadow: 0 2px 20px rgba(0,0,0,.4); pointer-events: none; font-variant-numeric: tabular-nums; opacity: 0; }
+.os-ios .cam-count.on { animation: ios-cam-count 1s ease-out; }
+@keyframes ios-cam-count { 0% { opacity: 0; transform: scale(1.3); } 20% { opacity: 1; transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 人像标签、全景引导 */
+.os-ios .cam-ptag { position: absolute; left: 0; right: 0; top: 14px; display: none; justify-content: center; pointer-events: none; }
+.os-ios .cam-ptag span { padding: 4px 9px; border-radius: 6px; background: #ffd60a; color: #000; font-size: 13px; font-weight: 600; }
+.os-ios .cam[data-mode="portrait"] .cam-ptag { display: flex; }
+.os-ios .cam-pano { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: none; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; --cam-p: 0; }
+.os-ios .cam[data-mode="pano"] .cam-pano { display: flex; }
+.os-ios .cam-pano-band { position: relative; width: 84%; height: 64px; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.18); overflow: hidden; }
+.os-ios .cam-pano-band i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--cam-p) * 100%); background: rgba(255,255,255,.18); }
+.os-ios .cam-pano em { position: absolute; left: calc(8% + var(--cam-p) * 84% - 12px); top: 20px; width: 0; height: 0; border-top: 12px solid transparent; border-bottom: 12px solid transparent; border-left: 22px solid #fff; filter: drop-shadow(0 1px 4px rgba(0,0,0,.4)); }
+.os-ios .cam-pano span { margin-top: 2px; padding: 3px 9px; border-radius: 6px; background: rgba(0,0,0,.45); font-size: 13px; font-weight: 500; }
+.os-ios .cam-panning .cam-pano span { opacity: 0; }
+
+/* 缩放胶囊 */
+.os-ios .cam-zoom { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 24px; background: rgba(0,0,0,.32); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.os-ios .cam-zoom button { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.os-ios .cam-zoom span { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(28,28,30,.62); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: -.3px; transition: all .2s; font-variant-numeric: tabular-nums; }
+.os-ios .cam-zoom button.on span { width: 38px; height: 38px; color: #ffd60a; font-size: 13px; }
+
+/* 顶栏 */
+.os-ios .cam-top { position: absolute; left: 0; right: 0; top: calc(var(--ios-sat) + 4px); height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; z-index: 6; }
+.os-ios .cam-tb { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.14); cursor: pointer; transition: background .2s, transform .2s; }
+.os-ios .cam-tb:active { transform: scale(.9); }
+.os-ios .cam-flash.yl { background: #ffd60a; }
+.os-ios .cam-chev { position: absolute; left: 50%; margin-left: -17px; background: transparent; }
+.os-ios .cam-chev svg { transition: transform .3s; }
+.os-ios .cam-chev.open svg { transform: rotate(180deg); }
+.os-ios .cam-live { background: transparent; }
+.os-ios .cam-rec { position: absolute; left: 50%; transform: translateX(-50%); display: none; }
+.os-ios .cam-rec span { display: block; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; padding: 3px 8px; border-radius: 6px; transition: background .2s; }
+.os-ios .cam-isvideo .cam-rec { display: block; }
+.os-ios .cam-isvideo .cam-chev { display: none; }
+.os-ios .cam-recording .cam-rec span { background: #ff3b30; }
+.os-ios .cam-recording .cam-flash, .os-ios .cam-recording .cam-live { opacity: 0; pointer-events: none; }
+.os-ios .cam-pill { position: absolute; left: 50%; top: calc(var(--ios-sat) + 52px); z-index: 7; transform: translate(-50%, -6px); padding: 4px 10px; border-radius: 12px; background: rgba(0,0,0,.55); color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.os-ios .cam-pill.on { opacity: 1; transform: translate(-50%, 0); }
+.os-ios .cam-pill.yl { background: #ffd60a; color: #000; }
+
+/* 底部：模式条 / 选项条 / 快门行 */
+.os-ios .cam-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--ios-sab) + 138px); z-index: 5; }
+.os-ios .cam-overlay .cam-bottom::before { content: ''; position: absolute; inset: -24px 0 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.5) 30%, rgba(0,0,0,.6)); pointer-events: none; }
+.os-ios .cam-modes { position: absolute; left: 0; right: 0; top: 0; height: 36px; overflow: hidden; touch-action: none; }
+.os-ios .cam-modes-in { position: absolute; left: 50%; top: 0; height: 36px; display: flex; align-items: center; gap: 22px; white-space: nowrap; transition: transform .38s cubic-bezier(.3,1.05,.5,1); }
+.os-ios .cam-modes button { font-size: 14px; font-weight: 600; letter-spacing: .6px; color: rgba(255,255,255,.92); cursor: pointer; transition: color .2s; }
+.os-ios .cam-modes button.on { color: #ffd60a; }
+.os-ios .cam-opts { position: absolute; left: 0; right: 0; top: -4px; height: 44px; display: none; align-items: center; justify-content: space-around; padding: 0 10px; }
+.os-ios .cam-optson .cam-modes { visibility: hidden; }
+.os-ios .cam-optson .cam-opts { display: flex; }
+.os-ios .cam-ob { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.13); color: #fff; cursor: pointer; }
+.os-ios .cam-ob.yl { color: #ffd60a; }
+.os-ios .cam-ob b, .os-ios .cam-ch-back b { font-size: 12px; font-weight: 700; }
+.os-ios .cam-ch { width: 100%; }
+.os-ios .cam-ch-in { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; width: max-content; }
+.os-ios .cam-ch-in button { height: 30px; padding: 0 12px; border-radius: 15px; font-size: 14px; font-weight: 600; color: #fff; background: rgba(255,255,255,.13); cursor: pointer; white-space: nowrap; }
+.os-ios .cam-ch-in button.on { background: #ffd60a; color: #000; }
+.os-ios .cam-ch-in .cam-ch-back { width: 30px; padding: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.22); }
+.os-ios .cam-row { position: absolute; left: 0; right: 0; bottom: calc(var(--ios-sab) + 10px); height: 88px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+.os-ios .cam-thumb { width: 50px; height: 50px; border-radius: 9px; overflow: hidden; background: #1c1c1e; cursor: pointer; transition: opacity .2s, transform .2s; }
+.os-ios .cam-thumb:active { transform: scale(.92); }
+.os-ios .cam-thumb i { display: block; width: 100%; height: 100%; background: center / cover no-repeat; }
+.os-ios .cam-shutter { width: 80px; height: 80px; border-radius: 50%; box-shadow: inset 0 0 0 4.5px #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+.os-ios .cam-shutter i { width: 64px; height: 64px; border-radius: 32px; background: #fff; transition: transform .14s, width .3s cubic-bezier(.3,1.2,.5,1), height .3s cubic-bezier(.3,1.2,.5,1), border-radius .3s, background .3s; }
+.os-ios .cam-shutter:active i { transform: scale(.86); }
+.os-ios .cam-isvideo .cam-shutter i { width: 62px; height: 62px; background: #ff3b30; }
+.os-ios .cam-recording .cam-shutter i, .os-ios .cam-panning .cam-shutter i { width: 30px; height: 30px; border-radius: 7px; }
+.os-ios .cam-panning .cam-shutter i { background: #fff; }
+.os-ios .cam-flip { width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.14); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .2s, transform .3s; }
+.os-ios .cam-flip:active { transform: rotate(-30deg) scale(.94); }
+.os-ios .cam-recording .cam-thumb, .os-ios .cam-recording .cam-flip, .os-ios .cam-recording .cam-modes,
+.os-ios .cam-panning .cam-thumb, .os-ios .cam-panning .cam-flip, .os-ios .cam-panning .cam-modes, .os-ios .cam-panning .cam-top { opacity: 0; pointer-events: none; }
+.os-ios .cam-fly { position: absolute; z-index: 20; background: center / cover no-repeat; transform-origin: 50% 50%; pointer-events: none; box-shadow: 0 0 0 .5px rgba(255,255,255,.2); }

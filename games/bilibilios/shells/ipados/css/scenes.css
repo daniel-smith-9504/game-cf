@@ -1,0 +1,81 @@
+/* ===========================================================
+   iPadOS · scenes.css —— App 场景：全屏/分屏/侧拉/台前调度窗口、"…"多任务按钮、分隔条、侧拉把手、台前调度最近使用条、App 切换器
+   =========================================================== */
+.os-ipados .pd-apps { pointer-events: none; }
+.os-ipados .pd-apps.apps-on, .os-ipados .pd-apps .pd-app.app-visible { pointer-events: auto; }
+.os-ipados .pd-apps.apps-on { pointer-events: none; }
+.os-ipados .pd-app { position: absolute; display: none; overflow: hidden; background: var(--ipados-app-bg, var(--ipados-bg)); color: var(--ipados-label); contain: layout paint; }
+.os-ipados .pd-app.app-visible { display: block; }
+.os-ipados .pd-app .pd-app-view { position: absolute; inset: 0; overflow: hidden; }
+.os-ipados .pd-app.m-full { border-radius: 0; }
+.os-ipados .pd-app.m-split { border-radius: 10px; }
+.os-ipados .pd-app.m-split.at-top { border-radius: 0 0 10px 10px; }
+.os-ipados .pd-app.m-slide { border-radius: 18px; box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 20px 60px rgba(0,0,0,.3); }
+.os-ipados .pd-app.m-stage { border-radius: 14px; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 18px 50px rgba(0,0,0,.28); }
+.os-ipados .pd-app.in-switcher { box-shadow: 0 10px 40px rgba(0,0,0,.25); pointer-events: none !important; }
+.os-ipados .pd-app.pd-parked { box-shadow: 0 10px 40px rgba(0,0,0,.35); cursor: pointer; }
+.os-ipados .pd-app.pd-parked .pd-app-view { pointer-events: none; }
+.os-ipados .pd-app-crash { padding: 120px 40px; text-align: center; font-size: 20px; color: var(--ipados-label2); }
+
+/* 图标遮盖（打开/关闭动画） */
+.os-ipados .pd-app .pd-app-cover { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 30; background: #fff; display: flex; align-items: center; justify-content: center; }
+.os-ipados .pd-app .pd-app-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+/* "…" 多任务按钮 */
+.os-ipados .pd-app .pd-app-mt { position: absolute; left: 50%; top: 0; width: 86px; margin-left: -43px; height: 22px; z-index: 25; display: flex; justify-content: center; align-items: flex-start; touch-action: none; }
+.os-ipados .pd-app .mt-dots { margin-top: 6px; height: 10px; padding: 2px 6px; display: flex; gap: 4px; align-items: center; cursor: pointer; border-radius: 6px; }
+.os-ipados .pd-app .mt-dots i { width: 5px; height: 5px; border-radius: 50%; background: rgba(0,0,0,.32); }
+.os-ipados.pd-dark .pd-app .mt-dots i, .os-ipados .pd-app.mt-light .mt-dots i { background: rgba(255,255,255,.5); }
+.os-ipados .pd-app .mt-dots:hover i { background: rgba(0,0,0,.55); }
+.os-ipados.pd-dark .pd-app .mt-dots:hover i { background: rgba(255,255,255,.8); }
+.os-ipados .pd-apps.mt-off .pd-app-mt { display: none; }
+.os-ipados .pd-app.m-full .pd-app-mt .mt-dots { margin-top: 7px; }
+.os-ipados .pd-app.in-switcher .pd-app-mt, .os-ipados .pd-app.pd-parked .pd-app-mt { visibility: hidden; }
+
+/* 台前调度：顶部拖动条、右下角缩放 */
+.os-ipados .pd-app .pd-app-grab { position: absolute; left: 0; right: 0; top: 0; height: 14px; z-index: 24; display: none; cursor: grab; touch-action: none; }
+.os-ipados .pd-app.m-stage .pd-app-grab, .os-ipados .pd-app.m-slide .pd-app-grab { display: block; }
+.os-ipados .pd-app.m-slide .pd-app-grab { height: 10px; }
+.os-ipados .pd-app .pd-app-rs { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; z-index: 26; display: none; cursor: nwse-resize; touch-action: none; }
+.os-ipados .pd-app.m-stage .pd-app-rs { display: block; }
+.os-ipados .pd-app .pd-app-rs::after { content: ''; position: absolute; right: 5px; bottom: 5px; width: 16px; height: 16px; border-right: 4px solid rgba(0,0,0,.28); border-bottom: 4px solid rgba(0,0,0,.28); border-bottom-right-radius: 12px; }
+.os-ipados.pd-dark .pd-app .pd-app-rs::after { border-color: rgba(255,255,255,.4); }
+
+/* 侧拉底部横条 */
+.os-ipados .pd-app .pd-app-slidebar { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; z-index: 25; display: none; justify-content: center; align-items: center; cursor: grab; touch-action: none; }
+.os-ipados .pd-app.m-slide .pd-app-slidebar { display: flex; }
+.os-ipados .pd-app .pd-app-slidebar i { width: 120px; height: 5px; border-radius: 3px; background: rgba(0,0,0,.6); }
+.os-ipados.pd-dark .pd-app .pd-app-slidebar i { background: rgba(255,255,255,.7); }
+
+/* 分屏分隔条 */
+.os-ipados .pd-divider { position: absolute; top: 0; bottom: 0; background: #000; z-index: 12; pointer-events: auto; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center; }
+.os-ipados .pd-divider i { width: 4px; height: 36px; border-radius: 2px; background: #8e8e93; transition: height .2s, background .2s; }
+.os-ipados .pd-divider.dragging i, .os-ipados .pd-divider:hover i { background: #d1d1d6; height: 48px; }
+
+/* 侧拉隐藏时的边缘小把手 */
+.os-ipados .pd-picker { pointer-events: none; }
+.os-ipados .pd-slide-tab { position: absolute; right: 0; top: 50%; width: 8px; height: 76px; margin-top: -38px; border-radius: 6px 0 0 6px; background: rgba(120,120,128,.6); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); pointer-events: auto; cursor: pointer; }
+.os-ipados .pd-slide-tab.left { left: 0; right: auto; border-radius: 0 6px 6px 0; }
+
+/* 台前调度最近使用条 */
+.os-ipados .pd-strip { pointer-events: none; }
+.os-ipados .pd-strip .st-slot { position: absolute; left: 8px; width: 100px; pointer-events: auto; cursor: pointer; border-radius: 12px; }
+.os-ipados .pd-strip .st-slot:hover { background: rgba(255,255,255,.1); }
+.os-ipados .pd-strip .st-icons { position: absolute; left: 8px; bottom: -6px; display: flex; gap: 2px; z-index: 3; filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+
+/* ---------- App 切换器 ---------- */
+.os-ipados .pd-swbg { display: none; }
+.os-ipados .pd-swbg.on { display: block; }
+.os-ipados .pd-swbg .sw-wall { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(30px) brightness(.72) saturate(1.2); }
+.os-ipados .pd-switcher { display: none; }
+.os-ipados .pd-switcher.on { display: block; }
+.os-ipados .pd-switcher .sw-cards { position: absolute; inset: 0; }
+.os-ipados .pd-switcher .sw-card { position: absolute; }
+.os-ipados .pd-switcher .sw-hit { position: absolute; inset: 0; cursor: pointer; border-radius: 14px; }
+.os-ipados .pd-switcher .sw-label { position: absolute; left: 0; bottom: calc(100% + 10px); display: flex; gap: 14px; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.os-ipados .pd-switcher .sw-label span { display: flex; align-items: center; gap: 8px; }
+.os-ipados .pd-switcher .sw-empty { position: absolute; left: 0; right: 0; top: 50%; text-align: center; color: rgba(255,255,255,.8); font-size: 17px; }
+/* 拖动分屏分隔条：两边 App 盖上图标，内容跳过渲染（content-visibility），松手后再按新尺寸排版 */
+.os-ipados .pd-apps.pd-divdrag .pd-app.m-split > .pd-app-view { content-visibility: hidden; }
+.os-ipados .pd-apps.pd-divdrag .pd-app.m-split > .pd-app-cover { opacity: 1; background: var(--ipados-bg2, #e9e9ee); }
+.os-ipados .pd-apps.pd-divdrag .pd-app.m-split > .pd-app-cover img { width: 96px; height: 96px; border-radius: 22%; object-fit: contain; }

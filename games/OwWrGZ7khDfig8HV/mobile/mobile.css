@@ -1,0 +1,1291 @@
+@font-face {
+  /* Anton is an OFL-licensed Impact-like face bundled for offline Android use. */
+  font-family: "Ball Impact";
+  src: url("../src/assets/fonts/anton-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Ball Impact";
+  src: url("../src/assets/fonts/anton-regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --mobile-safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --mobile-safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --mobile-safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --mobile-safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+html,
+body {
+  min-height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  /* 12px / 100vh fallbacks keep the layout sane on WebViews older than
+     Chromium 79 (no min()/max()) and 108 (no dvh), such as an un-updated
+     Xiaomi Mi 9 on Android 9. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 12px;
+  padding:
+    max(12px, var(--mobile-safe-top))
+    max(12px, var(--mobile-safe-right))
+    max(12px, var(--mobile-safe-bottom))
+    max(12px, var(--mobile-safe-left));
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  width: min(100%, 480px);
+  min-height: calc(100vh - 24px - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+  min-height: calc(
+    100dvh - 24px - var(--mobile-safe-top) - var(--mobile-safe-bottom)
+  );
+}
+
+button,
+.ball-card,
+.team-slot {
+  min-height: 44px;
+}
+
+#selectScreen {
+  position: relative;
+  gap: 10px;
+  --roster-toolbar-height: 56px;
+}
+
+#selectScreen .selection-title {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 48px;
+  font-size: 32px;
+}
+
+.mobile-battle-settings {
+  width: 100%;
+  border-block: 1px solid #4b4b4b;
+}
+
+.mobile-battle-settings > summary,
+.mobile-ball-detail-header {
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mobile-battle-settings > summary::-webkit-details-marker,
+.mobile-ball-detail-header::-webkit-details-marker { display: none; }
+
+.mobile-battle-settings > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  font-size: 14px;
+}
+
+.mobile-battle-settings > summary span {
+  margin-left: auto;
+  color: #aaa;
+  font-size: 11px;
+}
+
+.mobile-battle-settings > summary::after,
+.mobile-ball-detail-header::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 4px;
+  border: solid var(--yellow);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.mobile-battle-settings[open] > summary::after,
+.mobile-ball-detail[open] > summary::after { transform: rotate(225deg); }
+
+#mobileArenaSizeControl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  color: #ddd;
+  font-size: 13px;
+}
+
+#mobileArenaSize {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #555;
+  border-radius: 0;
+  background: #080808;
+  color: var(--fg);
+  font: inherit;
+}
+
+.mode-selector {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid #4b4b4b;
+  background: #4b4b4b;
+}
+
+.mobile-team-glow-toggle {
+  width: 100%;
+  max-width: 320px;
+  min-height: 54px;
+  padding: 10px;
+  border: 1px solid #4b4b4b;
+  background: #0a0a0a;
+  text-align: left;
+}
+
+.mode-selector button {
+  min-height: 44px;
+  border-right: 0;
+}
+
+.team-slot-row {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+
+.slot-clear,
+.count-button {
+  width: 44px;
+  min-height: 44px;
+}
+
+.select-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ball-card {
+  min-width: 0;
+  min-height: 80px;
+  padding: 8px 4px;
+  gap: 6px;
+}
+
+.ball-card[hidden] {
+  display: none;
+}
+
+.ball-card .ball-preview {
+  width: 24px;
+  height: 24px;
+  box-shadow:
+    3px 0 0 var(--ball-color),
+    -3px 0 0 var(--ball-color),
+    0 3px 0 var(--ball-color),
+    0 -3px 0 var(--ball-color);
+}
+
+.ball-card .name {
+  width: 100%;
+  min-height: 28px;
+  max-height: 28px;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ball-card .meta {
+  display: none;
+}
+
+.mobile-selection-panel {
+  position: sticky;
+  top: 8px;
+  top: max(8px, var(--mobile-safe-top));
+  z-index: 4;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid #4b4b4b;
+  background: #050505;
+  box-shadow: 0 4px 0 #000;
+}
+
+#selectScreen .mobile-selection-panel {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 4px;
+}
+
+#selectStartBtn {
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  box-shadow: none;
+  font-size: 14px;
+}
+
+.mobile-ball-search-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-ball-search {
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 2px solid #555;
+  border-radius: 0;
+  outline: 0;
+  background: #000;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.mobile-ball-search:focus {
+  border-color: var(--yellow);
+}
+
+.mobile-ball-search::placeholder {
+  color: #707070;
+  opacity: 1;
+}
+
+.mobile-roster-filter {
+  min-width: 0;
+  max-width: 94px;
+  height: 44px;
+  border: 1px solid #555;
+  border-radius: 0;
+  background: #000;
+  color: #ddd;
+  font: inherit;
+  font-size: 11px;
+}
+.mobile-roster-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  gap: 4px;
+  width: 100%;
+  align-items: start;
+}
+.mobile-alphabet {
+  position: sticky;
+  top: 270px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 285px);
+  overflow-y: auto;
+  border: 1px solid #383838;
+  background: #080808;
+}
+#selectScreen .mobile-alphabet {
+  top: 72px;
+  top: calc(max(8px, var(--mobile-safe-top)) + var(--roster-toolbar-height) + 6px);
+  max-height: calc(100vh - 92px);
+  max-height: calc(100vh - var(--mobile-safe-top) - var(--roster-toolbar-height) - var(--mobile-safe-bottom) - 20px);
+}
+.mobile-alphabet button {
+  flex: 0 0 26px;
+  min-height: 26px;
+  width: 30px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--yellow);
+  font: bold 13px monospace;
+}
+.mobile-alphabet button:active { background: #444; }
+.manual-hint { color: #aaa; font-size: 11px; line-height: 1.7; }
+.manual-opponent-detail {
+  min-height: 64px;
+  max-height: 88px;
+  overflow-y: auto;
+  white-space: pre-line;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #ccc;
+}
+.manual-controls {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 14px 22px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.manual-controls[hidden] { display: none; }
+.manual-stick {
+  position: relative;
+  width: 106px;
+  height: 106px;
+  border: 2px solid #555;
+  border-radius: 50%;
+  background: #101010;
+  touch-action: none;
+}
+.manual-stick-knob {
+  position: absolute;
+  top: 33px;
+  left: 33px;
+  width: 36px;
+  height: 36px;
+  border: 2px solid #049381;
+  border-radius: 50%;
+  background: #1c3e37;
+  pointer-events: none;
+}
+.manual-stick[data-stick="aim"] .manual-stick-knob { border-color: var(--yellow); background: #443d1a; }
+.manual-stick-label {
+  position: absolute;
+  top: 112px;
+  width: 100%;
+  text-align: center;
+  color: #aaa;
+  font-size: 10px;
+  pointer-events: none;
+}
+.manual-battle #mobileJudgeBtn { display: none; }
+.manual-battle #battleActions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.mobile-ball-detail {
+  min-width: 0;
+  width: 100%;
+  padding: 0 8px;
+  border: 1px solid #383838;
+  background: #000;
+}
+
+.mobile-ball-detail-header {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto 14px;
+  align-items: center;
+  gap: 8px;
+}
+
+.mobile-ball-detail-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--detail-ball-color, #333);
+  box-shadow:
+    3px 0 0 var(--detail-ball-color, #333),
+    -3px 0 0 var(--detail-ball-color, #333);
+}
+
+.mobile-ball-detail-identity {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.mobile-ball-detail-name,
+.mobile-ball-detail-english {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mobile-ball-detail-name {
+  color: var(--detail-ball-color, #fff);
+  font-size: 14px;
+}
+
+.mobile-ball-detail-english {
+  color: #8f8f8f;
+  font-size: 10px;
+}
+
+.mobile-current-slot {
+  min-width: 0;
+  color: var(--yellow);
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mobile-ball-detail-stats {
+  display: flex;
+  gap: 14px;
+  color: #d7d7d7;
+  font-size: 10px;
+}
+
+.mobile-ball-detail-description {
+  min-width: 0;
+  margin: 6px 0 8px;
+  color: #aaa;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.mobile-empty-results {
+  width: 100%;
+  min-height: 80px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border: 1px dashed #4b4b4b;
+  color: #8f8f8f;
+  font-size: 11px;
+}
+.mobile-empty-results[hidden] { display: none; }
+
+@media (max-height: 600px) {
+  .manual-battle #battleScreen { gap: 8px; }
+  .manual-battle .vs-title { font-size: 20px; }
+  .manual-battle .battle-wrap { gap: 6px; }
+  .manual-battle .canvas-shell {
+    --arena-size: 120px;
+    --arena-size: min(100%, max(100px, calc(100vh - 230px)), 420px);
+  }
+  .manual-battle .manual-controls { max-width: 300px; padding: 2px 12px 20px; }
+  .manual-battle .manual-stick { width: 64px; height: 64px; }
+  .manual-battle .manual-stick-knob { top: 12px; left: 12px; }
+  .manual-battle .manual-stick-label { top: 68px; }
+}
+
+#battleActions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+#fightStartBtn {
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+#restartBtn,
+#backBtn {
+  display: none !important;
+}
+
+.mobile-battle-control {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 4px;
+  font-size: 11px;
+}
+
+.mobile-battle-ended #battleActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Keep the outcome actions beside the result even with long reserve lists. */
+.mobile-battle-ended #modeStatus { order: 1; }
+
+.mobile-battle-ended #mobilePauseBtn,
+.mobile-battle-ended #mobileSpeedBtn,
+.mobile-battle-ended #mobileJudgeBtn,
+.mobile-battle-ended .manual-controls {
+  display: none;
+}
+
+.mobile-battle-ended #mobileRestartBtn,
+.mobile-battle-ended #mobileExitBtn {
+  font-size: 14px;
+}
+
+.mobile-battle-ended #mobileRestartBtn {
+  border-color: var(--gold);
+}
+
+.mobile-battle-control-icon {
+  width: 14px;
+  color: var(--yellow);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.mobile-battle-control:hover:not(:disabled) .mobile-battle-control-icon,
+.mobile-battle-control:focus-visible:not(:disabled) .mobile-battle-control-icon,
+.mobile-battle-control:active:not(:disabled) .mobile-battle-control-icon {
+  color: #000;
+}
+
+/* 不可用时整颗按钮（含黄色图标）一起变灰：直接判定有 90 秒锁定期，
+   光靠 .pixel-button:disabled 的文字变灰还不够明显。 */
+.mobile-battle-control:disabled .mobile-battle-control-icon {
+  color: #515151;
+}
+
+.battle-wrap {
+  width: 100%;
+}
+
+.mode-status {
+  width: 100%;
+  gap: 8px;
+}
+
+.mode-status-team {
+  padding: 6px;
+}
+
+.mode-status-team-title {
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.mode-status-slot {
+  min-height: 38px;
+  padding: 4px 5px;
+}
+
+#coopSwitchControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.coop-switch-heading {
+  grid-column: 1 / -1;
+}
+
+.coop-switch-button {
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 8px;
+}
+
+.coop-switch-name {
+  color: #fff;
+  font-size: 11px;
+}
+
+.coop-switch-button.active .coop-switch-hp::after {
+  content: " · 当前上场";
+  color: var(--yellow);
+}
+
+/* 62vmin keeps the arena usable on engines without min()/max() (Chromium
+   older than 79); the viewport formula takes over when supported. The
+   WebView is fullscreen, so vh matches dvh there. */
+.canvas-shell,
+.canvas-shell.boss-arena,
+.canvas-shell.zombie-arena,
+.canvas-shell.hell-arena {
+  --arena-size: 62vmin;
+}
+
+@supports (width: min(1px, 1px)) {
+  .canvas-shell,
+  .canvas-shell.boss-arena,
+  .canvas-shell.zombie-arena,
+  .canvas-shell.hell-arena {
+    --arena-size: min(100%, max(180px, calc(100vh - 190px)), 420px);
+  }
+}
+
+canvas {
+  touch-action: none;
+}
+
+/* clamp() needs Chromium 79; the vw fallback keeps both titles readable on
+   older system WebViews. */
+.title {
+  font-size: 12vw;
+  font-size: clamp(34px, 12vw, 58px);
+}
+
+.vs-title {
+  font-size: 8vw;
+  font-size: clamp(20px, 8vw, 32px);
+}
+
+@media (hover: none) {
+  .pixel-button:hover:not(:disabled) {
+    background: #050505;
+    color: var(--fg);
+    transform: none;
+    box-shadow: 4px 4px 0 #3d3d3d;
+  }
+
+  .rig-controls .pixel-button:hover:not(:disabled) .control-icon {
+    filter: invert(1);
+  }
+
+  .rig-controls .pixel-button:active:not(:disabled) .control-icon {
+    filter: none;
+  }
+
+  .pixel-button:active:not(:disabled) {
+    background: var(--fg);
+    color: var(--bg);
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #3d3d3d;
+  }
+
+  .mobile-battle-control:hover:not(:disabled) .mobile-battle-control-icon {
+    color: var(--yellow);
+  }
+
+  .mobile-battle-control:active:not(:disabled) .mobile-battle-control-icon {
+    color: #000;
+  }
+}
+
+@media (max-width: 360px) {
+  .team-slot-row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+  }
+
+  .slot-clear,
+  .count-button {
+    width: 40px;
+  }
+
+  .ball-card .name {
+    font-size: 10px;
+  }
+
+  .mobile-ball-detail-header {
+    grid-template-columns: 24px minmax(0, 1fr) auto 14px;
+    gap: 6px;
+  }
+}
+
+/* Tournament mode */
+
+#tournamentMenuBtn {
+  min-height: 42px;
+}
+
+.tournament-screen {
+  align-content: start;
+  justify-items: stretch;
+  gap: 12px;
+}
+
+.tournament-header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.mobile-select-back,
+.tournament-back-button,
+.minigame-back-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.tournament-title-wrap {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.tournament-mode-picker {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-block: 1px solid #383838;
+}
+
+.tournament-mode-picker-title {
+  margin: 0;
+  color: var(--fg);
+  font-size: 13px;
+}
+
+.tournament-mode-picker-hint {
+  margin: 0;
+  color: #8f8f8f;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.tournament-mode-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tournament-mode-option {
+  min-width: 0;
+  min-height: 78px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border-color: #4b4b4b;
+  text-align: center;
+  box-shadow: none;
+}
+
+.tournament-mode-option-label {
+  color: #ddd;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.tournament-mode-option-description {
+  color: #888;
+  font-size: 9px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tournament-mode-option.selected {
+  border-color: var(--yellow);
+  background: #151515;
+  box-shadow: inset 0 -2px var(--yellow);
+}
+
+.tournament-mode-option.selected .tournament-mode-option-label {
+  color: var(--yellow);
+}
+
+.tournament-mode-confirm {
+  width: 100%;
+  min-height: 44px;
+}
+
+.tournament-elite-filter {
+  padding: 8px;
+  border: 1px solid #4b4b4b;
+  background: #0a0a0a;
+}
+
+.tournament-setup-group {
+  display: grid;
+  gap: 6px;
+}
+
+.tournament-player-toggle {
+  padding: 8px;
+  border: 1px solid #4b4b4b;
+  background: #0a0a0a;
+}
+
+.tournament-player-picker {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tournament-player-picker[hidden] {
+  display: none;
+}
+
+.tournament-player-search {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 2px solid #4b4b4b;
+  border-radius: 0;
+  background: #0a0a0a;
+  color: var(--fg);
+  font: inherit;
+  font-size: 16px;
+}
+
+.tournament-player-search:focus {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.tournament-player-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tournament-player-remove {
+  min-height: 44px;
+  padding: 8px;
+  font-size: 11px;
+  border-color: var(--yellow);
+}
+
+.tournament-player-roster {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+
+.tournament-player-option {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px;
+  text-align: left;
+  box-shadow: none;
+}
+
+.tournament-player-option[aria-pressed="true"] {
+  border-color: var(--yellow);
+  background: #171703;
+}
+
+.tournament-player-option:disabled {
+  opacity: 0.4;
+}
+
+.tournament-player-badge {
+  grid-column: 1 / -1;
+  color: var(--yellow);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.tournament-player-option .tournament-chip-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tournament-setup-group-title {
+  margin: 0;
+  color: #bdbdbd;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.tournament-size-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tournament-size-option {
+  min-width: 0;
+  min-height: 62px;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 4px;
+  padding: 8px;
+  border-color: #4b4b4b;
+  text-align: left;
+}
+
+.tournament-size-option-label {
+  color: #ddd;
+  font-size: 12px;
+}
+
+.tournament-size-option-description {
+  color: #888;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.tournament-size-option.selected {
+  border-color: var(--yellow);
+  background: #171703;
+  box-shadow: 2px 2px 0 #2b2b12;
+}
+
+.tournament-size-option.selected .tournament-size-option-label {
+  color: var(--yellow);
+}
+
+.tournament-size-option:disabled {
+  opacity: 0.4;
+}
+
+.tournament-title {
+  margin: 0;
+  color: var(--gold);
+  font-size: 20px;
+  line-height: 1;
+  text-transform: uppercase;
+  text-shadow:
+    2px 0 0 #5a3b12,
+    0 2px 0 #5a3b12,
+    2px 2px 0 #5a3b12;
+}
+
+.tournament-round-status {
+  margin: 0;
+  color: #aaa;
+  font-size: 12px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.tournament-champion {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px;
+  border: 2px solid var(--gold);
+  background: #0a0703;
+}
+
+.tournament-champion-caption {
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+
+.tournament-champion .tournament-chip {
+  justify-self: center;
+}
+
+.tournament-champion .tournament-chip-name {
+  color: var(--gold);
+  font-size: 16px;
+}
+
+.tournament-rounds {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+
+.tournament-round {
+  min-width: 0;
+  display: grid;
+}
+
+.tournament-round-heading {
+  margin: 0;
+  padding: 7px 9px;
+  background: #171717;
+  color: #ddd;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.tournament-round-heading.final-round {
+  color: var(--gold);
+}
+
+.tournament-round .tournament-match {
+  min-width: 0;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid #333;
+  background: #080808;
+  cursor: default;
+}
+
+.tournament-round .tournament-match.next {
+  background: #171609;
+  box-shadow: inset 3px 0 var(--yellow);
+}
+
+/* The mobile list uses rows, while the shared desktop tree draws branches. */
+.tournament-round .tournament-match::before,
+.tournament-screen .tournament-champion::before {
+  content: none;
+}
+
+.tournament-round .tournament-chip-name {
+  color: #eee;
+  font-size: 17px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tournament-round .tournament-team-chip { gap: 3px; }
+.tournament-round .tournament-chip > .tournament-player-badge { grid-column: 2; }
+
+.tournament-chip {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.tournament-team-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Mobile already provides its search, tier filter and alphabetical index. */
+.ball-search-panel {
+  display: none;
+}
+
+.tournament-mode-picker[hidden] {
+  display: none;
+}
+
+.tournament-chip-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--chip-ball-color, #555);
+  box-shadow:
+    2px 0 var(--chip-ball-color, #555),
+    -2px 0 var(--chip-ball-color, #555);
+}
+
+.tournament-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  color: #bdbdbd;
+  font-size: 11px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tournament-chip.winner .tournament-chip-name {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.tournament-chip.defeated .tournament-chip-name {
+  color: #999;
+  text-decoration: line-through;
+}
+
+.tournament-chip.champion .tournament-chip-name {
+  color: var(--gold);
+}
+
+.tournament-match-versus {
+  color: #aaa;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tournament-match.next .tournament-match-versus {
+  color: var(--yellow);
+}
+
+.tournament-match-badge {
+  display: none;
+}
+
+.tournament-footer {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.tournament-next-match {
+  margin: 0;
+  min-height: 18px;
+  color: #ddd;
+  font-size: 15px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tournament-primary-button,
+.tournament-reset-button,
+.tournament-mode-confirm {
+  width: 100%;
+  min-height: 44px;
+}
+
+.tournament-reset-button {
+  box-shadow: none;
+  border-color: #4b4b4b;
+  color: #8f8f8f;
+}
+
+.tournament-reset-button:hover:not(:disabled),
+.tournament-reset-button:focus-visible:not(:disabled) {
+  background: #0a0a0a;
+  color: var(--fg);
+  outline: none;
+  transform: none;
+}
+
+/* 做局面板：桌面那套 28px 分段控件在手机上点不准，抬到触控目标下限。 */
+#rigPanel .rig-controls {
+  align-items: stretch;
+}
+
+#rigPanel #rigWinnerPicker button,
+#rigPanel #rigFarmBtn {
+  min-height: 44px;
+}
+
+#rigPanel #rigWinnerPicker {
+  flex: 1 1 auto;
+}
+
+#rigPanel #rigWinnerPicker button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#rigPanel #rigFarmBtn {
+  flex: 0 0 auto;
+  padding: 0 10px;
+}
+
+#rigPanel .rig-candidate {
+  min-height: 44px;
+  text-align: left;
+  line-height: 1.35;
+  padding: 8px 10px;
+}
+
+.river-screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  width: min(100%, 430px);
+  margin: auto;
+  padding: 14px;
+  box-sizing: border-box;
+}
+.minigame-menu.active {
+  position: relative;
+  justify-content: center;
+  min-height: calc(100vh - 24px - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+  min-height: calc(100dvh - 24px - var(--mobile-safe-top) - var(--mobile-safe-bottom));
+}
+.mobile-select-back, .minigame-back-button { position: absolute; top: 0; left: 0; }
+.river-screen .pixel-button, .river-row select { min-height: 44px; }
+.river-story, .river-status { margin: 0; line-height: 1.55; }
+.river-row { display: flex; align-items: center; justify-content: space-between; }
+.river-row[hidden] { display: none; }
+.river-water {
+  width: 100%; height: auto; touch-action: manipulation;
+  background: linear-gradient(#203540 17%, #196475 17%, #12334b 65%, #132337);
+  border: 2px solid #517d88; box-sizing: border-box;
+}
+.river-catches { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.river-member { border-left: 3px solid #42bba8; padding: 7px; }
+.river-overlay { position: fixed; inset: 0; top: 0; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(6, 14, 22, .84); }
+.river-overlay[hidden] { display: none; }
+.river-card { width: 100%; max-width: 360px; max-height: 85vh; overflow-y: auto; box-sizing: border-box;
+  background: #182c37; color: white; border: 2px solid var(--catch-color); padding: 18px; }
+.river-card h3 { margin: 8px 0; font-size: 24px; }
+.river-card p { line-height: 1.6; white-space: pre-line; }
+.river-kicker { color: #99e5d7; }
+.river-stats { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.river-stats dd { margin: 0; font-variant-numeric: tabular-nums; }
+.river-card button { width: 100%; }
+
+.mobile-roster-summary { display: none; }
+
+.mobile-coop { gap: 8px; }
+.mobile-coop .battle-wrap { gap: 6px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.mobile-coop .vs-title { align-items: center; min-height: 24px; font-size: 18px; }
+.mobile-coop .vs-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mobile-coop .vs-title span:nth-child(2) { flex: none; font-size: 13px; }
+.mobile-coop .battle-state { min-height: 14px; }
+.mobile-coop #modeStatus { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.mobile-coop #coopSwitchControls { order: -1; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.mobile-coop .mobile-coop-strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 0 4px;
+}
+.mobile-coop-strip .coop-switch-button { flex: 0 0 112px; margin-right: 5px; }
+.mobile-coop-strip .coop-switch-name { font-size: 12px; }
+.mobile-coop-strip .coop-switch-button.active .coop-switch-hp::after { content: ""; }
+.mobile-coop-strip .coop-switch-button.active .coop-switch-index { color: var(--yellow); }
+.mobile-coop .mobile-roster-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 10px;
+  color: #ddd;
+  background: #0a0a0a;
+  border: 1px solid #444;
+  font-size: 12px;
+}
+.mobile-roster-summary::after { content: "队伍详情 ▾"; color: var(--yellow); }
+.mobile-roster-summary[aria-expanded="true"]::after { content: "收起 ▴"; }
+.mobile-coop .mobile-roster-summary[aria-expanded="false"] + #modeStatusTeams { display: none; }
+.mobile-coop #modeStatusTeams { max-height: 24vh; overflow-y: auto; align-items: start; }
+
+@media (max-height: 680px) {
+  .mobile-coop .canvas-shell { --arena-size: min(100%, 420px, calc(100vh - 260px)); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .mobile-coop .battle-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: center;
+  }
+  .mobile-coop #canvasShell { grid-column: 1; grid-row: 1 / span 3; --arena-size: min(100%, calc(100vh - 70px)); }
+  .mobile-coop #battleState, .mobile-coop #modeStatus, .mobile-coop #battleActions { grid-column: 2; }
+}
+
+.wood-tower.active { width: 100%; max-width: 430px; gap: 9px; }
+.wood-heading { width: 100%; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.wood-heading .title { font-size: 27px; }
+.wood-stats { display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 8px 10px; color: #edc38d; border-block: 1px solid #675039; font-variant-numeric: tabular-nums; }
+.wood-stats strong { color: #ff9390; }
+.wood-world { display: block; width: 100%; max-width: min(100%, max(180px, calc(100vh - 220px)));
+  height: auto; aspect-ratio: 1; border: 1px solid #947754; }
+.wood-note { margin: 0; line-height: 1.5; width: 100%; min-height: 2.8em; color: #d9ccbc; }
+.wood-controls { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 7px; width: 100%; }
+.wood-controls button { min-width: 0; min-height: 44px; padding: 6px 2px; }
+.wood-controls button:first-child { border-color: #cda26b; color: #ffe0b2; }
+.wood-sheet { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 52; padding: 16px;
+  display: flex; justify-content: center; align-items: center; background: rgba(9,12,15,.86); }
+.wood-sheet[hidden] { display: none; }
+.wood-panel { display: grid; gap: 12px; width: 100%; max-width: 340px; max-height: 85vh; overflow: auto;
+  border: 2px solid #cda26b; background: #1d1a17; padding: 16px; }
+.wood-panel h3, .wood-panel p, .wood-scores { margin: 0; }
+.wood-scores li { padding: 5px 0; }
+.wood-fade { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 75; pointer-events: none;
+  opacity: 0; background: #090a0b; transition: opacity 180ms linear; }
+.wood-fade.cover { opacity: 1; pointer-events: auto; }
+.wood-duel #mobileRestartBtn { display: none; }
+.wood-duel #battleActions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (prefers-reduced-motion: reduce) { .wood-fade { transition: none; } }
+
+.hammer-workshop .wood-heading .title { margin: 0; }
+.hammer-belt { display: block; width: 100%; height: auto; border: 2px solid #596169; }
+.hammer-note { margin: 0; color: #f0d5a2; line-height: 1.5; }

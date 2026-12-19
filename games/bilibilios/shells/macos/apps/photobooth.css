@@ -1,0 +1,84 @@
+/* macOS 应用 · Photo Booth */
+.os-macos .pb-win { --pb-bar: #e7e7e7; --pb-tray: #d6d6d8; --pb-btn: rgba(0, 0, 0, .06); --pb-ink: rgba(0, 0, 0, .7); }
+.os-macos.mx-dark .pb-win { --pb-bar: #2c2c2e; --pb-tray: #1c1c1e; --pb-btn: rgba(255, 255, 255, .08); --pb-ink: rgba(255, 255, 255, .78); }
+.os-macos .pb-win .mx-body { background: #000; }
+.os-macos .pb { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--pb-bar); user-select: none; -webkit-user-select: none; }
+
+/* 取景框 */
+.os-macos .pb-stage { flex: 1 1 auto; min-height: 0; position: relative; background: #000; overflow: hidden; }
+.os-macos .pb-view, .os-macos .pb-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.os-macos .pb-photo { display: none; background: #000; }
+.os-macos .pb-viewing .pb-photo { display: block; }
+.os-macos .pb-viewing .pb-view, .os-macos .pb-gridon .pb-view { visibility: hidden; }
+
+/* 效果网格 */
+.os-macos .pb-grid { position: absolute; inset: 10px 12px 34px; display: none; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 8px 10px; }
+.os-macos .pb-gridon .pb-grid { display: grid; animation: macos-pb-grid .22s ease-out; }
+@keyframes macos-pb-grid { from { opacity: 0; transform: scale(1.06); } }
+.os-macos .pb-cell { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 0; min-width: 0; }
+.os-macos .pb-cell canvas { flex: none; height: calc(100% - 18px); width: auto; max-width: 100%; object-fit: contain; display: block; border-radius: 2px; }
+.os-macos .pb-cell span { flex: none; height: 18px; line-height: 18px; color: #fff; font-size: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.os-macos .pb-cell:hover canvas { filter: brightness(1.12); }
+.os-macos .pb-cell.pb-on canvas { outline: 3px solid var(--mx-accent); outline-offset: -1px; }
+.os-macos .pb-pager { position: absolute; left: 0; right: 0; bottom: 8px; display: none; align-items: center; justify-content: center; gap: 8px; }
+.os-macos .pb-gridon .pb-pager { display: flex; }
+.os-macos .pb-pager i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .35); }
+.os-macos .pb-pager i.pb-on { background: #fff; }
+.os-macos .pb-pager button { width: 22px; height: 18px; border: 0; padding: 0; background: transparent; color: rgba(255, 255, 255, .8); display: flex; align-items: center; justify-content: center; border-radius: 4px; }
+.os-macos .pb-pager button:hover { background: rgba(255, 255, 255, .15); color: #fff; }
+
+/* 底部控制条 */
+.os-macos .pb-bar { flex: none; height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 14px; background: var(--pb-bar); box-shadow: inset 0 .5px 0 var(--mx-sep-strong); }
+.os-macos .pb-left { display: flex; align-items: center; }
+.os-macos .pb-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.os-macos .pb-modes { display: inline-flex; border-radius: 6px; background: var(--pb-btn); padding: 2px; gap: 2px; }
+.os-macos .pb-modes button { width: 34px; height: 24px; border: 0; padding: 0; background: transparent; color: var(--pb-ink); border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+.os-macos .pb-modes button.pb-on { background: var(--mx-ctl); box-shadow: 0 .5px 1.5px rgba(0, 0, 0, .2); color: var(--mx-text); }
+.os-macos.mx-dark .pb-modes button.pb-on { background: rgba(255, 255, 255, .22); color: #fff; }
+.os-macos .pb-modes button svg { display: block; }
+.os-macos .pb-viewing .pb-modes, .os-macos .pb-busy .pb-modes { visibility: hidden; }
+.os-macos .pb-center { position: relative; display: flex; align-items: center; justify-content: center; min-width: 120px; height: 100%; }
+.os-macos .pb-shoot { width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0; color: #fff; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #ff6a5f, #e5261c 70%); box-shadow: 0 1px 3px rgba(0, 0, 0, .35), inset 0 0 0 .5px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.os-macos .pb-shoot:hover { filter: brightness(1.06); }
+.os-macos .pb-shoot:active { filter: brightness(.88); transform: scale(.97); }
+.os-macos .pb-shoot svg { display: block; }
+.os-macos .pb-viewing .pb-shoot { background: var(--pb-btn); color: var(--pb-ink); box-shadow: inset 0 0 0 .5px var(--mx-sep-strong); }
+.os-macos .pb-busy .pb-shoot { display: none; }
+.os-macos .pb-cd { display: none; align-items: center; gap: 10px; }
+.os-macos .pb-busy .pb-cd { display: flex; }
+.os-macos .pb-cd b { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--pb-ink); background: var(--pb-btn); transition: background .12s, color .12s; }
+.os-macos .pb-cd b.pb-lit { background: #ff3b30; color: #fff; box-shadow: 0 0 8px rgba(255, 59, 48, .6); }
+.os-macos .pb-cd b svg { display: block; }
+.os-macos .pb-fxbtn { min-width: 64px; }
+.os-macos .pb-fxbtn.pb-on { background: var(--mx-accent); color: #fff; }
+.os-macos .pb-sharebtn { display: none; min-width: 34px; padding: 0 8px; }
+.os-macos .pb-viewing .pb-sharebtn { display: inline-flex; align-items: center; justify-content: center; }
+.os-macos .pb-viewing .pb-fxbtn, .os-macos .pb-busy .pb-right { visibility: hidden; }
+
+/* 缩略图条 */
+.os-macos .pb-tray { flex: none; height: 88px; background: var(--pb-tray); overflow-x: auto; overflow-y: hidden; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .18); }
+.os-macos .pb-notray .pb-tray { display: none; }
+.os-macos .pb-strip { display: flex; align-items: center; gap: 10px; height: 100%; padding: 0 14px; width: max-content; min-width: 100%; }
+.os-macos .pb-th { position: relative; flex: none; height: 62px; width: 83px; border-radius: 4px; background: #000; box-shadow: 0 1px 3px rgba(0, 0, 0, .3), 0 0 0 .5px rgba(0, 0, 0, .3); }
+.os-macos .pb-th img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block; pointer-events: none; }
+.os-macos .pb-th.pb-on { box-shadow: 0 0 0 3px var(--mx-accent), 0 1px 3px rgba(0, 0, 0, .3); }
+.os-macos .pb-th.pb-new { animation: macos-pb-in .45s cubic-bezier(.2, .9, .3, 1.15); }
+@keyframes macos-pb-in { from { transform: translateY(-60px) scale(.5); opacity: 0; } }
+.os-macos .pb-th-x { position: absolute; left: -6px; top: -6px; width: 17px; height: 17px; border-radius: 50%; border: 0; padding: 0; display: none; align-items: center; justify-content: center;
+  background: #6e6e73; color: #fff; box-shadow: 0 0 0 1.5px var(--pb-tray), 0 1px 2px rgba(0, 0, 0, .4); }
+.os-macos .pb-th:hover .pb-th-x, .os-macos .pb-th.pb-on .pb-th-x { display: flex; }
+.os-macos .pb-th-x:hover { background: #48484a; }
+
+/* 闪光 */
+.os-macos .pb-flashfx { position: absolute; inset: 0; z-index: 30000; background: #fff; pointer-events: none; animation: macos-pb-flash .55s ease-out forwards; }
+@keyframes macos-pb-flash { 0% { opacity: 1; } 35% { opacity: .95; } 100% { opacity: 0; } }
+.os-macos .pb-blink { position: absolute; inset: 0; background: #000; pointer-events: none; animation: macos-pb-blink .25s ease-out forwards; }
+@keyframes macos-pb-blink { from { opacity: .85; } to { opacity: 0; } }
+
+/* 导出 sheet */
+.os-macos .pb-exp-h { font-weight: 700; font-size: 13px; margin-bottom: 14px; }
+.os-macos .pb-exp-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.os-macos .pb-exp-row label { width: 64px; text-align: right; flex: none; font-size: 13px; }
+.os-macos .pb-exp-row .mx-field { flex: 1; }
+.os-macos .pb-exp-row .mx-popup { min-width: 140px; }

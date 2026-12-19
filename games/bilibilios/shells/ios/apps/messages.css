@@ -1,0 +1,200 @@
+/* ===========================================================
+   iOS · 信息
+   =========================================================== */
+.os-ios { --ios-msg-me: #007aff; --ios-msg-sms: #34c759; --ios-msg-them: #e9e9eb; }
+.os-ios.ios-dark { --ios-msg-me: #0a84ff; --ios-msg-sms: #30d158; --ios-msg-them: #262628; }
+.os-ios .msg-app { position: absolute; inset: 0; }
+/* 页面自成层叠上下文：上一页里带 z-index 的元素不会盖到新页上 */
+.os-ios .ios-page.msg-list-page, .os-ios .ios-page.msg-chat, .os-ios .ios-page.msg-trash-page, .os-ios .ios-page.msg-ginfo { isolation: isolate; }
+@keyframes ios-msg-dot { 0%, 60%, 100% { opacity: .35; transform: none; } 30% { opacity: 1; transform: translateY(-1.5px); } }
+@keyframes ios-msg-pop { from { opacity: 0; transform: translateY(16px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes ios-msg-wiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+
+/* ---------- 会话列表：置顶 ---------- */
+.os-ios .msg-pins { display: grid; grid-template-columns: repeat(3, 1fr); row-gap: 16px; padding: 14px 10px 16px; }
+.os-ios .msg-pins.n1, .os-ios .msg-pins.n2 { grid-template-columns: repeat(auto-fit, 116px); justify-content: center; }
+.os-ios .msg-pin { display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; min-width: 0; }
+.os-ios .msg-pin-av { position: relative; transition: transform .2s; }
+.os-ios .msg-pin:active .msg-pin-av { transform: scale(.94); }
+.os-ios .msg-pin-n { font-size: 13px; color: var(--ios-label2); letter-spacing: -.08px; max-width: 104px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .msg-pins:has(.msg-pin-bub) { padding-top: 30px; }
+.os-ios .msg-pin-bub { position: absolute; left: 50%; bottom: calc(100% - 14px); transform: translateX(-50%); width: max-content; max-width: 104px; padding: 5px 9px 6px; border-radius: 14px; background: var(--ios-msg-them); color: var(--ios-label);
+  font-size: 12px; line-height: 15px; letter-spacing: -.1px; box-shadow: 0 0 0 2px var(--ios-bg); z-index: 2; text-align: left; }
+.os-ios .msg-pin-bub > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
+.os-ios .msg-pin-bub.typing { padding: 6px 9px; }
+.os-ios .msg-pin-dot { position: absolute; left: -16px; top: 32px; width: 11px; height: 11px; border-radius: 50%; background: var(--ios-blue); }
+.os-ios .msg-pin-x { position: absolute; left: -4px; top: -4px; display: none; z-index: 3; cursor: pointer; }
+.os-ios .msg-mode-pins .msg-pin-x { display: flex; }
+.os-ios .msg-mode-pins .msg-pin-av { animation: ios-msg-wiggle .3s infinite; }
+
+/* ---------- 会话列表：行 ---------- */
+.os-ios .msg-li { display: flex; align-items: center; height: 78px; }
+.os-ios .msg-dot { width: 20px; flex: none; display: flex; justify-content: center; }
+.os-ios .msg-li.unread .msg-dot::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--ios-blue); }
+.os-ios .msg-sel { display: none; flex: none; width: 24px; height: 24px; margin: 0 10px 0 -4px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ios-gray3); color: var(--ios-blue); align-items: center; justify-content: center; }
+.os-ios .msg-sel svg { display: none; }
+.os-ios .msg-mode-select .msg-sel { display: flex; }
+.os-ios .msg-li.picked .msg-sel { box-shadow: none; }
+.os-ios .msg-li.picked .msg-sel svg { display: block; }
+.os-ios .msg-li > .ios-avatar, .os-ios .msg-li > .ct-gav { margin-right: 12px; }
+.os-ios .msg-li-main { flex: 1; min-width: 0; align-self: stretch; position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 16px 1px 0; }
+.os-ios .msg-li-main::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ios-sep); opacity: .6; pointer-events: none; }
+.os-ios .msg-ls .sw-wrap:last-child .msg-li-main::after { display: none; }
+.os-ios .msg-li-top { display: flex; align-items: center; gap: 5px; height: 22px; }
+.os-ios .msg-li-top b { min-width: 0; font-size: 17px; font-weight: 600; letter-spacing: -.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-ios .msg-li-top > svg { color: var(--ios-label3); flex: none; }
+.os-ios .msg-li-time { margin-left: auto; padding-left: 6px; font-size: 15px; color: var(--ios-label2); letter-spacing: -.2px; flex: none; white-space: nowrap; }
+.os-ios .msg-li-chev { color: var(--ios-label3); display: flex; flex: none; margin-right: -2px; }
+.os-ios .msg-mode-select .msg-li-chev { display: none; }
+.os-ios .msg-li-prev { font-size: 15px; line-height: 20px; letter-spacing: -.2px; color: var(--ios-label2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1px; min-height: 20px; word-break: break-all; }
+.os-ios .msg-li-draft { color: var(--ios-red); }
+.os-ios .msg-li-typing { display: inline-flex; gap: 3px; padding: 5px 8px; border-radius: 11px; background: var(--ios-msg-them); vertical-align: middle; }
+.os-ios .msg-li-typing i { width: 5px; height: 5px; border-radius: 50%; background: var(--ios-label2); animation: ios-msg-dot 1.3s infinite; }
+.os-ios .msg-li-typing i:nth-child(2) { animation-delay: .18s; } .os-ios .msg-li-typing i:nth-child(3) { animation-delay: .36s; }
+.os-ios .msg-noresult { text-align: center; color: var(--ios-label2); font-size: 17px; padding-top: 140px; }
+.os-ios .msg-trash-tip { font-size: 13px; color: var(--ios-label2); text-align: center; padding: 6px 30px 12px; }
+.os-ios .msg-toolbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; height: calc(46px + var(--ios-sab)); padding: 0 18px var(--ios-sab); display: flex; justify-content: space-between; align-items: center;
+  background: var(--ios-bar); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 -.5px 0 var(--ios-bar-line); transform: translateY(100%); transition: transform .35s cubic-bezier(.32,.72,0,1); }
+.os-ios .msg-toolbar.on { transform: none; }
+.os-ios .msg-toolbar button { font-size: 17px; letter-spacing: -.4px; }
+
+/* ---------- 聊天页：导航栏（小头像 + 名字） ---------- */
+.os-ios .msg-chat { --ios-msg-hdr: 68px; }
+.os-ios .msg-chat .ios-navbar { height: calc(var(--ios-sat) + var(--ios-msg-hdr)); }
+.os-ios .msg-chat .ios-navbar .nb-bg { opacity: 1; }
+.os-ios .msg-chat .ios-navbar .nb-row { height: var(--ios-msg-hdr); }
+.os-ios .msg-chat .ios-navbar .nb-title { height: var(--ios-msg-hdr); left: 76px; right: 76px; }
+.os-ios .msg-chat .ios-page-content { padding-top: calc(var(--ios-sat) + var(--ios-msg-hdr)); }
+.os-ios .msg-chat .ios-page-inner { min-height: 100%; padding-bottom: calc(var(--ios-msg-bar-h, 50px) + var(--ios-sab) + 4px); display: flex; flex-direction: column; justify-content: flex-end; }
+.os-ios .msg-tv { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding-top: 2px; max-width: 100%; }
+.os-ios .msg-tv > span { display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--ios-label); max-width: 100%; white-space: nowrap; }
+.os-ios .msg-tv > span svg { color: var(--ios-label3); flex: none; }
+.os-ios .msg-tv:active { opacity: .6; }
+.os-ios .msg-back { gap: 4px; }
+.os-ios .msg-back-n { display: none; min-width: 22px; height: 21px; padding: 0 7px; border-radius: 11px; background: var(--ios-blue); color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+.os-ios .msg-back-n.on { display: inline-flex; }
+
+/* ---------- 聊天页：气泡 ---------- */
+.os-ios .msg-thread { padding: 6px 0 6px; display: flex; flex-direction: column; }
+.os-ios .msg-ts { text-align: center; font-size: 11px; line-height: 14px; color: var(--ios-label2); margin: 14px 0 4px; letter-spacing: .1px; }
+.os-ios .msg-ts b { font-weight: 600; }
+.os-ios .msg-ts-kind { margin: 6px 0 -14px; font-weight: 600; }
+.os-ios .msg-r { display: flex; flex-wrap: wrap; position: relative; padding: 0 17px; margin-top: 2px; }
+.os-ios .msg-r.first { margin-top: 10px; }
+.os-ios .msg-r.me { justify-content: flex-end; }
+.os-ios .msg-r.reacted { margin-top: 20px; }
+.os-ios .msg-b { position: relative; max-width: 74%; padding: 7px 13px; border-radius: 18px; font-size: 17px; line-height: 22px; letter-spacing: -.4px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; user-select: text; -webkit-user-select: text; cursor: default; }
+.os-ios .msg-r.me .msg-b { background: var(--ios-msg-me); color: #fff; }
+.os-ios .is-sms .msg-r.me .msg-b { background: var(--ios-msg-sms); }
+.os-ios .msg-r.them .msg-b { background: var(--ios-msg-them); color: var(--ios-label); }
+.os-ios .msg-b u { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.os-ios .msg-r.tail .msg-b::before, .os-ios .msg-r.tail .msg-b::after { content: ''; position: absolute; bottom: 0; height: 20px; }
+.os-ios .msg-r.me.tail .msg-b::before { right: -7px; width: 20px; background: var(--ios-msg-me); border-bottom-left-radius: 16px 14px; }
+.os-ios .is-sms .msg-r.me.tail .msg-b::before { background: var(--ios-msg-sms); }
+.os-ios .msg-r.me.tail .msg-b::after { right: -26px; width: 26px; background: var(--ios-bg); border-bottom-left-radius: 10px; }
+.os-ios .msg-r.them.tail .msg-b::before { left: -7px; width: 20px; background: var(--ios-msg-them); border-bottom-right-radius: 16px 14px; }
+.os-ios .msg-r.them.tail .msg-b::after { left: -26px; width: 26px; background: var(--ios-bg); border-bottom-right-radius: 10px; }
+.os-ios .msg-r.jumbo .msg-b { background: none !important; font-size: 50px; line-height: 58px; padding: 0 2px; letter-spacing: 0; }
+.os-ios .msg-r.jumbo .msg-b::before, .os-ios .msg-r.jumbo .msg-b::after, .os-ios .msg-r.img .msg-b::before, .os-ios .msg-r.img .msg-b::after { display: none; }
+.os-ios .msg-r .msg-b.msg-img { width: 224px; max-width: 64%; aspect-ratio: 3 / 2; padding: 0; background-color: var(--ios-msg-them); background-size: cover; background-position: center; cursor: pointer; }
+/* 群聊：发送者名字 + 小头像 */
+.os-ios .msg-r.grp { padding-left: 53px; }
+.os-ios .msg-from { flex-basis: 100%; font-size: 11px; line-height: 14px; color: var(--ios-label2); padding: 0 0 2px 13px; }
+.os-ios .msg-av { position: absolute; left: 17px; bottom: 0; z-index: 1; display: flex; }
+/* 轻点回应徽标 */
+.os-ios .msg-react { position: absolute; top: -19px; left: -15px; display: flex; z-index: 2; }
+.os-ios .msg-react.right { left: auto; right: -15px; flex-direction: row-reverse; }
+.os-ios .msg-react i { font-style: normal; min-width: 32px; height: 29px; padding: 0 5px; border-radius: 15px; background: var(--ios-msg-them); box-shadow: 0 0 0 2px var(--ios-bg); display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; }
+.os-ios .msg-react i.me { background: var(--ios-msg-me); }
+.os-ios .msg-react i + i { margin-left: -8px; }
+.os-ios .msg-react.right i + i { margin-left: 0; margin-right: -8px; }
+/* 已送达 / 已读 */
+.os-ios .msg-status { text-align: right; padding: 3px 19px 0; font-size: 11px; line-height: 14px; color: var(--ios-label2); animation: ios-fade-in .3s; }
+.os-ios .msg-status b { font-weight: 600; }
+/* 正在输入 */
+.os-ios .msg-r.typing .msg-b { display: flex; gap: 4px; padding: 13px 14px; }
+.os-ios .msg-r.typing .msg-b i { width: 8px; height: 8px; border-radius: 50%; background: var(--ios-label2); animation: ios-msg-dot 1.3s infinite; }
+.os-ios .msg-r.typing .msg-b i:nth-child(2) { animation-delay: .18s; } .os-ios .msg-r.typing .msg-b i:nth-child(3) { animation-delay: .36s; }
+.os-ios .msg-r.them.tail.typing .msg-b::before { left: -2px; bottom: -2px; width: 13px; height: 13px; border-radius: 50%; background: var(--ios-msg-them); }
+.os-ios .msg-r.them.tail.typing .msg-b::after { left: -8px; bottom: -8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ios-msg-them); }
+.os-ios .msg-r.pop .msg-b { animation: ios-msg-pop .45s cubic-bezier(.2,1.25,.4,1) both; }
+.os-ios .msg-r.me.pop .msg-b { transform-origin: 100% 100%; }
+.os-ios .msg-r.them.pop .msg-b { transform-origin: 0 100%; }
+
+/* ---------- 输入栏 ---------- */
+.os-ios .msg-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; align-items: flex-end; gap: 8px; padding: 7px 12px calc(var(--ios-sab) + 7px);
+  background: var(--ios-bar); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.os-ios.ios-small .msg-bar { padding-bottom: calc(var(--ios-sab) + 4px); }
+.os-ios .msg-plus { width: 34px; height: 34px; border-radius: 50%; background: var(--ios-fill3); color: var(--ios-label2); display: flex; align-items: center; justify-content: center; flex: none; margin-bottom: 1px; cursor: pointer; transition: opacity .2s; }
+.os-ios .msg-plus:active { opacity: .5; }
+.os-ios .msg-field { flex: 1; min-width: 0; display: flex; align-items: flex-end; min-height: 36px; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--ios-gray4); background: var(--ios-bg); cursor: text; }
+.os-ios.ios-dark .msg-field { box-shadow: inset 0 0 0 1px #3a3a3c; background: #000; }
+.os-ios .msg-field textarea { flex: 1; min-width: 0; height: 36px; max-height: 112px; border: 0; outline: 0; background: none; resize: none; font-size: 17px; line-height: 22px; letter-spacing: -.4px; padding: 7px 4px 7px 13px; color: var(--ios-label); scrollbar-width: none; overflow-y: auto; caret-color: var(--ios-blue); }
+.os-ios .msg-field textarea::-webkit-scrollbar { display: none; }
+.os-ios .msg-field textarea::placeholder { color: var(--ios-label3); }
+.os-ios .msg-mic, .os-ios .msg-send { flex: none; width: 30px; height: 30px; margin: 0 3px 3px 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.os-ios .msg-mic { color: var(--ios-label3); }
+.os-ios .msg-send { display: none; color: var(--ios-msg-me); animation: ios-pop-in .25s; }
+.os-ios .msg-bar.sms .msg-send { color: var(--ios-msg-sms); }
+.os-ios .msg-bar.has-text .msg-send { display: flex; }
+.os-ios .msg-bar.has-text .msg-mic { display: none; }
+/* 内容安全检查（core/safety.js）：查的时候发送键转圈；不通过时发送键变成红色感叹号 */
+.os-ios .msg-bar.checking .msg-send { animation: none; cursor: default; }
+.os-ios .msg-bar.checking textarea { color: var(--ios-label2); }
+.os-ios .msg-bar.blocked .msg-send { color: var(--ios-red); }
+
+/* ---------- "+" 菜单 ---------- */
+.os-ios .msg-pm { position: absolute; inset: 0; z-index: 70; }
+.os-ios .msg-pm-bg { position: absolute; inset: 0; background: rgba(250,250,250,.6); -webkit-backdrop-filter: blur(26px) saturate(160%); backdrop-filter: blur(26px) saturate(160%); opacity: 0; transition: opacity .25s; }
+.os-ios.ios-dark .msg-pm-bg { background: rgba(0,0,0,.55); }
+.os-ios .msg-pm.on .msg-pm-bg { opacity: 1; }
+.os-ios .msg-pm-list { position: absolute; left: 22px; bottom: calc(var(--ios-sab) + 62px); display: flex; flex-direction: column; gap: 14px; }
+.os-ios .msg-pm-list button { display: flex; align-items: center; gap: 14px; font-size: 17px; letter-spacing: -.4px; color: var(--ios-label); cursor: pointer; opacity: 0; transform: translateY(18px) scale(.85); transform-origin: 0 100%;
+  transition: opacity .25s, transform .4s cubic-bezier(.2,1.25,.4,1); transition-delay: calc((5 - var(--ios-pm-i)) * 22ms); }
+.os-ios .msg-pm.on .msg-pm-list button { opacity: 1; transform: none; }
+.os-ios .msg-pm-ic { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; flex: none; }
+.os-ios .msg-pm-ic.app .ios-icon { -webkit-mask: none; mask: none; border-radius: 50%; }
+
+/* ---------- 轻点回应浮层 ---------- */
+.os-ios .msg-tb-ov { position: absolute; inset: 0; z-index: 60; }
+.os-ios .msg-tb-dim { position: absolute; inset: 0; background: rgba(240,240,240,.5); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); opacity: 0; transition: opacity .2s; }
+.os-ios.ios-dark .msg-tb-dim { background: rgba(0,0,0,.5); }
+.os-ios .msg-tb-focus { position: absolute; display: flex; }
+.os-ios .msg-tb-focus.me { justify-content: flex-end; }
+.os-ios .msg-tb-focus .msg-b { max-width: none; }
+.os-ios .msg-tb-focus.me .msg-b { background: var(--ios-msg-me); color: #fff; }
+.os-ios .msg-tb-focus.them .msg-b { background: var(--ios-msg-them); color: var(--ios-label); }
+.os-ios .is-sms .msg-tb-focus.me .msg-b { background: var(--ios-msg-sms); }
+.os-ios .msg-tb-bar { position: absolute; display: flex; gap: 2px; padding: 5px 7px; border-radius: 25px; background: var(--ios-bg); box-shadow: 0 8px 30px rgba(0,0,0,.16); opacity: 0; transform: scale(.5) translateY(14px); transition: opacity .2s, transform .35s cubic-bezier(.2,1.3,.4,1); }
+.os-ios.ios-dark .msg-tb-bar { background: #2c2c2e; }
+.os-ios .msg-tb-bar button { width: 38px; height: 38px; border-radius: 50%; font-size: 21px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.os-ios .msg-tb-bar button.on { background: var(--ios-blue); }
+.os-ios .msg-tb-menu { position: absolute; width: 230px; border-radius: 13px; overflow: hidden; background: var(--ios-mat-thick); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); box-shadow: 0 10px 40px rgba(0,0,0,.18); opacity: 0; transform: scale(.7); transition: opacity .2s, transform .3s cubic-bezier(.2,1.2,.4,1); }
+.os-ios .msg-tb-menu button { width: 100%; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 17px; letter-spacing: -.4px; color: var(--ios-label); box-shadow: inset 0 -.5px 0 var(--ios-sep); cursor: pointer; }
+.os-ios .msg-tb-menu button:last-child { box-shadow: none; }
+.os-ios .msg-tb-menu button:active { background: var(--ios-press); }
+.os-ios .msg-tb-ov.on .msg-tb-dim, .os-ios .msg-tb-ov.on .msg-tb-bar, .os-ios .msg-tb-ov.on .msg-tb-menu { opacity: 1; transform: none; }
+
+/* ---------- 大图 ---------- */
+.os-ios .msg-viewer { position: absolute; inset: 0; z-index: 80; background: #000; opacity: 0; transition: opacity .25s; }
+.os-ios .msg-viewer.on { opacity: 1; }
+.os-ios .msg-viewer-img { position: absolute; inset: 0; background: center / contain no-repeat; }
+.os-ios .msg-viewer-done { position: absolute; left: 16px; top: calc(var(--ios-sat) + 8px); color: #fff; font-size: 17px; }
+
+/* ---------- 新信息 ---------- */
+.os-ios .msg-new .sh-inner { padding-bottom: calc(var(--ios-sab) + 70px); }
+.os-ios .msg-to { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 16px; box-shadow: inset 0 -.5px 0 var(--ios-sep); font-size: 17px; letter-spacing: -.4px; }
+.os-ios .msg-to-l { color: var(--ios-label2); flex: none; }
+.os-ios .msg-to-tok { display: none; color: var(--ios-tint); flex: none; }
+.os-ios .msg-to-tok.on { display: inline; }
+.os-ios .msg-to input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 17px; letter-spacing: -.4px; color: var(--ios-label); padding: 11px 0; }
+.os-ios .msg-to-add { color: var(--ios-tint); display: flex; cursor: pointer; }
+.os-ios .msg-sg { display: flex; flex-direction: column; padding: 8px 16px; cursor: pointer; box-shadow: inset 0 -.5px 0 var(--ios-sep); }
+.os-ios .msg-sg b { font-size: 17px; font-weight: 600; letter-spacing: -.4px; }
+.os-ios .msg-sg span { font-size: 15px; color: var(--ios-label2); }
+.os-ios .msg-new .msg-bar { background: var(--ios-bar); }
+
+/* ---------- 群组信息 ---------- */
+.os-ios .msg-ginfo-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 26px; }
+.os-ios .msg-ginfo-hero b { font-size: 22px; font-weight: 600; margin-top: 10px; }
+.os-ios .msg-ginfo-hero span { font-size: 15px; color: var(--ios-label2); }

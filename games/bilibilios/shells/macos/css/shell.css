@@ -1,0 +1,59 @@
+/* ===========================================================
+   macOS · 外壳杂项：亮度/夜览层、菜单栏下拉面板、帮助搜索框、桌面图标、提示条
+   =========================================================== */
+.os-macos .mx-overlay { position: absolute; inset: 0; z-index: 14000; pointer-events: none; }
+.os-macos .mx-overlay > * { pointer-events: auto; }
+.os-macos .mx-poplayer { position: absolute; inset: 0; z-index: 20000; pointer-events: none; }
+.os-macos .mx-poplayer > * { pointer-events: auto; }
+.os-macos .mx-bright { position: absolute; inset: 0; z-index: 39000; background: #000; pointer-events: none; opacity: 0; transition: opacity .15s; }
+.os-macos .mx-nightshift { position: absolute; inset: 0; z-index: 39001; pointer-events: none; opacity: 0; background: rgba(255, 140, 20, .16); mix-blend-mode: multiply; transition: opacity 1s; }
+.os-macos .mx-mb-hot { position: absolute; left: 0; right: 0; top: 100%; height: 0; }
+
+/* 菜单栏状态面板（Wi-Fi / 电池） */
+.os-macos .mx-mbpanel { width: 280px; padding: 6px 0; }
+.os-macos .mx-mbp-head { display: flex; align-items: center; height: 30px; padding: 0 14px; font-size: 13px; }
+.os-macos .mx-mbp-head b { font-weight: 700; }
+.os-macos .mx-mbp-sl { display: flex; padding: 2px 14px 8px; }
+.os-macos .mx-mbp-sl .mx-slider { flex: 1; }
+.os-macos .mx-mbpanel .mx-mbp-ck { margin-left: auto; padding-left: 10px; font-weight: 600; visibility: hidden; }
+.os-macos .mx-mbpanel .mx-mi.mx-checked .mx-mbp-ck { visibility: visible; }
+.os-macos .mx-net { height: 30px !important; }
+.os-macos .mx-net .mx-net-ic { width: 26px; height: 26px; border-radius: 50%; background: var(--mx-fill-2); display: flex; align-items: center; justify-content: center; margin-right: 8px; flex: none; }
+.os-macos .mx-net.mx-net-on .mx-net-ic { background: var(--mx-accent); color: #fff; }
+.os-macos .mx-net .mx-net-lock { width: 12px; height: 12px; color: var(--mx-text-2); }
+.os-macos .mx-mi.mx-hl .mx-net-lock { color: #fff; }
+.os-macos .mx-help-search { display: flex; align-items: center; gap: 6px; width: 100%; height: 22px; padding: 0 6px; margin-left: -12px; border-radius: 5px; background: var(--mx-fill); color: var(--mx-text-2); }
+.os-macos .mx-help-search input { border: 0; background: transparent; outline: none; flex: 1; font-size: 12px; pointer-events: auto; }
+
+/* tooltip */
+.os-macos .mx-tooltip { position: absolute; z-index: 30000; padding: 2px 6px; font-size: 11px; border-radius: 4px; background: var(--mx-menu-solid); color: var(--mx-text); box-shadow: 0 0 0 .5px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .15); pointer-events: none; white-space: nowrap; }
+
+/* ---------- 桌面图标 ---------- */
+.os-macos .mx-desktop { z-index: 1; }
+.os-macos .mx-dt-item {
+  position: absolute; width: 96px; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 2px;
+}
+.os-macos .mx-dt-icon { width: 68px; height: 68px; border-radius: 6px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; }
+.os-macos .mx-dt-icon .mx-icon-img { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .18)); }
+.os-macos .mx-dt-icon img { max-width: 60px; max-height: 60px; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); border: 2px solid #fff; border-radius: 2px; background: #fff; }
+.os-macos .mx-dt-name {
+  margin-top: 3px; padding: 1px 5px 2px; max-width: 96px; border-radius: 4px; font-size: 12px; font-weight: 500; line-height: 1.25;
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 1px rgba(0, 0, 0, .5); word-break: break-all;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.os-macos .mx-dt-item.mx-sel .mx-dt-icon { background: rgba(0, 0, 0, .22); border-color: rgba(255, 255, 255, .28); }
+.os-macos .mx-dt-item.mx-sel .mx-dt-name { background: var(--mx-sel); text-shadow: none; -webkit-line-clamp: unset; }
+.os-macos .mx-desktop:not(.mx-focused) .mx-dt-item.mx-sel .mx-dt-name { background: rgba(120, 120, 128, .7); }
+.os-macos .mx-dt-item.mx-cut { opacity: .5; }
+.os-macos .mx-dt-item.mx-drop .mx-dt-icon { background: rgba(0, 0, 0, .25); border-color: rgba(255, 255, 255, .5); }
+.os-macos .mx-dt-rename { width: 104px; margin-top: 3px; font-size: 12px; text-align: center; border: 0; border-radius: 3px; padding: 1px 3px; outline: none; color: #000; background: #fff; box-shadow: 0 0 0 3px var(--mx-accent-soft), 0 0 0 1px var(--mx-accent); resize: none; overflow: hidden; line-height: 1.25; font-family: inherit; }
+.os-macos .mx-dt-lasso { position: absolute; border: 1px solid rgba(255, 255, 255, .7); background: rgba(255, 255, 255, .16); z-index: 2; pointer-events: none; }
+.os-macos .mx-dt-ghost { position: absolute; z-index: 30000; pointer-events: none; opacity: .7; }
+.os-macos .mx-dt-stack-badge { position: absolute; right: 8px; bottom: 26px; min-width: 18px; height: 18px; border-radius: 9px; background: rgba(0, 0, 0, .55); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; padding: 0 5px; }
+
+/* 共享商店应用的窗口内容 */
+.os-macos .mx-sa-body { background: var(--mx-content); }
+.os-macos .mx-sa-loading, .os-macos .mx-sa-err { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--mx-text-2); text-align: center; font-size: 13px; }
+/* 替身（桌面 / 访达）：原身图标左下角加一个小弯箭头 */
+.os-macos .mx-alias-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.os-macos .mx-alias-badge { position: absolute; left: 3%; bottom: 3%; width: 30%; height: 30%; min-width: 7px; min-height: 7px; pointer-events: none; }

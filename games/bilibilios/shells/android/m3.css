@@ -1,0 +1,339 @@
+/* ===========================================================
+   Android · m3.css —— Material 3 组件（全部在 .os-android 之下）
+   颜色全部来自动态取色变量 --android-*（theme.js 生成）
+   =========================================================== */
+.os-android {
+  --android-sb: 44px; --android-nb: 24px;
+  --android-ease: cubic-bezier(.2, 0, 0, 1);
+  --android-ease-dec: cubic-bezier(.05, .7, .1, 1);
+  --android-ease-acc: cubic-bezier(.3, 0, .8, .15);
+  --android-font: 'OSSim Roboto', 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --android-el1: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15);
+  --android-el2: 0 1px 2px rgba(0,0,0,.3), 0 2px 6px 2px rgba(0,0,0,.15);
+  --android-el3: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15);
+  font-family: var(--android-font);
+  font-size: 14px; line-height: 20px; letter-spacing: .1px;
+  color: var(--android-on-surface);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 0;
+  background: #000;
+}
+.os-android button:focus { outline: none; }
+.os-android button { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; font: inherit; color: inherit; letter-spacing: inherit; -webkit-appearance: none; appearance: none; }
+.os-android input, .os-android textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+.os-android .ai { width: 24px; height: 24px; fill: currentColor; flex: none; display: block; }
+.os-android .ai.s18 { width: 18px; height: 18px; }
+.os-android .ai.s20 { width: 20px; height: 20px; }
+.os-android .ai.s16 { width: 16px; height: 16px; }
+.os-android .ai.s32 { width: 32px; height: 32px; }
+.os-android .ai.s36 { width: 36px; height: 36px; }
+.os-android .ai.s48 { width: 48px; height: 48px; }
+.os-android .tnum { font-variant-numeric: tabular-nums; }
+.os-android .scroll { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none; }
+.os-android .scroll::-webkit-scrollbar { display: none; }
+.os-android .hidden { display: none !important; }
+
+/* ---------- 状态层 + 涟漪 ---------- */
+.os-android .rp { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.os-android .rp::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor;
+  opacity: 0; transition: opacity .15s linear; pointer-events: none; z-index: 0;
+}
+@media (hover: hover) { .os-android .rp:hover::before { opacity: .08; } }
+.os-android .rp.pressed::before { opacity: .1; }
+.os-android .a-ripple {
+  position: absolute; border-radius: 50%; background: currentColor; opacity: .12; pointer-events: none; z-index: 0;
+  transform: scale(0); animation: android-ripple .45s var(--android-ease) forwards;
+}
+.os-android .a-ripple.out { transition: opacity .35s linear; opacity: 0; }
+@keyframes android-ripple { to { transform: scale(1); } }
+
+/* ---------- 文字样式 ---------- */
+.os-android .t-dl { font-size: 57px; line-height: 64px; letter-spacing: -.25px; font-weight: 400; }
+.os-android .t-dm { font-size: 45px; line-height: 52px; font-weight: 400; }
+.os-android .t-ds { font-size: 36px; line-height: 44px; font-weight: 400; }
+.os-android .t-hl { font-size: 32px; line-height: 40px; font-weight: 400; }
+.os-android .t-hm { font-size: 28px; line-height: 36px; font-weight: 400; }
+.os-android .t-hs { font-size: 24px; line-height: 32px; font-weight: 400; }
+.os-android .t-tl { font-size: 22px; line-height: 28px; font-weight: 400; }
+.os-android .t-tm { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .15px; }
+.os-android .t-ts { font-size: 14px; line-height: 20px; font-weight: 500; }
+.os-android .t-bl { font-size: 16px; line-height: 24px; letter-spacing: .3px; }
+.os-android .t-bm { font-size: 14px; line-height: 20px; letter-spacing: .25px; }
+.os-android .t-bs { font-size: 12px; line-height: 16px; letter-spacing: .4px; }
+.os-android .t-ll { font-size: 14px; line-height: 20px; font-weight: 500; }
+.os-android .t-lm { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; }
+.os-android .t-ls { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .5px; }
+.os-android .c-var { color: var(--android-on-surface-variant); }
+.os-android .c-pri { color: var(--android-primary); }
+
+/* ---------- 应用页面 ---------- */
+.os-android .m-page { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--android-surface); color: var(--android-on-surface); overflow: hidden; }
+.os-android .m-page > .m-body { flex: 1 1 auto; min-height: 0; position: relative; }
+.os-android .m-body.scroll { padding-bottom: calc(var(--android-nb) + 16px); }
+
+/* 顶部应用栏 */
+.os-android .m-topbar {
+  flex: none; display: flex; align-items: center; gap: 4px; padding: var(--android-sb) 4px 0 4px; height: calc(64px + var(--android-sb));
+  background: var(--android-surface); color: var(--android-on-surface); position: relative; z-index: 2;
+  transition: background-color .25s linear;
+}
+.os-android .m-topbar.scrolled { background: var(--android-surface-container); }
+.os-android .m-topbar .m-title { flex: 1 1 auto; min-width: 0; font-size: 22px; line-height: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 12px; }
+.os-android .m-topbar .m-icbtn + .m-title { padding-left: 4px; }
+.os-android .m-topbar .m-title.fade { opacity: 0; transition: opacity .15s linear; }
+.os-android .m-topbar.collapsed .m-title.fade { opacity: 1; }
+.os-android .m-large-title {
+  padding: 32px 24px 24px; font-size: 32px; line-height: 40px; font-weight: 400; color: var(--android-on-surface);
+  transform-origin: 0 100%; word-break: break-word;
+}
+.os-android .m-large-title.sm { font-size: 28px; line-height: 36px; padding-top: 20px; }
+
+/* 图标按钮 */
+.os-android .m-icbtn {
+  width: 48px; height: 48px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  color: var(--android-on-surface-variant);
+}
+.os-android .m-icbtn.on { color: var(--android-primary); }
+.os-android .m-icbtn.filled { background: var(--android-primary); color: var(--android-on-primary); width: 40px; height: 40px; margin: 4px; }
+.os-android .m-icbtn.tonal { background: var(--android-secondary-container); color: var(--android-on-secondary-container); width: 40px; height: 40px; margin: 4px; }
+.os-android .m-topbar .m-icbtn:first-child { color: var(--android-on-surface); }
+
+/* 按钮 */
+.os-android .m-btn {
+  height: 40px; padding: 0 24px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: .1px; white-space: nowrap;
+  background: var(--android-primary); color: var(--android-on-primary); flex: none;
+}
+.os-android .m-btn .ai { width: 18px; height: 18px; margin-left: -8px; }
+.os-android .m-btn.tonal { background: var(--android-secondary-container); color: var(--android-on-secondary-container); }
+.os-android .m-btn.outlined { background: transparent; color: var(--android-primary); box-shadow: inset 0 0 0 1px var(--android-outline-variant); }
+.os-android .m-btn.text { background: transparent; color: var(--android-primary); padding: 0 12px; }
+.os-android .m-btn.text .ai { margin-left: -4px; }
+.os-android .m-btn.danger { background: var(--android-error); color: var(--android-on-error); }
+.os-android .m-btn[disabled] { opacity: .38; pointer-events: none; }
+.os-android .m-btn.lg { height: 56px; border-radius: 28px; font-size: 16px; padding: 0 28px; }
+
+/* FAB */
+.os-android .m-fab {
+  position: absolute; right: 16px; bottom: calc(16px + var(--android-nb)); z-index: 3;
+  min-width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  background: var(--android-primary-container); color: var(--android-on-primary-container); box-shadow: var(--android-el3);
+  font-size: 14px; font-weight: 500; line-height: 20px; letter-spacing: .1px; transition: transform .25s var(--android-ease), min-width .3s var(--android-ease), padding .3s var(--android-ease);
+}
+.os-android .m-fab.ext { padding: 0 20px 0 16px; }
+.os-android .m-fab.lg { width: 96px; height: 96px; border-radius: 28px; }
+.os-android .m-fab.lg .ai { width: 36px; height: 36px; }
+.os-android .m-fab.sec { background: var(--android-secondary-container); color: var(--android-on-secondary-container); }
+.os-android .m-fab.ter { background: var(--android-tertiary-container); color: var(--android-on-tertiary-container); }
+.os-android .m-fab.hide { transform: scale(0); }
+.os-android .with-navbar .m-fab { bottom: calc(96px + var(--android-nb)); }
+
+/* 开关 */
+.os-android .m-switch { position: relative; width: 52px; height: 32px; flex: none; display: inline-block; cursor: pointer; }
+.os-android .m-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.os-android .m-switch .tr {
+  position: absolute; inset: 0; border-radius: 16px; background: var(--android-surface-container-highest);
+  box-shadow: inset 0 0 0 2px var(--android-outline); transition: background-color .2s linear, box-shadow .2s linear;
+}
+.os-android .m-switch .th {
+  position: absolute; left: 8px; top: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--android-outline);
+  display: flex; align-items: center; justify-content: center; transition: all .25s var(--android-ease);
+}
+.os-android .m-switch .th svg { width: 16px; height: 16px; fill: var(--android-on-primary-container); opacity: 0; transition: opacity .2s; }
+.os-android .m-switch input:checked + .tr { background: var(--android-primary); box-shadow: none; }
+.os-android .m-switch input:checked + .tr .th { left: 24px; top: 4px; width: 24px; height: 24px; background: var(--android-on-primary); }
+.os-android .m-switch input:checked + .tr .th svg { opacity: 1; }
+.os-android .m-switch:active .th { transform: scale(1.12); }
+.os-android .m-switch input:disabled + .tr { opacity: .38; }
+
+/* 粗滑块（Android 12+ 设置/快捷设置同款） */
+.os-android .m-slider {
+  position: relative; height: 44px; border-radius: 22px; background: var(--android-surface-container-highest); touch-action: none; cursor: pointer;
+  --v: .5;
+}
+.os-android .m-slider .fill {
+  position: absolute; left: 0; top: 0; bottom: 0; border-radius: 22px; background: var(--android-primary);
+  width: calc(44px + (100% - 44px) * var(--v));
+}
+.os-android .m-slider .ico { position: absolute; left: 11px; top: 11px; width: 22px; height: 22px; fill: var(--android-on-primary); }
+.os-android .m-slider.low .ico { fill: var(--android-on-surface-variant); }
+/* 标准滑块 */
+.os-android .m-sl {
+  position: relative; height: 40px; touch-action: none; cursor: pointer; --v: .5;
+}
+.os-android .m-sl::before { content: ''; position: absolute; left: 0; right: 0; top: 18px; height: 4px; border-radius: 2px; background: var(--android-secondary-container); }
+.os-android .m-sl .fill { position: absolute; left: 0; top: 18px; height: 4px; border-radius: 2px; background: var(--android-primary); width: calc(100% * var(--v)); }
+.os-android .m-sl .knob { position: absolute; top: 10px; left: calc(100% * var(--v) - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--android-primary); box-shadow: var(--android-el1); }
+
+/* 列表 */
+.os-android .m-li {
+  display: flex; align-items: center; gap: 16px; padding: 12px 24px 12px 16px; min-height: 56px; color: var(--android-on-surface); cursor: pointer;
+}
+.os-android .m-li.static { cursor: default; }
+.os-android .m-li .lead { flex: none; width: 40px; display: flex; align-items: center; justify-content: center; color: var(--android-on-surface-variant); }
+.os-android .m-li .lead.ic { width: 24px; margin: 0 8px; }
+.os-android .m-li .txt { flex: 1 1 auto; min-width: 0; }
+.os-android .m-li .hd { font-size: 16px; line-height: 24px; letter-spacing: .15px; color: var(--android-on-surface); }
+.os-android .m-li .sp { font-size: 14px; line-height: 20px; letter-spacing: .25px; color: var(--android-on-surface-variant); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.os-android .m-li .tr { flex: none; color: var(--android-on-surface-variant); display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.os-android .m-li.dis { opacity: .38; pointer-events: none; }
+.os-android .m-li .vsep { width: 1px; height: 32px; background: var(--android-outline-variant); margin: 0 4px; }
+.os-android .m-sub { padding: 16px 24px 8px 72px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--android-primary); }
+.os-android .m-sub.flat { padding-left: 24px; }
+.os-android .m-div { height: 1px; background: var(--android-outline-variant); margin: 8px 0; }
+.os-android .m-foot { padding: 16px 24px 16px 72px; font-size: 14px; color: var(--android-on-surface-variant); display: flex; gap: 16px; }
+.os-android .m-foot .ai { margin-left: -48px; }
+.os-android .avatar {
+  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none;
+  font-size: 18px; font-weight: 500; color: #fff; overflow: hidden;
+}
+.os-android .avatar .ai { width: 24px; height: 24px; }
+
+/* 卡片 */
+.os-android .m-card { border-radius: 12px; background: var(--android-surface-container-highest); color: var(--android-on-surface); overflow: hidden; }
+.os-android .m-card.elev { background: var(--android-surface-container-low); box-shadow: var(--android-el1); }
+.os-android .m-card.out { background: var(--android-surface); box-shadow: inset 0 0 0 1px var(--android-outline-variant); }
+.os-android .m-card.lo { background: var(--android-surface-container); }
+
+/* Chip */
+.os-android .m-chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; flex: none; }
+.os-android .m-chips::-webkit-scrollbar { display: none; }
+.os-android .m-chip {
+  height: 32px; border-radius: 8px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; flex: none;
+  box-shadow: inset 0 0 0 1px var(--android-outline-variant); color: var(--android-on-surface-variant);
+  font-size: 14px; font-weight: 500; letter-spacing: .1px; white-space: nowrap;
+}
+.os-android .m-chip .ai { width: 18px; height: 18px; margin-left: -8px; }
+.os-android .m-chip.sel { background: var(--android-secondary-container); color: var(--android-on-secondary-container); box-shadow: none; }
+
+/* 底部导航栏 */
+.os-android .m-navbar {
+  flex: none; display: flex; background: var(--android-surface-container); padding-bottom: var(--android-nb); height: calc(80px + var(--android-nb));
+  position: relative; z-index: 2;
+}
+.os-android .m-nav-it { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; padding-top: 12px; gap: 4px; color: var(--android-on-surface-variant); cursor: pointer; min-width: 0; }
+.os-android .m-nav-it .ind { width: 64px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.os-android .m-nav-it .ind::after { content: ''; position: absolute; inset: 0; border-radius: 16px; background: var(--android-secondary-container); transform: scaleX(.3); opacity: 0; transition: transform .3s var(--android-ease), opacity .15s; z-index: -1; }
+.os-android .m-nav-it .ind { isolation: isolate; }
+.os-android .m-nav-it .lb { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .5px; white-space: nowrap; }
+.os-android .m-nav-it.on { color: var(--android-on-surface); }
+.os-android .m-nav-it.on .ind { color: var(--android-on-secondary-container); }
+.os-android .m-nav-it.on .ind::after { transform: none; opacity: 1; }
+.os-android .m-nav-it .ai.f { display: none; }
+.os-android .m-nav-it.on .ai.o { display: none; }
+.os-android .m-nav-it.on .ai.f { display: block; }
+
+/* 标签页 */
+.os-android .m-tabs { display: flex; flex: none; border-bottom: 1px solid var(--android-surface-variant); background: var(--android-surface); }
+.os-android .m-tab { flex: 1 1 0; height: 48px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; color: var(--android-on-surface-variant); position: relative; cursor: pointer; }
+.os-android .m-tab.on { color: var(--android-primary); }
+.os-android .m-tab.on::after { content: ''; position: absolute; bottom: 0; left: 50%; width: 40%; max-width: 64px; transform: translateX(-50%); height: 3px; border-radius: 3px 3px 0 0; background: var(--android-primary); }
+
+/* 搜索栏 */
+.os-android .m-search {
+  height: 56px; border-radius: 28px; background: var(--android-surface-container-high); display: flex; align-items: center; gap: 16px;
+  padding: 0 4px 0 16px; color: var(--android-on-surface-variant); flex: none;
+}
+.os-android .m-search input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; color: var(--android-on-surface); height: 100%; }
+.os-android .m-search input::placeholder { color: var(--android-on-surface-variant); }
+.os-android .m-search .ph { flex: 1; font-size: 16px; }
+
+/* 文本框（外框式） */
+.os-android .m-field { position: relative; display: block; }
+.os-android .m-field input, .os-android .m-field textarea {
+  width: 100%; height: 56px; border-radius: 4px; border: 1px solid var(--android-outline); background: transparent; outline: 0;
+  padding: 16px; font-size: 16px; color: var(--android-on-surface); caret-color: var(--android-primary);
+}
+.os-android .m-field textarea { height: auto; min-height: 96px; resize: none; line-height: 24px; }
+.os-android .m-field input:focus, .os-android .m-field textarea:focus { border: 2px solid var(--android-primary); padding: 15px; }
+.os-android .m-field label {
+  position: absolute; left: 12px; top: 16px; padding: 0 4px; font-size: 16px; line-height: 24px; color: var(--android-on-surface-variant);
+  background: var(--android-field-bg, var(--android-surface-container-high)); transition: all .15s var(--android-ease); pointer-events: none;
+}
+.os-android .m-field input:focus + label, .os-android .m-field input:not(:placeholder-shown) + label,
+.os-android .m-field textarea:focus + label, .os-android .m-field textarea:not(:placeholder-shown) + label { top: -9px; font-size: 12px; line-height: 16px; }
+.os-android .m-field input:focus + label, .os-android .m-field textarea:focus + label { color: var(--android-primary); }
+
+/* 单选/复选 */
+.os-android .m-radio { width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--android-on-surface-variant); flex: none; position: relative; margin: 10px; }
+.os-android .m-radio.on { box-shadow: inset 0 0 0 2px var(--android-primary); }
+.os-android .m-radio.on::after { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--android-primary); }
+.os-android .m-check { width: 18px; height: 18px; border-radius: 2px; box-shadow: inset 0 0 0 2px var(--android-on-surface-variant); flex: none; margin: 11px; display: flex; align-items: center; justify-content: center; }
+.os-android .m-check.on { background: var(--android-primary); box-shadow: none; }
+.os-android .m-check svg { width: 16px; height: 16px; fill: var(--android-on-primary); display: none; }
+.os-android .m-check.on svg { display: block; }
+
+/* 浮层：对话框 / 菜单 / 底部动作条 / Snackbar */
+.os-android .m-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.32); z-index: 50; animation: android-fade .2s linear; }
+.os-android .m-scrim.out { opacity: 0; transition: opacity .15s linear; }
+.os-android .m-dialog {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 51;
+  width: calc(100% - 48px); max-width: 360px; min-width: 260px; max-height: calc(100% - 96px); display: flex; flex-direction: column;
+  border-radius: 28px; background: var(--android-surface-container-high); color: var(--android-on-surface); padding: 24px 0 0;
+  animation: android-dlg-in .35s var(--android-ease-dec);
+  --android-field-bg: var(--android-surface-container-high);
+}
+.os-android .m-dialog.out { opacity: 0; transform: translate(-50%, -50%) scale(.96); transition: opacity .12s linear, transform .15s var(--android-ease-acc); }
+.os-android .m-dialog .d-ic { color: var(--android-secondary); display: flex; justify-content: center; margin-bottom: 16px; }
+.os-android .m-dialog .d-hd { font-size: 24px; line-height: 32px; padding: 0 24px; margin-bottom: 16px; }
+.os-android .m-dialog .d-ic + .d-hd { text-align: center; }
+.os-android .m-dialog .d-bd { padding: 0 24px; color: var(--android-on-surface-variant); font-size: 14px; line-height: 20px; letter-spacing: .25px; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+.os-android .m-dialog .d-bd.list { padding: 0; }
+.os-android .m-dialog .d-act { display: flex; justify-content: flex-end; gap: 8px; padding: 24px 24px 24px; flex-wrap: wrap; }
+.os-android .m-dialog .d-opt { display: flex; align-items: center; gap: 4px; padding: 2px 24px 2px 14px; min-height: 48px; font-size: 16px; color: var(--android-on-surface); cursor: pointer; }
+@keyframes android-dlg-in { from { opacity: 0; transform: translate(-50%, -54%) scale(.92); } }
+@keyframes android-fade { from { opacity: 0; } }
+
+.os-android .m-menu {
+  position: absolute; z-index: 60; min-width: 160px; max-width: 280px; padding: 8px 0; border-radius: 8px;
+  background: var(--android-surface-container); color: var(--android-on-surface); box-shadow: var(--android-el2);
+  transform-origin: top right; animation: android-menu-in .25s var(--android-ease-dec);
+}
+.os-android .m-menu.out { opacity: 0; transition: opacity .1s linear; }
+.os-android .m-menu .mi { height: 48px; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; letter-spacing: .1px; cursor: pointer; white-space: nowrap; }
+.os-android .m-menu .mi .ai { color: var(--android-on-surface-variant); }
+.os-android .m-menu .mi.noic { padding-left: 16px; }
+.os-android .m-menu .sep { height: 1px; margin: 8px 0; background: var(--android-outline-variant); }
+@keyframes android-menu-in { from { opacity: 0; transform: scale(.9, .6); } }
+
+.os-android .m-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 51; max-height: calc(100% - var(--android-sb) - 24px); display: flex; flex-direction: column;
+  border-radius: 28px 28px 0 0; background: var(--android-surface-container-low); color: var(--android-on-surface);
+  padding-bottom: var(--android-nb); transition: transform .35s var(--android-ease-dec);
+  --android-field-bg: var(--android-surface-container-low);
+}
+.os-android .m-sheet .handle { touch-action: none; flex: none; height: 36px; display: flex; align-items: center; justify-content: center; cursor: grab; }
+.os-android .m-sheet .handle::before { content: ''; width: 32px; height: 4px; border-radius: 2px; background: var(--android-on-surface-variant); opacity: .4; }
+.os-android .m-sheet .sh-body { overflow-y: auto; min-height: 0; touch-action: pan-y; scrollbar-width: none; }
+.os-android .m-sheet .sh-body::-webkit-scrollbar { display: none; }
+
+.os-android .m-snack {
+  position: absolute; left: 16px; right: 16px; bottom: calc(var(--android-nb) + 16px); z-index: 55; margin: 0 auto; max-width: 480px;
+  min-height: 48px; border-radius: 4px; padding: 6px 8px 6px 16px; display: flex; align-items: center; gap: 8px;
+  background: var(--android-inverse-surface); color: var(--android-inverse-on-surface); box-shadow: var(--android-el3);
+  font-size: 14px; line-height: 20px; letter-spacing: .25px; animation: android-snack-in .3s var(--android-ease-dec);
+}
+.os-android .m-snack .tx { flex: 1; padding: 8px 0; }
+.os-android .m-snack .m-btn.text { color: var(--android-inverse-primary); }
+.os-android .m-snack.out { opacity: 0; transform: translateY(8px); transition: all .2s var(--android-ease-acc); }
+.os-android .with-navbar .m-snack { bottom: calc(var(--android-nb) + 96px); }
+@keyframes android-snack-in { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+/* 进度 */
+.os-android .m-spin { width: 48px; height: 48px; animation: android-rot 1.4s linear infinite; }
+.os-android .m-spin circle { fill: none; stroke: var(--android-primary); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 90 150; animation: android-dash 1.4s ease-in-out infinite; }
+@keyframes android-rot { to { transform: rotate(360deg); } }
+@keyframes android-dash { 0% { stroke-dasharray: 2 150; stroke-dashoffset: 0; } 50% { stroke-dasharray: 90 150; stroke-dashoffset: -30; } 100% { stroke-dasharray: 90 150; stroke-dashoffset: -124; } }
+.os-android .m-linear { height: 4px; border-radius: 2px; background: var(--android-secondary-container); overflow: hidden; position: relative; }
+.os-android .m-linear > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--android-primary); width: calc(var(--v, .4) * 100%); transition: width .3s var(--android-ease); }
+
+/* 页面转场（共享 X 轴） */
+.os-android .m-page.enter { animation: android-page-in .45s var(--android-ease) both; }
+.os-android .m-page.leave { animation: android-page-out .4s var(--android-ease) both; pointer-events: none; }
+.os-android .m-page.under-in { animation: android-under-in .4s var(--android-ease) both; }
+.os-android .m-page.under-out { animation: android-under-out .45s var(--android-ease) both; }
+@keyframes android-page-in { from { transform: translateX(22%); opacity: 0; } 35% { opacity: 1; } }
+@keyframes android-page-out { to { transform: translateX(22%); opacity: 0; } }
+@keyframes android-under-out { to { transform: translateX(-12%); opacity: 0; } }
+@keyframes android-under-in { from { transform: translateX(-12%); opacity: 0; } }

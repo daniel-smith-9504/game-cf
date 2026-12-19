@@ -1,0 +1,61 @@
+/* ===========================================================
+   iPadOS · home.css —— 主屏幕（分页、图标、小组件外框、页面圆点、编辑模式抖动）、程序坞
+   =========================================================== */
+.os-ipados .pd-home { transform-origin: 50% 50%; }
+.os-ipados .pd-home .hm-pager { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; will-change: transform; }
+.os-ipados .pd-home .hm-page { position: absolute; top: 0; bottom: 0; }
+
+/* 图标与名称 */
+.os-ipados .hm-item { position: absolute; }
+.os-ipados .hm-app { cursor: pointer; }
+.os-ipados .hm-app .pd-icon { box-shadow: none; transition: transform .2s, filter .2s; }
+.os-ipados .hm-app:active .pd-icon { filter: brightness(.75); }
+.os-ipados .hm-label { position: absolute; left: -40px; right: -40px; top: calc(100% + 6px); text-align: center; font-size: 12px; font-weight: 500; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0; pointer-events: none; }
+.os-ipados .hm-widget .hm-label { top: calc(100% + 5px); }
+.os-ipados .hm-badge { position: absolute; right: -8px; top: -7px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 12px; background: #ff3b30; color: #fff; font-size: 15px; font-weight: 500; font-style: normal; display: flex; align-items: center; justify-content: center; z-index: 3; }
+.os-ipados .hm-del { position: absolute; left: -8px; top: -8px; width: 24px; height: 24px; border-radius: 50%; background: rgba(170,170,170,.85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #000; display: none; align-items: center; justify-content: center; z-index: 4; cursor: pointer; font-style: normal; }
+.os-ipados.pd-dark .hm-del { background: rgba(90,90,90,.9); color: #fff; }
+
+/* 小组件外框（内容样式在 widgets 部分） */
+.os-ipados .pd-widget { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: rgba(255,255,255,.92); color: #000; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.os-ipados.pd-dark .pd-widget { background: rgba(28,28,30,.92); color: #fff; }
+.os-ipados .hm-widget { cursor: pointer; }
+.os-ipados .hm-widget:active .pd-widget { filter: brightness(.94); }
+
+/* 页面圆点 */
+.os-ipados .pd-home .hm-dots { position: absolute; left: 0; right: 0; bottom: calc(var(--ipados-dock-icon) + 28px + 10px + 12px); display: flex; justify-content: center; gap: 9px; pointer-events: auto; }
+.os-ipados .pd-home .hm-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.4); cursor: pointer; transition: background .2s; }
+.os-ipados .pd-home .hm-dots i.on { background: #fff; }
+
+/* 编辑模式 */
+.os-ipados .pd-home .hm-editbar { position: absolute; left: 0; right: 0; top: 30px; display: none; justify-content: space-between; padding: 0 26px; z-index: 5; }
+.os-ipados .pd-home.editing .hm-editbar { display: flex; }
+.os-ipados .pd-home .hm-editbar button { height: 30px; border-radius: 15px; background: rgba(200,200,200,.55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #000; font-size: 15px; font-weight: 600; padding: 0 14px; display: flex; align-items: center; cursor: pointer; }
+.os-ipados .pd-home .hm-editbar .hm-add { width: 30px; padding: 0; justify-content: center; }
+.os-ipados.pd-dark .pd-home .hm-editbar button { background: rgba(80,80,80,.6); color: #fff; }
+.os-ipados .editing .hm-item, .os-ipados .pd-dock.editing .dk-app { animation: ipados-jiggle .28s ease-in-out infinite alternate; animation-delay: var(--jd, 0s); }
+.os-ipados .editing .hm-del, .os-ipados .pd-dock.editing .hm-del { display: flex; }
+.os-ipados .pd-dock.editing .dk-recent .hm-del { display: none; }
+.os-ipados .editing .hm-badge { display: none; }
+@keyframes ipados-jiggle { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.os-ipados .hm-item.hm-lifted { visibility: hidden; }
+.os-ipados .hm-anim .hm-item { transition: left .3s cubic-bezier(.3,1,.5,1), top .3s cubic-bezier(.3,1,.5,1); }
+.os-ipados .pd-drag-ghost { position: absolute; z-index: 200; pointer-events: none; transform: scale(1.12); filter: drop-shadow(0 10px 20px rgba(0,0,0,.3)); transition: transform .15s; }
+.os-ipados .pd-drag-ghost .hm-label, .os-ipados .pd-drag-ghost .hm-del { display: none; }
+
+/* ---------- 程序坞 ---------- */
+.os-ipados .pd-dock { pointer-events: none; }
+.os-ipados .pd-dock .dk-bar { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); height: calc(var(--dk) + 28px); padding: 0 14px; pointer-events: auto; border-radius: 30px; will-change: transform; }
+.os-ipados .pd-dock .dk-bg { position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,.26); -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); box-shadow: 0 0 0 .5px rgba(255,255,255,.18) inset, 0 6px 28px rgba(0,0,0,.08); }
+.os-ipados.pd-dark .pd-dock .dk-bg { background: rgba(40,40,40,.4); }
+.os-ipados .pd-dock.dk-inapp .dk-bg { background: rgba(246,246,246,.72); }
+.os-ipados.pd-dark .pd-dock.dk-inapp .dk-bg { background: rgba(36,36,36,.76); }
+.os-ipados .pd-dock.dk-gone .dk-bar { visibility: hidden; }
+.os-ipados .pd-dock .dk-items { position: relative; height: 100%; display: flex; align-items: center; gap: 16px; }
+.os-ipados .pd-dock .dk-app { position: relative; flex: none; cursor: pointer; }
+.os-ipados .pd-dock .dk-app:active .pd-icon { filter: brightness(.75); }
+.os-ipados .pd-dock .dk-sep { width: 1px; align-self: stretch; margin: 16px 0; background: rgba(0,0,0,.18); flex: none; }
+.os-ipados .pd-dock .dk-items .dk-sep:last-child, .os-ipados .pd-dock .dk-sep + .dk-lib:last-child { }
+.os-ipados .pd-dock .dk-lib { flex: none; cursor: pointer; box-sizing: border-box; padding: 0; background: none; position: relative; }
+.os-ipados .pd-dock .dk-lib:active { filter: brightness(.75); }
+.os-ipados .pd-dock .dk-lib-in { display: grid; grid-template-columns: auto auto; justify-content: space-between; align-content: space-between; width: 100%; height: 100%; }

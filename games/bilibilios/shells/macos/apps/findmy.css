@@ -1,0 +1,147 @@
+/* macOS 应用 · 查找（侧栏列表 + 自绘地图 + 信息卡片） */
+.os-macos .fm-win .mx-titlebar { background: rgba(246, 246, 246, .72) !important; -webkit-backdrop-filter: saturate(180%) blur(24px); backdrop-filter: saturate(180%) blur(24px); }
+.os-macos.mx-dark .fm-win .mx-titlebar { background: rgba(44, 44, 46, .72) !important; }
+.os-macos .fm-sb { padding-top: 48px; display: flex; flex-direction: column; }
+.os-macos .fm-segw { padding: 0 2px 10px; }
+.os-macos .fm-segw .mx-seg { width: 100%; height: 24px; }
+.os-macos .fm-segw .mx-seg > button { flex: 1; }
+.os-macos .fm-list { flex: 1 1 auto; overflow-y: auto; margin: 0 -4px; padding: 0 4px; }
+.os-macos .fm-list .mx-sb-head { padding-left: 6px; }
+.os-macos .fm-ri { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 5px 8px; border-radius: 8px; }
+.os-macos .fm-ri.mx-sel { background: var(--mx-fill-2); }
+.os-macos.mx-dark .fm-ri.mx-sel { background: rgba(255, 255, 255, .12); }
+.os-macos .fm-ric { width: 34px; height: 34px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.os-macos .fm-ric .mx-mono, .os-macos .fm-ric svg.mx-mono { width: 34px; height: 34px; }
+.os-macos .fm-dic { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--mx-fill-2); color: var(--mx-text); }
+.os-macos .fm-rt { flex: 1 1 auto; min-width: 0; }
+.os-macos .fm-rt b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-macos .fm-rt b small { font-size: 10px; font-weight: 500; color: var(--mx-text-2); margin-left: 5px; }
+.os-macos .fm-rt span { display: block; font-size: 11px; color: var(--mx-text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.os-macos .fm-rdist { font-size: 11px; color: var(--mx-text-2); flex: none; }
+.os-macos .fm-red { color: var(--mx-red) !important; font-style: normal; }
+.os-macos .fm-medot { width: 16px; height: 16px; border-radius: 50%; background: #0a84ff; box-shadow: 0 0 0 3px #fff, 0 1px 4px 3px rgba(0, 0, 0, .18); }
+.os-macos .fm-ric .fm-medot { width: 14px; height: 14px; }
+.os-macos .fm-addbtn { display: flex; align-items: center; gap: 5px; margin: 8px 6px; padding: 0; border: 0; background: transparent; color: var(--mx-accent); font-size: 12px; }
+.os-macos .fm-addbtn:hover { text-decoration: underline; }
+.os-macos .fm-empty { padding: 30px 10px; text-align: center; color: var(--mx-text-2); font-size: 12px; }
+
+/* 地图 */
+.os-macos .fm-main { top: 0 !important; }
+.os-macos .fm-map { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; background: #f3f0ea; }
+.os-macos .fm-map.fm-dragging { cursor: grabbing; }
+.os-macos .fm-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.os-macos .fm-land { fill: #f3f0ea; }
+.os-macos .fm-blk { fill: #ebe7df; }
+.os-macos .fm-bld { fill: #e0dbd1; }
+.os-macos .fm-park { fill: #cde7bd; }
+.os-macos .fm-st { fill: none; stroke: #fff; stroke-width: 10; }
+.os-macos .fm-water { fill: #a6d1f1; }
+.os-macos .fm-rdc { fill: none; stroke: #e6c86e; stroke-width: 25; }
+.os-macos .fm-rd { fill: none; stroke: #fde49a; stroke-width: 20; }
+.os-macos.mx-dark .fm-map { background: #2a2b2f; }
+.os-macos.mx-dark .fm-land { fill: #2a2b2f; }
+.os-macos.mx-dark .fm-blk { fill: #303135; }
+.os-macos.mx-dark .fm-bld { fill: #37383d; }
+.os-macos.mx-dark .fm-park { fill: #263a2c; }
+.os-macos.mx-dark .fm-st { stroke: #3e4046; }
+.os-macos.mx-dark .fm-water { fill: #1c3954; }
+.os-macos.mx-dark .fm-rdc { stroke: #463e30; }
+.os-macos.mx-dark .fm-rd { stroke: #675a3f; }
+.os-macos .fm-labels, .os-macos .fm-pins, .os-macos .fm-cardl { position: absolute; inset: 0; pointer-events: none; }
+.os-macos .fm-cardl { z-index: 5; }
+.os-macos .fm-lb { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 11px; color: #5f5a50; text-shadow: 0 0 2px #fff, 0 0 3px #fff, 0 0 4px #fff; }
+.os-macos .fm-lb-d { font-size: 13px; font-weight: 700; letter-spacing: .14em; color: rgba(70, 64, 54, .55); }
+.os-macos .fm-lb-r { font-size: 10px; color: #8a7436; }
+.os-macos .fm-lb-v { writing-mode: vertical-rl; letter-spacing: .1em; }
+.os-macos .fm-lb-w { font-size: 12px; font-style: italic; color: #3d7db6; letter-spacing: .2em; }
+.os-macos .fm-lb-p { color: #3f7d31; }
+.os-macos .fm-lb-poi { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #4a4a4a; }
+.os-macos .fm-lb-poi i { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; }
+.os-macos.mx-dark .fm-lb { color: #b9b9be; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 0 4px #000; }
+.os-macos.mx-dark .fm-lb-d { color: rgba(255, 255, 255, .45); }
+.os-macos.mx-dark .fm-lb-r { color: #b39d62; }
+.os-macos.mx-dark .fm-lb-w { color: #6aa6dc; }
+.os-macos.mx-dark .fm-lb-p { color: #79b56a; }
+.os-macos.mx-dark .fm-lb-poi { color: #ddd; }
+
+/* 标注 */
+.os-macos .fm-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: auto; cursor: default; z-index: 1; }
+.os-macos .fm-pin-in { position: absolute; left: -20px; top: -20px; width: 40px; height: 40px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; color: #1d1d1f; box-shadow: 0 2px 8px rgba(0, 0, 0, .28), 0 0 0 .5px rgba(0, 0, 0, .12); transition: transform .15s; }
+.os-macos .fm-pin-in .fm-dic { background: transparent; color: #1d1d1f; }
+.os-macos .fm-pin-p .fm-pin-in svg.mx-mono, .os-macos .fm-pin-p .fm-pin-in .mx-mono { width: 34px; height: 34px; }
+.os-macos .fm-pin:hover { z-index: 3; }
+.os-macos .fm-pin:hover .fm-pin-in { transform: scale(1.08); }
+.os-macos .fm-pin.sel { z-index: 4; }
+.os-macos .fm-pin.sel .fm-pin-in { transform: scale(1.18); box-shadow: 0 0 0 3px var(--mx-accent), 0 4px 14px rgba(0, 0, 0, .3); }
+.os-macos .fm-pin-name { position: absolute; top: 30px; left: 0; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 600; color: #1d1d1f; background: rgba(255, 255, 255, .92); padding: 2px 7px; border-radius: 9px; box-shadow: 0 1px 4px rgba(0, 0, 0, .2); }
+.os-macos .fm-badge { position: absolute; left: 8px; top: -26px; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 0 0 2px #fff; }
+.os-macos .fm-badge-r { background: #ff3b30; }
+.os-macos .fm-pin-me i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #0a84ff; box-shadow: 0 0 0 3px #fff, 0 1px 5px 3px rgba(0, 0, 0, .2); }
+.os-macos .fm-pin-me::before { content: ""; position: absolute; left: -36px; top: -36px; width: 72px; height: 72px; border-radius: 50%; background: rgba(10, 132, 255, .22); animation: macos-fm-pulse 2.4s ease-out infinite; }
+@keyframes macos-fm-pulse { from { transform: scale(.3); opacity: 1; } to { transform: scale(1); opacity: 0; } }
+.os-macos .fm-ring::after { content: ""; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--mx-accent); animation: macos-fm-ring .9s ease-out 3; pointer-events: none; }
+@keyframes macos-fm-ring { from { transform: scale(.8); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+
+/* 地图控件 */
+.os-macos .fm-ctrls { position: absolute; right: 14px; bottom: 36px; display: flex; flex-direction: column; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 4px rgba(0, 0, 0, .2), 0 0 0 .5px rgba(0, 0, 0, .12); }
+.os-macos .fm-ctrls button { width: 30px; height: 30px; border: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .9); color: #333; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.os-macos .fm-ctrls button + button { border-top: .5px solid rgba(0, 0, 0, .15); }
+.os-macos .fm-ctrls button:active { background: #e8e8e8; }
+.os-macos.mx-dark .fm-ctrls button { background: rgba(50, 50, 52, .9); color: #ddd; }
+.os-macos .fm-scale { position: absolute; left: 14px; bottom: 12px; font-size: 10px; color: #555; pointer-events: none; text-shadow: 0 0 2px #fff; }
+.os-macos .fm-scale i { display: block; height: 4px; border: 1.5px solid #555; border-top: 0; margin-bottom: 2px; }
+.os-macos.mx-dark .fm-scale { color: #bbb; text-shadow: 0 0 2px #000; }
+.os-macos.mx-dark .fm-scale i { border-color: #bbb; }
+
+/* 信息卡片 */
+.os-macos .fm-card { position: absolute; width: 292px; max-height: calc(100% - 70px); overflow-y: auto; pointer-events: auto; padding: 12px 14px 10px; border-radius: 14px; color: var(--mx-text);
+  background: rgba(248, 248, 250, .9); -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16), 0 12px 36px rgba(0, 0, 0, .25); animation: macos-pop-in .18s cubic-bezier(.2, .9, .3, 1.15); cursor: default; }
+.os-macos.mx-dark .fm-card { background: rgba(44, 44, 48, .9); box-shadow: 0 0 0 1px rgba(0, 0, 0, .6), inset 0 0 0 .5px rgba(255, 255, 255, .14), 0 12px 36px rgba(0, 0, 0, .5); }
+.os-macos .fm-card-h { display: flex; align-items: flex-start; gap: 10px; }
+.os-macos .fm-card-av { width: 40px; height: 40px; flex: none; display: flex; align-items: center; justify-content: center; }
+.os-macos .fm-card-av .fm-dic { width: 40px; height: 40px; }
+.os-macos .fm-card-av svg.mx-mono { width: 40px; height: 40px; }
+.os-macos .fm-card-t { flex: 1 1 auto; min-width: 0; }
+.os-macos .fm-card-t b { display: block; font-size: 15px; font-weight: 700; color: var(--mx-text-strong); }
+.os-macos .fm-card-t span { display: block; font-size: 11px; color: var(--mx-text-2); margin-top: 2px; }
+.os-macos .fm-bat { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--mx-text-2); margin-top: 2px; }
+.os-macos .fm-bat em { font-style: normal; }
+.os-macos .fm-bat.low { color: var(--mx-red); }
+.os-macos .fm-x { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 0; background: var(--mx-fill-2); color: var(--mx-text-2); display: flex; align-items: center; justify-content: center; }
+.os-macos .fm-x:hover { background: var(--mx-fill-3); }
+.os-macos .fm-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
+.os-macos .fm-act { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px 7px; border: 0; border-radius: 10px; background: var(--mx-fill); color: var(--mx-accent); }
+.os-macos .fm-act:hover { background: var(--mx-fill-2); }
+.os-macos .fm-act b { font-size: 11px; font-weight: 600; color: var(--mx-text); }
+.os-macos .fm-act[disabled] { opacity: .4; pointer-events: none; }
+.os-macos .fm-sec { border-top: .5px solid var(--mx-sep); padding: 7px 0 3px; margin-top: 6px; }
+.os-macos .fm-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 26px; font-size: 12px; font-weight: 500; }
+.os-macos .fm-line.fm-sub { font-weight: 400; color: var(--mx-text-2); font-size: 11px; }
+.os-macos .fm-note { margin: 1px 0 3px; font-size: 11px; color: var(--mx-text-2); line-height: 1.4; }
+.os-macos .fm-link { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 5px 0; font-size: 12px; color: var(--mx-accent); }
+.os-macos .fm-link:hover { text-decoration: underline; }
+.os-macos .fm-mini { border: 0; background: transparent; color: var(--mx-accent); font-size: 11px; padding: 0; }
+.os-macos .fm-banner { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 149, 0, .14); font-size: 11px; color: var(--mx-text-2); }
+.os-macos .fm-banner b { font-size: 12px; color: #c76b00; }
+.os-macos.mx-dark .fm-banner b { color: #ffb340; }
+.os-macos .fm-banner-r { background: rgba(255, 59, 48, .12); }
+.os-macos .fm-banner-r b { color: var(--mx-red) !important; }
+.os-macos .fm-banner .mx-btn { align-self: flex-start; margin-top: 4px; }
+
+/* 表单 */
+.os-macos .fm-form h3, .os-macos .fm-lf h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+.os-macos .fm-form > p, .os-macos .fm-lf p { margin: 0 0 12px; font-size: 12px; color: var(--mx-text-2); line-height: 1.45; }
+.os-macos .fm-fr { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.os-macos .fm-fr > span { width: 48px; text-align: right; font-size: 12px; color: var(--mx-text-2); flex: none; }
+.os-macos .fm-fr .mx-field { flex: 1 1 auto; }
+.os-macos .fm-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 4px; }
+.os-macos .fm-types button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px 8px; border: 0; border-radius: 10px; background: var(--mx-fill); color: var(--mx-text); font-size: 11px; }
+.os-macos .fm-types button.on { background: var(--mx-accent-soft); color: var(--mx-accent); box-shadow: inset 0 0 0 1.5px var(--mx-accent); }
+.os-macos .fm-lf { text-align: center; }
+.os-macos .fm-lf-ic { width: 56px; height: 56px; margin: 0 auto 10px; border-radius: 50%; background: var(--mx-accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+.os-macos .fm-lf .mx-field { width: 100%; text-align: left; }
+.os-macos .fm-lf textarea.mx-field { height: 64px; }
+.os-macos .fm-lf-dots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.os-macos .fm-lf-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--mx-fill-3); }
+.os-macos .fm-lf-dots i.on { background: var(--mx-accent); }
