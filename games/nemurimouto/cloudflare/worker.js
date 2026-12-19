@@ -1,6 +1,9 @@
-// Nemurimouto 独立站：Worker 负责转发 —— 小文件走 Worker 静态资源（≈Pages 上限：单文件 25MiB / 20000 个），
-// 大文件（Android 镜像 / 手机快照 / 数据盘 / APK）走 R2 存储桶 pan 的 game-cf/nemuri/ 前缀。
+// Nemurimouto 独立站（全部在 Cloudflare）：Worker 负责转发 ——
+//   小文件（符合 Pages 上限：单文件 ≤25MiB、≤20000 个）→ Cloudflare Pages 项目 nemuri-game（nemuri-game.pages.dev）；
+//   大文件（Android 镜像 / 手机快照 / 数据盘 / APK）→ R2 存储桶 pan 的 game-cf/nemuri/ 前缀；
+//   /session 自检直接由 Worker 应答。
 const R2_PREFIX = "game-cf/nemuri/";
+const PAGES_ORIGIN = "https://nemuri-game.pages.dev";
 const BIG_BY_PATH = {
   "/files/distros/android-25b3694716302df8.erofs": ["android-25b3694716302df8.erofs", "application/octet-stream"],
   "/lineage/v6/1080/light/home.kwsnap.xz": ["set-1080-4cpus-home.kwsnap.xz", "application/x-xz"],
@@ -119,20 +122,15 @@ export default {
     const big = BIG_BY_PATH[path];
     if (big) return serveBig(request, env, big, false);
 
-    // 其余静态文件：/lineage/v6/* 映射到 /w/lineage/v6/*，其他直接由静态资源绑定返回
-    let assetReq = request;
-    if (path === "/w/index.html") {
-      const u = new URL(request.url);
-      u.pathname = "/w/";
-      assetReq = new Request(u.toString(), request);
-    } else if (path.startsWith("/lineage/")) {
-      const u = new URL(request.url);
-      u.pathname = "/w" + u.pathname;
-      assetReq = new Request(u.toString(), request);
-    }
-    const res = await env.ASSETS.fetch(assetReq);
-    const extra = { ...ISOLATION };
-    if (!res.headers.has("cache-control")) extra["cache-control"] = "public, max-age=600";
-    return withHeaders(res, extra);
+    // 其余静态文件 → Cloudflare Pages（/lineage/v6/* 在 Pages 里位于 /w/lineage/v6/*；/w/index.html 归一到 /w/ 避免 308）
+    let staticPath = path;
+    if (staticPath === "/w/index.html") staticPath = "/w/";
+    else if (staticPath.startsWith("/lineage/")) staticPath = "/w" + staticPath;
+    const target = PAGES_ORIGIN + staticPath + url.search;
+    const pres = await fetch(target, { method: request.method === "HEAD" ? "HEAD" : "GET", headers: request.headers });
+    const h = new Headers(pres.headers);
+    for (const [k, v] of Object.entries(ISOLATION)) h.set(k, v);
+    if (!h.has("cache-control")) h.set("cache-control", "public, max-age=600");
+    return new Response(pres.body, { status: pres.status, statusText: pres.statusText, headers: h });
   },
 };
