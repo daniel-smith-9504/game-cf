@@ -1,8 +1,8 @@
 // Nemurimouto 独立站（全部在 Cloudflare）：Worker 负责转发 ——
 //   小文件（符合 Pages 上限：单文件 ≤25MiB、≤20000 个）→ Cloudflare Pages 项目 nemuri-game（nemuri-game.pages.dev）；
-//   大文件（Android 镜像 / 手机快照 / 数据盘 / APK）→ R2 存储桶 pan 的 game-cf/nemuri/ 前缀；
+//   大文件（Android 镜像 / 手机快照 / 数据盘 / APK）→ R2 存储桶 nemuri-assets（对象直接放在桶根）；
 //   /session 自检直接由 Worker 应答。
-const R2_PREFIX = "game-cf/nemuri/";
+const R2_PREFIX = "";
 const PAGES_ORIGIN = "https://nemuri-game.pages.dev";
 const BIG_BY_PATH = {
   "/files/distros/android-25b3694716302df8.erofs": ["android-25b3694716302df8.erofs", "application/octet-stream"],

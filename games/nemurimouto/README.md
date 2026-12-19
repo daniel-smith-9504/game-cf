@@ -8,9 +8,9 @@
 
 | 组件 | 名称 | 内容 |
 |---|---|---|
-| **Worker** | `nemuri`（自定义域 `nemuri.20130825.xyz`） | 所有请求先到它：`/session` 自检直接放行（返回 `x-wasmdroid: 1`）；大文件路径从 R2 读取并转发（支持 Range/206）；其余静态请求转发到 Pages；所有响应加 COOP/COEP/CORP 头。源码：`cloudflare/worker.js`、`cloudflare/wrangler.toml` |
-| **Pages** | `nemuri-game`（`nemuri-game.pages.dev`） | 符合 Pages 上限（单文件 ≤25MiB、≤20000 个文件）的小文件：入口页 `/`、wasmdroid 运行页 `/w/`、`/w/assets/*`（含 `xz-decompress.min.js`）、`/w/lineage/v6/*`，共 40 个文件约 40MB（最大单文件 14.7MB） |
-| **R2** | 存储桶 `pan` 的 `game-cf/nemuri/` 前缀 | 超过 Pages 上限的大文件：`android-25b3694716302df8.erofs`（983MB，sha256 25b36947…9847）、`set-1080-4cpus-home.kwsnap.xz`（191MB，xz 重压缩快照）、`set-1080-4cpus-data.kwsparse.gz`（6.6MB）、`nemurimouto_v0.11c_android.apk.xz`（241MB，xz 压缩，解压后 312MB） |
+| **Worker** | `nemuri`（新建，自定义域 `nemuri.20130825.xyz`） | 所有请求先到它：`/session` 自检直接放行（返回 `x-wasmdroid: 1`）；大文件路径从 R2 读取并转发（支持 Range/206）；其余静态请求转发到 Pages；所有响应加 COOP/COEP/CORP 头。源码：`cloudflare/worker.js`、`cloudflare/wrangler.toml` |
+| **Pages** | `nemuri-game`（新建，`nemuri-game.pages.dev`） | 符合 Pages 上限（单文件 ≤25MiB、≤20000 个文件）的小文件：入口页 `/`、wasmdroid 运行页 `/w/`、`/w/assets/*`（含 `xz-decompress.min.js`）、`/w/lineage/v6/*`，共 40 个文件约 40MB（最大单文件 14.7MB） |
+| **R2** | 新建专用存储桶 `nemuri-assets`（对象放在桶根） | 超过 Pages 上限的大文件：`android-25b3694716302df8.erofs`（983MB，sha256 25b36947…9847）、`set-1080-4cpus-home.kwsnap.xz`（191MB，xz 重压缩快照）、`set-1080-4cpus-data.kwsparse.gz`（6.6MB）、`nemurimouto_v0.11c_android.apk.xz`（241MB，xz 压缩，解压后 312MB） |
 
 Worker 路由规则：
 - `/files/distros/android-25b3694716302df8.erofs` → R2
