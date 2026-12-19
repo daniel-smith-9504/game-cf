@@ -1,147 +1,143 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23ff8fb3'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E%E2%99%A1%3C/text%3E%3C/svg%3E">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nemurimouto · 离线网页复刻版</title>
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nemurimouto v0.11c · 原版 APK 模拟运行</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0d0f14;color:#e7e9ee;font:15px/1.7 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#8ab4ff}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:#98a0ae;font-size:13px;margin-bottom:18px}
+.card{background:#161a22;border:1px solid #252b36;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 8px;color:#cfd5df}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:3px 0}
+.note{color:#ffcf7a}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+button,.btn{appearance:none;border:1px solid #33405c;background:#1f2940;color:#e7e9ee;border-radius:9px;padding:9px 16px;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#28344f}
+button.primary{background:#3b6ef6;border-color:#3b6ef6;font-weight:600}
+button.primary:hover{background:#2f5ee0}
+button:disabled{opacity:.45;cursor:not-allowed}
+#stage{margin-top:12px}
+#log{background:#0b0d12;border:1px solid #222833;border-radius:9px;padding:10px 12px;font:12px/1.7 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:150px;overflow:auto;color:#aab3c2}
+progress{width:100%;height:10px}
+#frameWrap{display:none;margin-top:14px;border:1px solid #252b36;border-radius:12px;overflow:hidden;background:#000}
+#frame{display:block;width:100%;height:78vh;min-height:560px;border:0}
+#gate{position:fixed;inset:0;background:rgba(6,8,12,.94);display:flex;align-items:center;justify-content:center;padding:18px;z-index:99}
+#gate .box{max-width:420px;background:#161a22;border:1px solid #2a3140;border-radius:14px;padding:22px}
+#gate h2{margin:0 0 8px;font-size:17px}
+#gate p{margin:0 0 16px;color:#aab3c2;font-size:13px}
+.small{font-size:12px;color:#8b93a1}
+</style>
 </head>
-<body class="locked">
-
-<!-- ============ 18+ Gate ============ -->
-<div id="gate" class="gate">
-  <div class="gate-card">
-    <div class="gate-logo">眠</div>
-    <h1>Nemurimouto <span>离线网页复刻版</span></h1>
-    <div class="gate-sub">Web Remake · v0.11c · Built from local game files</div>
-    <div class="gate-warn">
-      <b>18+ 内容提示</b><br>
-      本页由你本地的 Windows 版与 Android 版游戏文件逆向重组而来，包含原作的成人向视觉内容与文字。请确认你已年满 18 周岁，并在所在地法律允许的范围内访问。
-    </div>
-    <div class="gate-btns">
-      <button id="gateEnter" class="btn primary">我已满 18 岁，进入</button>
-      <button id="gateLeave" class="btn ghost">离开</button>
-    </div>
-    <div class="gate-foot">仅限个人学习与离线收藏 · 与 itch.io 官方版本无关 · 未使用官方 HTML5/WebGL 构建</div>
-  </div>
-</div>
-
-<!-- ============ Title Screen ============ -->
-<div id="title" class="title-screen hidden">
-  <div class="title-bg"></div>
-  <div class="title-box">
-    <div class="gate-logo">眠</div>
-    <h1 class="title-main">Nemurimouto</h1>
-    <div class="title-cn">离 线 网 页 复 刻 版</div>
-    <div class="title-btns">
-      <button id="btnContinue" class="btn primary big hidden">继续游戏</button>
-      <button id="btnNew" class="btn primary big">开始新游戏</button>
-      <button id="btnTitleAbout" class="btn ghost big">关于本复刻</button>
-    </div>
-    <div class="title-foot">Day 1 → Day 30 · 原版 Ink 剧本 · Live2D 实时渲染 · 全程离线</div>
-  </div>
-</div>
-
-<!-- ============ Main Game ============ -->
-<div id="game" class="game hidden">
-  <header class="hud">
-    <div class="hud-brand"><span class="mark">眠</span><div><b>Nemurimouto</b><i>Web Remake · v0.11c</i></div></div>
-    <div class="hud-day">
-      <div class="day-line">— Day <b id="hudDay">1</b> —</div>
-      <div class="slots" id="hudSlots" title="每天 5 个时段"></div>
-      <div class="tod" id="hudTod">早晨</div>
-      <div class="mood" id="hudMood">CALM</div>
-    </div>
-    <div class="hud-stats">
-      <div class="stat" id="statLove"><label>爱意 <b>Lv.1</b><span>0 / 90</span></label><div class="bar"><i></i></div></div>
-      <div class="stat" id="statLust"><label>欲望 <b>Lv.1</b><span>0 / 90</span></label><div class="bar lust"><i></i></div></div>
-      <div class="stat money"><label>零花钱</label><b id="hudMoney">¥0</b></div>
-    </div>
-    <div class="hud-btns">
-      <button id="btnWork" class="btn small">工作</button>
-      <button id="btnShop" class="btn small">商店</button>
-      <button id="btnBag" class="btn small">背包</button>
-      <button id="btnMenu" class="btn small ghost">菜单</button>
-    </div>
-  </header>
-
-  <main class="stage-wrap">
-    <div id="stage" class="stage">
-      <div id="bgA" class="stage-bg"></div>
-      <div id="bgB" class="stage-bg"></div>
-      <canvas id="live-canvas"></canvas>
-      <div id="stageLoading" class="stage-loading"><div class="spinner"></div><span>加载 Live2D…</span></div>
-      <div class="stage-loc" id="stageLoc">我的房间</div>
-      <div class="stage-tip">移动鼠标 · 视线跟随　|　拖拽 · 平移　|　滚轮 · 缩放</div>
-      <div id="toast" class="toast"></div>
-    </div>
-
-    <aside class="panel">
-      <div class="panel-block">
-        <h2>行动 <span>ACTION</span><em id="panelSlot"></em></h2>
-        <div class="loc-tabs" id="locTabs">
-          <button data-loc="2">房间</button><button data-loc="1">客厅</button><button data-loc="3">厨房</button><button data-loc="4">浴室</button><button data-loc="5">街道</button>
-        </div>
-        <div id="actionList" class="actions"></div>
-      </div>
-      <div class="panel-block">
-        <h2>状态 <span>STATUS</span></h2>
-        <div class="status-grid" id="statusGrid"></div>
-      </div>
-      <div class="panel-block tips">
-        <h2>小贴士 <span>TIPS</span></h2>
-        <ul>
-          <li>每个行动消耗 1 个时段，每天 5 个时段；用完自动进入下一天。</li>
-          <li>聊天的原始剧本来自游戏内的 Ink 文件，按原版条件（爱意/欲望等级、心情、前置剧情）解锁。</li>
-          <li>心情低于 70 / 50 时，正向好感收益会衰减 15% / 30%。</li>
-          <li>打工赚零花钱 → 商店买礼物 → 送礼提升爱意与欲望 → 触发原版 Relationship Event。</li>
-          <li>第 30 天结束时会进入结局结算，可选择无尽模式继续。</li>
-        </ul>
-      </div>
-    </aside>
-  </main>
-</div>
-
-<!-- ============ Modal ============ -->
-<div id="modal" class="modal">
-  <div class="modal-box">
-    <div class="modal-head"><h3 id="modalTitle">标题</h3><button id="modalClose" class="modal-x">×</button></div>
-    <div id="modalBody" class="modal-body"></div>
-  </div>
-</div>
-
-<!-- ============ Dialogue ============ -->
-<div id="dlg" class="dlg">
-  <div class="dlg-bg" id="dlgBg"></div>
-  <div class="dlg-top"><span id="dlgTitle">剧情</span><button id="dlgClose" class="dlg-skip" title="结束对话">✕</button></div>
-  <div class="dlg-box" id="dlgBox">
-    <div class="dlg-name" id="dlgName"></div>
-    <div class="dlg-text" id="dlgText"></div>
-    <div class="dlg-next" id="dlgNext">点击继续 ▸</div>
-    <div class="dlg-choices" id="dlgChoices"></div>
-  </div>
-</div>
-
-<!-- ============ Ending ============ -->
-<div id="ending" class="ending">
-  <div class="ending-box">
-    <div class="ending-kicker">— Day 30 · Ending —</div>
-    <h2 id="endingTitle">结局</h2>
-    <div id="endingBody" class="ending-body"></div>
-    <div class="ending-btns">
-      <button id="endingEndless" class="btn primary">进入无尽模式</button>
-      <button id="endingRestart" class="btn ghost">从第 1 天重新开始</button>
+<body>
+<div id="gate">
+  <div class="box">
+    <h2>内容提示（18+）</h2>
+    <p>本作品为来自 itch.io 的成人向互动游戏（作者 pachipoi），仅适合 18 岁及以上用户。继续前请确认你已成年，并了解下面的运行要求。</p>
+    <div class="btns">
+      <button class="primary" id="gateYes" type="button">我已满 18 岁，继续</button>
+      <button id="gateNo" type="button">未满 18 岁，离开</button>
     </div>
   </div>
 </div>
 
-<script src="vendor/live2dcubismcore.min.js"></script>
-<script src="vendor/pixi.min.js"></script>
-<script src="vendor/cubism4.min.js"></script>
-<script src="vendor/ink.js"></script>
-<script src="js/live2d.js"></script>
-<script src="js/dialogue.js"></script>
-<script src="js/game.js"></script>
+<div class="wrap">
+  <h1>Nemurimouto v0.11c <span style="font-weight:400;color:#98a0ae;font-size:15px">· 原版 APK · 浏览器内模拟运行</span></h1>
+  <div class="sub">此页面不含 itch.io 官方网页版：它在你的浏览器里用 <a href="https://github.com/Aditya1404Sal/wasmdroid" target="_blank" rel="noopener">wasmdroid</a>（WASM 版 Android 模拟器）直接运行 <b>原版 Android 安装包</b>。</div>
+
+  <div class="card">
+    <h2>运行前须知</h2>
+    <ul>
+      <li><b class="note">建议桌面版 Chrome / Edge</b>（需要 WebGL2、SharedArrayBuffer、OPFS，内存 4GB 以上）；手机浏览器 / iOS 基本跑不动。</li>
+      <li><b class="note">首次进入要下载约 1.6GB</b>（Android 镜像 983MB + 手机快照 296MB + APK 312MB），下载完成后缓存在本机浏览器里，之后再进不用重下。</li>
+      <li>整个页面是纯静态 + 一个代理接口，游戏数据全部来自托管在本仓库 Release 的离线资源，不依赖 itch.io。</li>
+      <li>模拟器启动 + 安装 + 冷启动 Unity 需要几分钟，请耐心等进度走完。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>启动</h2>
+    <div class="btns">
+      <button class="primary" id="startBtn" type="button">启动模拟器并安装原版 APK</button>
+      <a class="btn" href="/api/nemuri/asset?f=apk&dl=1">单独下载 APK（312MB）</a>
+      <a class="btn" id="newTab" href="./w/index.html?start=1&wisp=wss://127.0.0.1:8497/wisp/" target="_blank" rel="noopener">新标签打开模拟器</a>
+    </div>
+    <div id="stage">
+      <progress id="bar" value="0" max="100" style="display:none"></progress>
+      <div id="log">等待启动…</div>
+    </div>
+    <div class="small" style="margin-top:8px">如果 APK 没有自动装进模拟器：点左边「单独下载 APK」，把文件直接拖进模拟器窗口（或点模拟器里的安装 APK 按钮）即可。</div>
+  </div>
+
+  <div id="frameWrap">
+    <iframe id="frame" title="wasmdroid" allow="cross-origin-isolated; autoplay; fullscreen; clipboard-write; gamepad" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var gate = $('gate');
+  if (sessionStorage.getItem('nemuri_adult') === '1') gate.style.display = 'none';
+  $('gateYes').onclick = function(){ sessionStorage.setItem('nemuri_adult','1'); gate.style.display = 'none'; };
+  $('gateNo').onclick = function(){ location.href = '../../index.html'; };
+
+  var logEl = $('log'), bar = $('bar'), frame = $('frame'), frameWrap = $('frameWrap'), startBtn = $('startBtn');
+  function log(s){ logEl.textContent += '\n' + s; logEl.scrollTop = logEl.scrollHeight; }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  var started = false;
+  startBtn.onclick = async function(){
+    if (started) return; started = true; startBtn.disabled = true;
+    logEl.textContent = '开始启动…';
+    frameWrap.style.display = 'block';
+    frame.src = './w/index.html?start=1&wisp=wss://127.0.0.1:8497/wisp/';
+    try {
+      await new Promise(function(res, rej){
+        frame.onload = res;
+        setTimeout(function(){ rej(new Error('模拟器页面加载超时')); }, 120000);
+      });
+      log('模拟器页面已载入，等待界面就绪…');
+      var input = null, doc = null;
+      for (var i = 0; i < 240 && !input; i++) {
+        try { doc = frame.contentDocument; input = doc && doc.getElementById('apkfile'); } catch (e) {}
+        if (!input) await sleep(500);
+      }
+      if (!input) throw new Error('没有找到安装入口（#apkfile）');
+      log('正在下载 APK（约 312MB，下载一次后由浏览器缓存）…');
+      bar.style.display = 'block';
+      var resp = await fetch('/api/nemuri/asset?f=apk');
+      if (!resp.ok) throw new Error('APK 下载失败 HTTP ' + resp.status);
+      var total = Number(resp.headers.get('content-length')) || 312000000;
+      var reader = resp.body.getReader(), chunks = [], got = 0;
+      for (;;) {
+        var r = await reader.read();
+        if (r.done) break;
+        chunks.push(r.value); got += r.value.length;
+        bar.value = Math.min(100, got / total * 100);
+        if (Math.floor(got / 8388608) !== Math.floor((got - r.value.length) / 8388608)) log('  ' + (got / 1048576).toFixed(0) + ' / ' + (total / 1048576).toFixed(0) + ' MB');
+      }
+      log('下载完成，正在把 APK 交给模拟器安装…');
+      bar.style.display = 'none';
+      var file = new File(chunks, 'nemurimouto_v0.11c_android.apk', { type: 'application/vnd.android.package-archive' });
+      var dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      log('已提交安装，后续进度请看下方模拟器窗口（首次可能还要下载 Android 镜像约 1.3GB）。');
+    } catch (e) {
+      log('出错了：' + (e && e.message ? e.message : e));
+      log('可以点「单独下载 APK」，再把文件拖进模拟器窗口手动安装。');
+      startBtn.disabled = false; started = false;
+    }
+  };
+})();
+</script>
 </body>
 </html>
