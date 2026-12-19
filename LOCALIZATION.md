@@ -521,6 +521,10 @@ No Location found for Key=<32位hex>
 
 后来站点里的 `games/nemurimouto/` 已替换为用户提供的 `Nemurimouto_OfflineWeb_v0.11c.zip` 内容：不再使用 Unity WebGL 官方免费构建，而是从 APK/win_c.zip 提取素材重组的纯静态离线网页（Live2D 11 个模型、24 张 CG、21 张背景、296 段音频、无联网请求）。入口仍是 `games/nemurimouto/index.html`，通过静态 HTTP 访问；旧的 `cover-poster.jpg`/`cover-icon.png` 保留用于首页卡片。
 
+### 14.7 内容再替换：离线网页复刻版（Web Remake v0.11c）
+
+进一步把 `games/nemurimouto/` 换成用户提供的新版 `Nemurimouto_WebRemake`（可玩复刻版）：包含 30 天日程、地点/聊天/送礼/商店/工作/培训、Ink 对话、关系事件、结局、自动存档、中英文切换与 Live2D 舞台，资源与剧本随包离线携带；不是上一版的素材画廊。保留 `cover-poster.jpg` / `cover-icon.png` 供首页卡片使用。
+
 ## 15. itch.io Unity WebGL 未删减化（`bocchi-the-fakku-ex`）
 
 itch 页面（`pachipoi.itch.io/bocchi-the-fakku-ex`）只提供一份网页构建 `bocchi-the-fakku-ex_v1.0_webgl_censored`，但作者公开免费提供了未删减的 Windows zip 与 Android apk。对比后确认网页版**不是**用了打码贴图，而是运行时渲染遮罩，因此可以在网页构建上直接改开关得到未删减版。
