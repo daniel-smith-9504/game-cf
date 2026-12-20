@@ -287,6 +287,7 @@ cd /workspace && python3 -m http.server 8000
 | `colette-loop` | 科莱特轮回（コレットループ） | RPG Maker MZ、System.json 术语、插件赌场文案、正文批量汉化、localforage 存档 |
 | `dunner-sister` | 与阴郁系妹妹共度的常识改写生活（ダウナー系妹と過ごす常識改変生活） | RPG Maker MZ、资源加密（*.png_/`*.ogg_`，16 字节头 + 16 字节 XOR）、界面与标题汉化、1120×750 |
 | `shangdiyoudianxian` | 上帝有点闲 | B 站 Toy，单文件 1MB HTML；新版 SDK `isSupport()` 校验、https 限制、稿件 aid 校验 |
+| `shangdi` | 上帝模拟器 | B 站 Toy，单文件 530KB HTML + `audio/peace.mp3`、`audio/war.mp3`；注入桩的 `isSupport` 只对 `getAuthorRelation`/`getVideoUserActions`/`getUserProfile` 返回 true（`share`/`sharePicture` 走本地兜底）；`getChargeUnlock` 需返回 `{status:"ok",data:{unlocked:true}}` 才解锁金身；不加载真实 `toy-sdk.js`（会覆盖桩） |
 
 ## 11. ES Module + Three.js 类游戏要点
 
