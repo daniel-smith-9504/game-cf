@@ -289,6 +289,7 @@ cd /workspace && python3 -m http.server 8000
 | `shangdiyoudianxian` | 上帝有点闲 | B 站 Toy，单文件 1MB HTML；新版 SDK `isSupport()` 校验、https 限制、稿件 aid 校验 |
 | `shangdi` | 上帝模拟器 | B 站 Toy，单文件 530KB HTML + `audio/peace.mp3`、`audio/war.mp3`；注入桩的 `isSupport` 只对 `getAuthorRelation`/`getVideoUserActions`/`getUserProfile` 返回 true（`share`/`sharePicture` 走本地兜底）；`getChargeUnlock` 需返回 `{status:"ok",data:{unlocked:true}}` 才解锁金身；不加载真实 `toy-sdk.js`（会覆盖桩） |
 | `city-metro-simulator` | 城市地铁模拟器 | B 站 Toy，index.html + style.css + boot-map.js + coverage.js + metro.js + trees.js（街景树 bake）+ avenue.webp/portrait.webp 背景 + `cities/<hash>.js` 768 个城市 DLC 全量；自带 `toy-sdk.js` 有 `if(!window.toy && …)` 保护，无需移除；通行证门槛 `Hv()` 用 `getAuthorRelation` + `getVideoUserActions`（关注/点赞/收藏，不看投币）核验 `BV1FsUVz5EiL`；`getUserProfile` 需顶层 nickname（游客模式 localStorage 存档） |
+| `vp` | 虫洞｜体素池核｜测试版 | B 站 Toy，Vite/React 打包，`assets/` 下 31 个 JS/CSS/Worker + `icons/` + `CHANGELOG.json`/`LICENSE.json`/`THIRD_PARTY_NOTICES.json`；关注门控 `Ci()` 只需 `getAuthorRelation`（isFollowing/isAuthor），`isSupport` 只放行三个接口即可；主包内作者封面图与 toy-sdk.js 外链改写为 `_ext/`；`voxpool.shao.fun/api/reports` 为可选遥测保持原样 |
 
 ## 11. ES Module + Three.js 类游戏要点
 
