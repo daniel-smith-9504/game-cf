@@ -1,0 +1,31 @@
+山际 RIDGELINE · 秋名山（榛名山）
+
+道路中心线、部分路宽和地名 © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+Open Database License 1.0
+https://opendatacommons.org/licenses/odbl/1-0/
+The modified route database is supplied under ODbL 1.0 in assets/akina-*.bin. The game code and vehicle artwork are separate from the database.
+
+出典　国土地理院「地理院タイル」（標高タイル DEM5A・DEM、全国最新写真（シームレス））を加工して作成
+https://maps.gsi.go.jp/development/ichiran.html
+Elevations have been filtered, interpolated and adjusted along the road and surrounding hillsides. Photography was used to estimate road widths and vegetation density. No aerial imagery is bundled.
+
+秋名山取材自群马县榛名山，县道 33 号从旧收费站向伊香保的下坡。游戏为五连发卡弯调整了 5.500 至 5.866 公里的路线和地形。无限驾驶会重复这段山路。赛道及周边设施均为游戏近似重建，请勿用于导航。
+远景与天空
+富士山山体摄影 Alpsdake, Mount Fuji from Hotel Mt Fuji 1994-11-29, CC0 1.0
+https://commons.wikimedia.org/wiki/File:Mount_Fuji_from_Hotel_Mt_Fuji_1994-11-29.jpg
+https://creativecommons.org/publicdomain/zero/1.0/
+The skyline has been extracted as an environment layer. Its bearing, distance and lighting are artistic choices. Nearby hills use processed GSI elevation data.
+天空实拍全景与铺装材质 Poly Haven (CC0), processed for in-game lighting and materials
+https://polyhaven.com/a/kloppenheim_06_puresky
+https://polyhaven.com/a/asphalt_01
+林下枯枝、落叶扫描材质 Poly Haven (CC0), converted to WebP and blended on the roadside slopes
+https://polyhaven.com/a/forest_leaves_04
+https://polyhaven.com/a/forest_floor
+
+JPN1 data format
+Gzip. ASCII JPN1 then five signed int32 LE fields for minX, minZ, grid width W, height H and route byte count. Each delta series starts with a signed int32 LE followed by signed int16 LE deltas.
+The route has five delta series of equal sample count. X east, Z south, elevation and half-width are in millimetres. Crossfall uses 0.0001 rise/run units. Akina has 3601 samples including both ends. Samples are equally spaced over the game distance of 7200 m.
+Convert X and Z in metres to WGS84 longitude and latitude using lon0 + X/dx and lat0 - Z/dz.
+Akina    lon0 138.8962326  lat0 36.4819718  dx 89611.951325  dz 110967.934311
+Following the route, a W x H delta series gives terrain elevation in 0.05 m units. W x H unsigned bytes give vegetation estimates from 0 to 9. Both grids have 6 m cells starting at minX, minZ in metres, with X varying fastest.
