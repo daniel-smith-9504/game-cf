@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ragdoll Hit · 布娃娃打击</title>
+<style>
+  html,body{height:100%;margin:0;background:#4D4D4D;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  #stage{position:absolute;left:0;top:0;background:#4D4D4D;overflow:hidden}
+  #game{display:block;width:100%;height:100%;background:#4D4D4D;touch-action:none;outline:none}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(900px 500px at 50% 35%,#5a5a5a 0,#2d2d2d 72%);color:#f2f2f2;z-index:10;
+    transition:opacity .35s ease}
+  #loading.hide{opacity:0;pointer-events:none}
+  .logo{width:132px;height:132px;border-radius:28px;box-shadow:0 12px 40px rgba(0,0,0,.45);margin-bottom:22px}
+  .title{font-size:24px;font-weight:700;letter-spacing:1px}
+  .en{color:rgba(255,255,255,.62);font-size:12px;letter-spacing:2px;margin-top:6px;text-transform:uppercase}
+  .bar{width:min(320px,68vw);height:6px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:26px}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff5d5d,#ffb45d);transition:width .15s linear}
+  .pct{color:rgba(255,255,255,.72);font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}
+  #error{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;
+    background:#1b1b1b;color:#ffb4b4;font-size:13px;white-space:pre-wrap;z-index:20;text-align:center}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="960" height="600" tabindex="-1"></canvas></div>
+<div id="loading">
+  <img class="logo" src="cover-icon.png" alt="">
+  <div class="title">布娃娃打击</div>
+  <div class="en">Ragdoll Hit</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div class="pct" id="pct">正在加载… 0%</div>
+</div>
+<div id="error"></div>
+
+<script>
+/* 本地版 PokiSDK 桩：屏蔽广告与平台校验，保持单机流程畅通 */
+(function(){
+  var noop = function(){};
+  var resolve = function(v){ return Promise.resolve(v); };
+  window.PokiSDK = {
+    init: function(){ return resolve(); },
+    setDebug: noop,
+    gameLoadingStart: noop,
+    gameLoadingProgress: noop,
+    gameLoadingFinished: noop,
+    gameplayStart: noop,
+    gameplayStop: noop,
+    commercialBreak: function(){ return resolve(); },
+    rewardedBreak: function(){ return resolve(true); },
+    shareableURL: function(){ return resolve(location.href); },
+    getUser: function(){ return resolve(null); },
+    getToken: function(){ return resolve(''); },
+    getDeviceInfo: function(){
+      return {category: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop'};
+    },
+    getLanguage: function(){ return 'zh'; },
+    getURLParam: function(name){
+      try { return new URLSearchParams(location.search).get(name) || ''; } catch(e){ return ''; }
+    },
+    isAdBlocked: function(){ return false; },
+    customEvent: noop,
+    logError: function(e){ console.warn('[PokiSDK]', e); },
+    displayAd: noop,
+    destroyAd: noop,
+    happyTime: noop
+  };
+})();
+</script>
+<script src="Build/d9d605cb1c18b4ed9fb179406f02ceab.loader.js"></script>
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var loading = document.getElementById('loading');
+  var fill = document.getElementById('fill');
+  var pct = document.getElementById('pct');
+  var errBox = document.getElementById('error');
+  var instance = null;
+  var bridgeName = null;
+  var readySent = false;
+
+  function resize(){
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var w = vw, h = vh;
+    var ratio = w / h;
+    if (ratio > 24 / 9) w = h * 24 / 9;
+    if (ratio < 9 / 24) h = w * 9 / 24;
+    stage.style.width = w + 'px';
+    stage.style.height = h + 'px';
+    stage.style.left = (vw - w) / 2 + 'px';
+    stage.style.top = (vh - h) / 2 + 'px';
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
+  resize();
+
+  function maybeReady(){
+    if (instance && bridgeName && !readySent){
+      readySent = true;
+      try { instance.SendMessage(bridgeName, 'ready'); } catch(e){ console.warn(e); }
+    }
+  }
+
+  window.initPokiBridge = function(name){
+    bridgeName = name;
+    maybeReady();
+  };
+  window.commercialBreak = function(){
+    setTimeout(function(){
+      if (instance && bridgeName){
+        try { instance.SendMessage(bridgeName, 'commercialBreakCompleted'); } catch(e){ console.warn(e); }
+      }
+    }, 60);
+  };
+  window.rewardedBreak = function(){
+    setTimeout(function(){
+      if (instance && bridgeName){
+        try { instance.SendMessage(bridgeName, 'rewardedBreakCompleted', 'true'); } catch(e){ console.warn(e); }
+      }
+    }, 60);
+  };
+  window.shareableURL = function(){
+    if (instance && bridgeName){
+      try { instance.SendMessage(bridgeName, 'shareableURLResolved', location.href); } catch(e){ console.warn(e); }
+    }
+  };
+  window.getUser = function(){
+    if (instance && bridgeName){
+      try { instance.SendMessage(bridgeName, 'getUserResolved', '{}'); } catch(e){ console.warn(e); }
+    }
+  };
+  window.getToken = function(){
+    if (instance && bridgeName){
+      try { instance.SendMessage(bridgeName, 'getTokenResolved', ''); } catch(e){ console.warn(e); }
+    }
+  };
+
+  var config = {
+    dataUrl: 'Build/3338c1fab0254118d94e7278963be9f4.data.unityweb',
+    frameworkUrl: 'Build/ae7e3b4bdec4176bd62c24dfc2799d25.framework.js.unityweb',
+    codeUrl: 'Build/1aedb70085073113e2b55ca86f37e2e8.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'Ericetto',
+    productName: 'Ragdoll Hit',
+    productVersion: '0.1',
+    maxRatio: 24 / 9,
+    minRatio: 9 / 24,
+    showBanner: function(msg, type){
+      if (type === 'error'){
+        console.error(msg);
+        errBox.textContent = '游戏加载失败：\n' + msg;
+        errBox.style.display = 'flex';
+      } else {
+        console.warn(msg);
+      }
+    }
+  };
+
+  var canvas = document.getElementById('game');
+  createUnityInstance(canvas, config, function(progress){
+    var p = Math.round(progress * 100);
+    fill.style.width = p + '%';
+    pct.textContent = '正在加载… ' + p + '%';
+  }).then(function(game){
+    instance = game;
+    window.unityGame = game;
+    loading.classList.add('hide');
+    setTimeout(function(){ loading.style.display = 'none'; }, 400);
+    maybeReady();
+  }).catch(function(message){
+    console.error(message);
+    errBox.textContent = '游戏加载失败：\n' + message;
+    errBox.style.display = 'flex';
+  });
+})();
+</script>
+</body>
+</html>

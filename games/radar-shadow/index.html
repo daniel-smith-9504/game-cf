@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script><script>
+
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  // 本地化：本作仅校验是否关注作者（getAuthorRelation），其余接口保持通用桩
+  var KNOWN={};
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||KNOWN[bvid]||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(n){return Promise.resolve(n==='getAuthorRelation'||n==='getVideoUserActions'||n==='getUserProfile');});
+    set('onChargeUnlockChange',function(cb){return function(){};});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; try{W.toy.__toyStub=1;}catch(e){} install(W.toy);
+  var n=0,iv=setInterval(function(){try{W.toy=W.toy||{};W.toy.__toyStub=1;}catch(e){} install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+
+</script><script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=65250070114304;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no, email=no, address=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>雷达暗影：1980→2026 | 史图馆六边形迷雾信息战棋</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d191e'/%3E%3Cpolygon points='16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5' fill='none' stroke='%2335e0a1' stroke-width='2.2'/%3E%3Cpath d='M16 16 L24 10' stroke='%23ffc43d' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffc43d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css?v=2.3.3" />
+  <link rel="stylesheet" href="./css/battle.css?v=2.3.3" />
+  <link rel="stylesheet" href="./css/reference_skin.css?v=2.3.9" />
+  <link rel="stylesheet" href="./css/console_finish.css?v=2.3.3" />
+  <script id="toy-sdk" type="text/plain">/* 本地化：不加载真实 toy-sdk.js，已注入解锁桩（原镜像见 _ext/s1.hdslb.com/...） */</script>
+  <script defer src="./js/console_art.js?v=2.3.3"></script>
+  <script defer src="./js/hex.js"></script>
+  <script defer src="./js/scenarios.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/ai.js"></script>
+  <script defer src="./js/engine.js"></script>
+  <script defer src="./js/renderer.js?v=2.3.3"></script>
+  <script defer src="./js/dossier.js"></script>
+  <script defer src="./js/toy-bridge.js?v=2.3.7"></script>
+  <script defer src="./js/reference_skin.js?v=2.3.9"></script>
+  <script defer src="./js/main.js?v=2.3.7"></script>
+</head>
+<body>
+  <div class="game-backdrop" aria-hidden="true">
+    <canvas id="title-diorama-canvas" class="title-diorama-canvas"></canvas>
+  </div>
+
+  <!-- =======================================================================
+       TITLE SCREEN — HANDCRAFTED MILITARY AVIATION & COASTAL RADAR DIORAMA
+       ======================================================================= -->
+  <div id="title-overlay" class="title-overlay">
+    <!-- Home console (Restored v1.0 commanding scale & clean single-column presence) -->
+    <div class="title-shell atlas-enamel">
+      <div class="title-header-row">
+        <div class="title-scope-bezel" aria-hidden="true">
+          <canvas id="title-radar-scope" width="84" height="84"></canvas>
+        </div>
+        <h1 class="title-main">雷达暗影</h1>
+        <span class="title-years">1980–2026</span>
+      </div>
+
+      <button id="btn-start-tutorial" type="button" class="btn-tutorial-launch" aria-describedby="title-tutorial-time">
+        <span class="title-tutorial-label">
+          <svg class="mil-ico ico-lg" viewBox="3.5 2 10.5 12" aria-hidden="true"><polygon points="3.5,2 14,8 3.5,14" fill="currentColor"/></svg>
+          <span>开始教学</span>
+        </span>
+      </button>
+      <p id="title-tutorial-time" class="title-tutorial-time">约 30 秒 · 一步看懂山影盲区与电磁静默</p>
+
+      <section class="title-campaigns" aria-labelledby="title-campaign-heading">
+        <div class="title-campaign-head">
+          <h2 id="title-campaign-heading">直接进入战役</h2>
+          <div class="title-diff-switch" role="group" aria-label="难度选择">
+            <button id="btn-diff-casual" type="button" class="diff-chip active" data-diff="casual" aria-pressed="true">科普轻松</button>
+            <button id="btn-diff-hardcore" type="button" class="diff-chip" data-diff="hardcore" aria-pressed="false">硬核对抗</button>
+          </div>
+        </div>
+        <div id="title-campaign-list" class="title-campaign-list">
+          <button type="button" class="title-campaign" data-scenario="era1980">
+            <span class="title-campaign-year">1980</span>
+            <strong>脉冲盲战</strong>
+            <span class="title-entry-arrow">进入</span>
+          </button>
+          <button type="button" class="title-campaign" data-scenario="era2008">
+            <span class="title-campaign-year">2008</span>
+            <strong>相控阵对弈</strong>
+            <span class="title-entry-arrow">进入</span>
+          </button>
+          <button type="button" class="title-campaign" data-scenario="era2026">
+            <span class="title-campaign-year">2026</span>
+            <strong>天网决战</strong>
+            <span class="title-entry-arrow">进入</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="title-assist">
+        <button id="btn-perk-title" type="button" class="title-assist-button">
+          <svg class="mil-ico perk-shield-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L13.5 3.8V8.1C13.5 11.4 11.2 13.7 8 14.8C4.8 13.7 2.5 11.4 2.5 8.1V3.8L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 8.1L7.3 9.9L10.8 6.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span class="title-assist-copy">
+            <strong>AI 托管 · 演习外挂</strong>
+            <small>全自动代打 · 无限能量 · 自动躲导弹</small>
+          </span>
+          <span id="title-assist-action" class="title-entry-arrow">查看解锁</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="battle-ui" class="battle-ui" inert>
+    <canvas id="battle-reference" aria-hidden="true"></canvas>
+    <header class="atlas-head atlas-enamel">
+      <div class="atlas-chapter">
+        <span id="hdr-era-year" class="atlas-year">1980</span>
+        <strong id="hdr-era-badge">脉冲盲战</strong>
+      </div>
+      <div class="atlas-health" aria-label="基地状态">
+        <div class="atlas-hp">
+          <span id="hdr-player-hq-reading" class="atlas-reading">我方 <strong id="hdr-player-hq-hp">100%</strong></span>
+          <span class="atlas-hp-track"><i id="hdr-player-hq-bar"></i></span>
+        </div>
+        <div class="atlas-hp atlas-hp-enemy">
+          <span id="hdr-enemy-hq-reading" class="atlas-reading">敌方 <strong id="hdr-enemy-hq-hp">未知</strong></span>
+          <span class="atlas-hp-track"><i id="hdr-enemy-hq-bar"></i></span>
+        </div>
+      </div>
+      <div class="atlas-clock" title="任务计时">
+        <canvas id="clock-7seg-canvas" aria-hidden="true"></canvas>
+        <span id="hdr-timer" class="sr-only">00:00</span>
+      </div>
+      <button id="btn-pause" class="atlas-pause" type="button" aria-pressed="false" title="暂停或继续 [空格]">
+        <span class="atlas-pause-icon" aria-hidden="true"></span><span id="pause-label">暂停</span>
+      </button>
+      <details id="battle-menu" class="atlas-menu">
+        <summary aria-label="战斗菜单" title="战斗菜单"><i aria-hidden="true"></i></summary>
+        <div class="atlas-popover atlas-enamel">
+          <div class="atlas-popover-scroll">
+            <div id="battle-era-picker" class="atlas-era-picker" role="group" aria-label="章节">
+              <button type="button" data-battle-era="eraTutorial" aria-pressed="true">演习</button>
+              <button type="button" data-battle-era="era1980" aria-pressed="false">1980</button>
+              <button type="button" data-battle-era="era2008" aria-pressed="false">2008</button>
+              <button type="button" data-battle-era="era2026" aria-pressed="false">2026</button>
+            </div>
+            <div class="atlas-menu-grid">
+              <button id="btn-restart" type="button">重开本局</button>
+              <button id="btn-difficulty-toggle" type="button"><span id="difficulty-label">难度 · 科普轻松</span></button>
+              <button id="btn-menu-ai-hint" type="button"><span id="menu-ai-hint-label">AI 标靶 · 开</span></button>
+              <button id="btn-instant-launch" type="button"><span id="instant-launch-label">一点即飞 · 关</span></button>
+              <button id="btn-archive-open" type="button">年代档案</button>
+              <button id="btn-redeploy" type="button">重布阵</button>
+              <button id="btn-bgm" type="button"><span id="bgm-label">音乐 · 开</span></button>
+              <button id="btn-mute" type="button"><span id="mute-label">音效 · 开</span></button>
+              <button id="btn-help-open" type="button">操作说明</button>
+              <button id="btn-back-title" type="button">返回首页</button>
+            </div>
+            <details id="advisor-bar" class="atlas-menu-section hidden" open>
+              <summary id="advisor-badge">AI 参谋与作弊辅助</summary>
+              <p id="advisor-text"></p>
+              <div class="atlas-menu-grid">
+                <button id="btn-advisor-apply" type="button"><span id="advisor-apply-label">AI 一键出击</span></button>
+                <button id="btn-auto-emcon" type="button"><span id="auto-emcon-label">自动躲导弹：关</span></button>
+                <button id="btn-menu-autopilot" type="button"><span id="menu-autopilot-label">AI 全托管：关</span></button>
+                <button id="btn-menu-cheat" type="button"><span id="menu-cheat-label">演习外挂：关</span></button>
+              </div>
+            </details>
+            <details id="battle-diagnostics" class="atlas-menu-section">
+              <summary>雷达与战况</summary>
+              <div class="atlas-telemetry">
+                <span id="radar-net-tech"></span><span id="multistatic-pill"></span>
+                <span>辐射 <strong id="elint-value-desktop"></strong></span><span id="spectrum-pill"></span>
+              </div>
+              <div id="radar-station-list" class="radar-list"></div>
+              <div class="atlas-spectrum"><canvas id="spectrum-canvas" height="38"></canvas></div>
+              <p id="hover-hex-info" class="atlas-hover-detail"></p>
+              <div id="combat-log" class="combat-log"></div>
+              <button id="btn-end-review" type="button">结束并复盘</button>
+            </details>
+          </div>
+        </div>
+      </details>
+    </header>
+
+    <main class="atlas-workspace">
+      <div id="battle-map" class="atlas-map">
+        <canvas id="hex-canvas" aria-label="海峡战场"></canvas>
+      </div>
+
+      <section id="battle-deck" class="atlas-deck atlas-enamel" aria-label="战术控制台">
+        <div id="battle-tape" class="atlas-tape">
+          <div id="tutorial-card" class="atlas-tutorial hidden">
+            <span id="tut-step-badge" class="atlas-step">1/3</span>
+            <span id="tut-text">选择卫星，扫描东岸</span>
+            <button id="btn-tut-skip" type="button">跳过</button>
+          </div>
+          <div id="mission-banner" class="hidden"><span id="mission-banner-text">拖动时间轴回看战局</span></div>
+          <div id="battle-status" class="atlas-status" role="status">
+            <span id="battle-status-main">侦察东岸</span>
+            <span id="battle-status-detail"></span>
+          </div>
+          <svg class="atlas-hazard-symbol" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 22 21H2L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M12 9v5m0 3v.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="atlas-instruments">
+          <div class="atlas-energy">
+            <canvas id="dial-ap-mobile" aria-hidden="true"></canvas>
+            <span id="ap-reading" class="atlas-reading">能量 <strong id="ap-value-mobile">9.0</strong></span>
+          </div>
+          <button id="btn-emcon-mobile" type="button" class="atlas-radar" role="switch" aria-checked="true" aria-label="雷达" title="拨动雷达 [E]">
+            <span class="atlas-rocker" aria-hidden="true"><i><canvas></canvas></i></span>
+            <span class="hw-emcon-txt">雷达开机</span>
+          </button>
+        </div>
+
+        <div class="atlas-commands">
+          <!-- Route Confirmation Mode (Shows Faceplate Giant Ceramic Button + Undo/Cancel) -->
+          <div id="route-hud" class="atlas-route hidden">
+            <div class="atlas-route-unit">
+              <svg id="route-unit-symbol" class="atlas-unit-symbol" viewBox="0 0 16 16" aria-hidden="true">
+                <use id="route-unit-icon" href="#unit-icon-stealth"/>
+              </svg>
+              <strong id="route-hud-card">隐身突击机</strong>
+              <span id="route-hud-cost">消耗 4 能量</span>
+            </div>
+            <div class="atlas-actions">
+              <button id="btn-route-launch" class="atlas-launch" type="button">
+                <span id="route-launch-label">确认出击</span>
+              </button>
+              <div class="atlas-alternate">
+                <button id="btn-route-undo" type="button">撤销</button>
+                <button id="btn-route-cancel" type="button">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Post-Match Replay Scrubber -->
+          <div id="replay-bar" class="atlas-replay hidden">
+            <span id="replay-time-label">00:00</span>
+            <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="复盘时间轴">
+            <button id="btn-replay-play" type="button">播放复盘</button>
+            <button id="btn-show-debrief" type="button">战报</button>
+            <button id="btn-replay-home" type="button" class="replay-home-btn">返回首页</button>
+          </div>
+
+          <!-- Standby Hardware Deck: 4-Unit Keycap Strip + Iconic Ceramic Hero Button + Dual Gunmetal Switches -->
+          <div id="unit-standby" class="atlas-standby">
+            <div id="unit-picker" class="atlas-unit-strip" role="group" aria-label="选择出击单位">
+              <button id="card-satellite" type="button" class="atlas-card satellite" data-card="satellite" title="过顶卫星：透雾扫出敌雷达与山影盲区 [1]">
+                <div class="atlas-card-title">
+                  <svg class="mil-ico atlas-card-icon" viewBox="0 0 16 16" aria-hidden="true"><g id="unit-icon-satellite"><rect x="6.2" y="4.5" width="3.6" height="7" fill="currentColor"/><rect x="1" y="6" width="4.2" height="4" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="10.8" y="6" width="4.2" height="4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.2 8h1M9.8 8h1" stroke="currentColor" stroke-width="1.4"/></g></svg>
+                  <span class="atlas-card-name">卫星</span>
+                </div>
+                <span id="sat-cost" class="atlas-card-cost">3 能量</span>
+                <span id="sat-role" class="sr-only">透雾扫盲区</span>
+                <div id="cd-satellite" class="atlas-card-cooldown hidden"></div>
+              </button>
+
+              <button id="card-stealth" type="button" class="atlas-card stealth" data-card="stealth" title="隐身突击：贴绿色山影盲区炸毁敌雷达或基地 [2]">
+                <div class="atlas-card-title">
+                  <svg class="mil-ico atlas-card-icon" viewBox="0 0 16 16" aria-hidden="true"><path id="unit-icon-stealth" d="M14.5 8L10 6.8 9 4.5 7.8 6.4 4.2 2.5 2.8 3.2 3.2 6.4 1.5 5.8 2 8 1.5 10.2 3.2 9.6 2.8 12.8 4.2 13.5 7.8 9.6 9 11.5 10 9.2z" fill="currentColor"/></svg>
+                  <span class="atlas-card-name">隐身</span>
+                </div>
+                <span class="atlas-card-cost">4 能量</span>
+                <div id="cd-stealth" class="atlas-card-cooldown hidden"></div>
+              </button>
+
+              <button id="card-recon" type="button" class="atlas-card recon" data-card="recon" title="侦察机：低耗探路点亮迷雾与敌雷达 [3]">
+                <div class="atlas-card-title">
+                  <svg class="mil-ico atlas-card-icon" viewBox="0 0 16 16" aria-hidden="true"><path id="unit-icon-recon" d="M13.5 8L9.5 7 7 2 5.2 2.4 6 7 2.5 5.5 2 6.8 4.2 8 2 9.2 2.5 10.5 6 9 5.2 13.6 7 14 9.5 9z" fill="currentColor"/></svg>
+                  <span class="atlas-card-name">侦察</span>
+                </div>
+                <span class="atlas-card-cost">2 能量</span>
+                <div id="cd-recon" class="atlas-card-cooldown hidden"></div>
+              </button>
+
+              <button id="card-decoy" type="button" class="atlas-card decoy" data-card="decoy" title="诱饵蜂群：占满敌防空拦截通道掩护隐身机 [4]">
+                <div class="atlas-card-title">
+                  <svg class="mil-ico atlas-card-icon" viewBox="0 0 16 16" aria-hidden="true"><g id="unit-icon-decoy"><polygon points="14,8 9.5,5.8 10.6,8 9.5,10.2" fill="currentColor"/><polygon points="8.5,4.2 4,2 5.2,4.2 4,6.4" fill="currentColor"/><polygon points="8.5,11.8 4,9.6 5.2,11.8 4,14" fill="currentColor"/></g></svg>
+                  <span class="atlas-card-name">诱饵</span>
+                </div>
+                <span class="atlas-card-cost">2 能量</span>
+                <div id="cd-decoy" class="atlas-card-cooldown hidden"></div>
+              </button>
+            </div>
+
+            <div class="atlas-actions">
+              <button id="btn-hero-action" class="atlas-launch" type="button" title="一键执行 AI 最优绕山突击（未解锁也可免费试 1 次）">
+                <span id="hero-action-label">AI 一键出击</span>
+              </button>
+              <div class="atlas-alternate">
+                <button id="btn-hw-autopilot" type="button" class="hw-switch-btn" aria-pressed="false" title="AI 全自动托管通关（关注解锁）">
+                  <i class="hw-led" aria-hidden="true"></i>
+                  <span id="hw-autopilot-label">AI 托管</span>
+                </button>
+                <button id="btn-hw-cheat" type="button" class="hw-switch-btn cheat" aria-pressed="false" title="演习外挂：无限能量 + 无限卫星 + 我方无敌（关注解锁）">
+                  <i class="hw-led" aria-hidden="true"></i>
+                  <span id="hw-cheat-label">演习外挂</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       史图馆 · 年代技术档案 PRE-MISSION OVERLAY
+       ======================================================================= -->
+  <div id="era-brief-modal" class="modal-backdrop hidden">
+    <div class="era-brief-card atlas-enamel" role="dialog" aria-modal="true" aria-labelledby="era-brief-title">
+      <div class="eb-header">
+        <div class="eb-eyebrow">史图馆 · 年代技术档案</div>
+        <div class="eb-title-row">
+          <span id="era-brief-year" class="eb-year-pill ice">1980</span>
+          <h2 id="era-brief-title" class="eb-title" tabindex="-1">第1章 · 脉冲盲战</h2>
+        </div>
+        <div id="era-brief-tag" class="eb-tag">1980 · 模拟脉冲时代</div>
+      </div>
+
+      <div class="eb-bullets">
+        <div class="eb-item regime">
+          <div class="eb-item-k">1. 本年代防空体制</div>
+          <p id="eb-regime" class="eb-item-v"></p>
+        </div>
+        <div class="eb-item why">
+          <div class="eb-item-k">2. 为什么只能这样打</div>
+          <p id="eb-why" class="eb-item-v"></p>
+        </div>
+        <div class="eb-item tactic">
+          <div class="eb-item-k">3. 参谋制胜要点</div>
+          <p id="eb-tactic" class="eb-item-v"></p>
+        </div>
+        <details id="eb-overview" class="eb-item">
+          <summary class="eb-item-k">战役概况</summary>
+          <p id="eb-overview-text" class="eb-item-v"></p>
+        </details>
+      </div>
+
+      <div class="eb-assist-tip">
+        傻瓜操作：直接点地图上的迷雾或敌方建筑就能自动选机画线！不想手操可直接点战场下方的「AI 一键出击 / AI 托管 / 演习外挂」。
+      </div>
+
+      <button id="btn-era-brief-start" type="button" class="eb-start-btn">
+        <svg class="mil-ico ico-lg" viewBox="0 0 16 16" aria-hidden="true"><polygon points="3.5,2 14,8 3.5,14" fill="currentColor"/></svg>
+        <span>了解档案 · 立即开战</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       POST-MATCH DEBRIEF & 1200x675 PNG MODAL
+       ======================================================================= -->
+  <div id="debrief-modal" class="modal-backdrop hidden">
+    <section class="debrief-card atlas-enamel" role="dialog" aria-modal="true" aria-labelledby="debrief-title">
+      <header class="debrief-header">
+        <div>
+          <div id="debrief-outcome-badge" class="debrief-outcome">任务完成</div>
+          <h2 id="debrief-title" class="debrief-title" tabindex="-1">1980 脉冲盲战</h2>
+        </div>
+        <div class="debrief-rank-box">
+          <div id="debrief-rank" class="debrief-rank">S</div>
+          <div id="debrief-medal" class="debrief-medal">幽灵暗影大师</div>
+        </div>
+      </header>
+
+      <div class="debrief-content">
+        <dl class="debrief-metrics" aria-label="战斗数据">
+          <div class="dm-item"><dt>战斗时长</dt><dd id="debrief-duration">01:30</dd></div>
+          <div class="dm-item"><dt>山影隐蔽率</dt><dd id="debrief-shadow">62%</dd></div>
+          <div class="dm-item"><dt>摧毁雷达</dt><dd id="debrief-radars">2 座</dd></div>
+          <div class="dm-item"><dt>诱饵过载</dt><dd id="debrief-saturations">3 次</dd></div>
+          <div class="dm-item"><dt>静默诱偏</dt><dd id="debrief-emcon">1 次</dd></div>
+          <div class="dm-item"><dt>我方基地</dt><dd id="debrief-hqhp">100%</dd></div>
+        </dl>
+
+        <div class="debrief-utility">
+          <details id="debrief-notes" class="debrief-section">
+            <summary>战后记录</summary>
+            <p id="debrief-quote" class="debrief-quote"></p>
+            <p id="debrief-history-note" class="debrief-history-note"></p>
+          </details>
+          <details id="tut-grad-bar" class="debrief-section hidden">
+            <summary>选择其他章节</summary>
+            <div class="tg-btns">
+              <button type="button" class="db-btn" data-grad-era="era2008">2008 相控阵对弈</button>
+              <button type="button" class="db-btn" data-grad-era="era2026">2026 天网决战</button>
+            </div>
+          </details>
+          <button id="btn-perk-debrief" type="button" class="perk-status-bar debrief-perk-bar">
+            <span class="perk-bar-left">
+              <svg class="mil-ico perk-shield-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5L13.5 3.8V8.1C13.5 11.4 11.2 13.7 8 14.8C4.8 13.7 2.5 11.4 2.5 8.1V3.8L8 1.5Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 8.1L7.3 9.9L10.8 6.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span class="perk-bar-title">AI 托管 · 演习外挂</span>
+            </span>
+            <span id="perk-debrief-pill" class="perk-badge-pill locked">未解锁 · 点击查看</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="debrief-footer">
+        <div id="export-toast" class="export-toast hidden" role="status"></div>
+        <div class="debrief-actions">
+          <button id="btn-next-era" type="button" class="db-btn primary">下一章</button>
+          <button id="btn-peek-map" type="button" class="db-btn">全图复盘</button>
+          <button id="btn-replay-again" type="button" class="db-btn">再战一局</button>
+          <button id="btn-export-png" type="button" class="db-btn">导出战报</button>
+          <button id="btn-debrief-home" type="button" class="db-btn">返回首页</button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <!-- =======================================================================
+       CONCISE FIELD MANUAL MODAL
+       ======================================================================= -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="help-card atlas-enamel" role="dialog" aria-modal="true" aria-labelledby="battle-help-title">
+      <div class="help-head">
+        <h3 id="battle-help-title">速查战法指南</h3>
+        <button id="btn-help-close" type="button" class="hdr-btn">关闭</button>
+      </div>
+      <div class="help-body">
+        <p><b>1. 极简操作（直点地图就行）：</b>直接点地图上的迷雾会自动选卫星或侦察机；直接点敌雷达或基地会自动选隐身机并画好绿色山影路线！也可以直接点右侧控制台顶排 4 个兵种实体键。</p>
+        <p><b>2. 雷达与电磁静默：</b>敌方反辐射导弹顺着雷达波来袭时，点闪烁的「关闭雷达」即可让导弹失去信号偏航坠海。</p>
+        <p><b>3. AI 一键出击 / 全托管 / 演习外挂：</b>右侧大陶瓷键支持免费试用 1 次「AI 一键出击」；关注「STG工作室」并验证后，直接拨动右下角金属开关即可一键开启<b>「AI 托管」</b>与<b>「演习外挂（无限能量+无限卫星+我方无敌）」</b>！</p>
+        <p><b>4. 航线三色风险：</b><span class="txt-emerald">翠绿=山影安全</span> · <span class="txt-amber">琥珀=单站风险</span> · <span class="txt-crimson">赤红=高危拦截</span>。</p>
+        <p><b>5. 三时代核心差异：</b>1980 单通道脉冲无卫星；2008 相控阵限 1 次卫星；2026 数字米波+多基地联锁，先用诱饵与拔站拆断联锁，绿色山影就会大片恢复！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       STG工作室粉丝特权 · AI 托管与演习外挂 PERK MODAL
+       ======================================================================= -->
+  <div id="perk-modal" class="modal-backdrop perk-modal-backdrop hidden">
+    <div class="perk-card atlas-enamel" role="dialog" aria-modal="true" aria-labelledby="perk-modal-title">
+      <div class="perk-head">
+        <div class="perk-head-copy">
+          <div class="perk-eyebrow-row">
+            <span class="perk-eyebrow">STG工作室粉丝特权</span>
+            <span id="perk-modal-status-pill" class="perk-badge-pill locked">未解锁</span>
+          </div>
+          <h3 id="perk-modal-title" class="perk-title" tabindex="-1">AI 全托管 + 演习外挂</h3>
+        </div>
+        <button id="btn-perk-close" type="button" class="hdr-btn">关闭</button>
+      </div>
+
+      <div class="perk-lead">
+        关注「STG工作室」并验证，即可永久解锁【AI 全自动代打通关 + 演习外挂爽玩 + 自动躲导弹】，解锁后直接拨动右侧控制台底部金属开关一键启用！
+      </div>
+
+      <div class="perk-features">
+        <div class="perk-feat-item">
+          <div class="perk-feat-title">1. AI 全自动托管通关</div>
+          <div class="perk-feat-desc">按下右下角「AI 托管」金属键，指示灯亮起后 AI 自动侦察、放诱饵、贴山影拔雷达、自动躲导弹，坐着看完教科书级体系破网！</div>
+        </div>
+        <div class="perk-feat-item">
+          <div class="perk-feat-title">2. 演习外挂爽玩模式</div>
+          <div class="perk-feat-desc">按下右下角「演习外挂」金属键，立刻开启无限能量 + 无限卫星透视 + 我方基地无敌，20 秒轻松炸穿 2026 天网拿 S 级战报！</div>
+        </div>
+      </div>
+
+      <div class="perk-checklist">
+        <div id="perk-follow-row" class="perk-check-row">
+          <span class="perk-check-name">
+            <span class="perk-check-dot" aria-hidden="true"></span>
+            <span>关注作者「STG工作室」</span>
+          </span>
+          <span id="perk-follow-state" class="perk-check-state">未验证</span>
+        </div>
+      </div>
+
+      <div id="perk-feedback" class="perk-feedback hidden"></div>
+
+      <!-- Shown inside real Bilibili Toy Container -->
+      <div id="perk-toy-actions" class="perk-toy-actions hidden">
+        <button id="btn-perk-video" type="button" class="perk-btn amber">前往视频</button>
+        <button id="btn-perk-verify" type="button" class="perk-btn emerald">验证关注</button>
+      </div>
+
+      <!-- Unlocked Confirmation Action -->
+      <div id="perk-unlocked-bar" class="perk-unlocked-bar hidden">
+        <span class="perk-unlocked-txt">已解锁</span>
+        <button id="btn-perk-continue" type="button" class="perk-btn emerald">立即开启爽玩</button>
+      </div>
+
+      <div class="perk-free-note">
+        零强制门槛：3 步教学、免费「AI 引导」地图标靶、科普轻松模式与 1 次免费「AI 一键出击」试用均无需解锁。
+      </div>
+    </div>
+  </div>
+</body>
+</html>

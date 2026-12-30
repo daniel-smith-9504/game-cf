@@ -1,0 +1,915 @@
+/* 机库和规划沿用主菜单的斜切选中带，进入飞行后全部恢复 HUD 自身配色。 */
+#flight-deck:is([data-prep="hangar"],[data-prep="route"]) .hud-layer {
+  --color-console-dim: #c4dfd3;
+  --color-accent: var(--color-console-focus);
+  --color-overlay-line: transparent;
+  --console-surface: linear-gradient(110deg,#09191ef5,#0b2429cf);
+  --console-veil: linear-gradient(105deg,#051114f5,#0a1d22cb 16%,#12333938 39%,transparent 63%);
+  --console-selection: linear-gradient(100deg,#28674686,transparent);
+  --console-selection-marked: linear-gradient(105deg,#215542,#0c382e75);
+  --console-selection-glow: none;
+  --prep-cut: polygon(3% 0,100% 0,95% 100%,0 100%);
+}
+#flight-deck[data-prep="route"] .route-brief h2,
+#flight-deck[data-prep="route"] .options-heading h2,
+#flight-deck[data-prep="hangar"] :is(.panel-heading h2,.exhibit-text strong) {
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: .035em;
+}
+#flight-deck[data-prep="hangar"] #hangar h2::before,
+#flight-deck[data-prep="route"] .route-brief h2::before {
+  content: "";
+  display: inline-block;
+  width: .58em;
+  height: .82em;
+  margin-inline: .16em .37em;
+  transform: skew(-20deg);
+  background: var(--sortie-marker);
+}
+#flight-deck:is([data-prep="hangar"],[data-prep="route"]) .flight-header button {
+  font-size: clamp(.82rem,1.08vw,1rem);
+  font-weight: 640;
+}
+#flight-deck:is([data-prep="hangar"],[data-prep="route"]) #menu-return span {
+  width: .62em;
+  height: .62em;
+  border: solid var(--color-console-focus);
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+  color: transparent;
+}
+#flight-deck[data-prep="hangar"] #hangar .aircraft-card[aria-pressed="true"],
+#flight-deck[data-prep="hangar"] #pick:not(:disabled),
+#flight-deck[data-prep="route"] .prep-mode-choices button[aria-pressed="true"] {
+  --console-row-fill: var(--sortie-active);
+  --console-row-ink: var(--sortie-ink);
+  --console-row-accent: transparent;
+  --console-row-stroke: transparent;
+  clip-path: var(--prep-cut);
+  text-shadow: none;
+}
+#flight-deck[data-prep="hangar"] #hangar .aircraft-card[aria-pressed="true"] .aircraft-unlock { color: inherit; }
+#flight-deck[data-prep="hangar"] #exhibit-foot .exhibit-actions button {
+  font-size: clamp(.84rem,1.15vw,1.12rem);
+  padding-inline: 1em;
+  font-style: italic;
+}
+#flight-deck[data-prep="hangar"] .exhibit-text strong { text-shadow: 0 3px 0 #123c2b,0 2px 13px #010e23; }
+#flight-deck[data-prep="route"] .hud-layer .director #flight-options { background: var(--console-surface); }
+#flight-deck[data-prep="route"] .hud-layer #flight-options .prep-mode-choices button { font-style: italic; }
+#flight-deck[data-short="true"]:is([data-prep="hangar"],[data-prep="route"]) .hud-layer {
+  --console-veil: linear-gradient(103deg,#051114ed,#0a1d22bf 26%,#09272d46 46%,transparent 70%);
+}
+#flight-deck[data-prep="route"] #preset-unlock span,
+#flight-deck[data-prep="hangar"] #hangar .aircraft-card:not([aria-pressed="true"]) .aircraft-unlock {
+  text-shadow: 0 1px 4px #00132e;
+}
+
+/* 舞台边缘留给操作，飞机、航线和飞行仪表占据画面中央。 */
+#flight-deck .hud-layer {
+  --station-top: calc(var(--edge) + var(--play-top,0px));
+  --station-left: calc(var(--edge) + var(--play-left,0px));
+  --station-right: calc(var(--edge) + var(--play-right,0px));
+  --station-bottom: calc(var(--edge) + var(--play-bottom,0px));
+  --station-height: var(--airshow-stage-height,100dvh);
+  --station-action: 44px;
+  --station-selection: var(--console-selection);
+  color: var(--color-console-text);
+}
+#flight-deck[data-prep="hangar"] .hud-layer::before,
+#flight-deck[data-prep="route"] .hud-layer::before {
+  height: 100%;
+  background: var(--console-veil);
+}
+#flight-deck[data-prep="active"] .hud-layer::before { height: 12%; }
+#flight-deck[data-prep="active"] .hud-layer::after { height: 17%; }
+
+/* 顶栏只承担页面返回与设置。飞行时从选项开启设置。 */
+#flight-deck .hud-layer .flight-header {
+  inset: var(--station-top) calc(var(--edge) + var(--header-clear-right,var(--play-right,0px))) auto var(--station-left);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 4;
+}
+#flight-deck .flight-header .hangar-launch { position: static; align-items: center; gap: var(--space-md); }
+#flight-deck .flight-header .hangar-launch .game-button { padding-inline: var(--space-sm); }
+#flight-deck[data-prep="hangar"]:has(#hangar:not([hidden])) #hangar-toggle,
+#flight-deck[data-prep="active"] .flight-header .hangar-launch,
+#flight-deck[data-prep="active"]:not(:has(#flight-options:not([hidden]))) .flight-header,
+#flight-deck .airspace-credit { display: none; }
+#flight-deck[data-prep="active"] .flight-header { justify-content: end; }
+#flight-deck .flight-phase-label {
+  position: absolute;
+  top: calc(var(--station-top) + var(--space-sm));
+  left: var(--station-left);
+  display: none;
+  padding-block-start: var(--space-xs);
+  border-block-start: 1px solid var(--color-console-line);
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+  letter-spacing: .13em;
+  text-shadow: 0 1px 4px var(--color-shade);
+}
+#flight-deck[data-prep="active"][data-phase="paused"] .flight-phase-label { display: block; }
+
+#flight-deck .hud-layer :is(.hangar-launch,.flight-commands,.route-tools,.action-group,.exhibit-actions) button,
+#flight-deck .hud-layer .utilities #settings,
+#flight-deck .hud-layer .game-drawer .panel-heading button {
+  min-height: var(--station-action);
+  border-radius: 0;
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+  color: var(--color-console-text);
+  font-weight: 550;
+  text-shadow: 0 1px 6px var(--color-shade);
+}
+#flight-deck .hud-layer .utilities #settings { min-width: var(--station-action); }
+#flight-deck .hud-layer :is(.hangar-launch,.utilities,.flight-commands,.route-tools,.action-group,.exhibit-actions,.panel-heading) button:is(:hover,:focus-visible):not(:disabled),
+#flight-deck .hud-layer :is(.flight-commands,.route-tools,.action-group) button:is([aria-expanded="true"],[aria-pressed="true"]) {
+  background: var(--station-selection);
+  color: var(--color-console-focus);
+}
+
+/* 机库主界面使用型号索引。展机资料只在右侧档案展开。 */
+#flight-deck .hud-layer #hangar,
+#flight-deck .hud-layer #flight-panel {
+  top: calc(var(--station-top) + 55px);
+  max-height: max(80px,calc(var(--station-height) - var(--station-top) - var(--station-bottom) - 102px));
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+#flight-deck .hud-layer #hangar {
+  left: var(--station-left);
+  width: min(212px,34%);
+  grid-template-rows: auto minmax(0,1fr);
+  border-inline-start: 1px solid var(--color-overlay-line);
+  background: transparent;
+}
+#flight-deck .hud-layer #flight-panel {
+  right: var(--station-right);
+  width: min(360px,44%);
+  background: linear-gradient(270deg,var(--color-console-deep),var(--color-console-panel));
+  border-inline-end: 1px solid var(--color-console-line);
+  z-index: 5;
+}
+#flight-deck .hud-layer .game-drawer .panel-heading {
+  min-height: 42px;
+  padding: 0 0 var(--space-xs);
+  border: 0;
+  align-items: start;
+  justify-content: space-between;
+}
+#flight-deck .hud-layer .game-drawer .panel-heading :is(.section-icon,.panel-index) { display: none; }
+#flight-deck .game-drawer .panel-heading h2 {
+  padding-block: var(--space-xs);
+  font-size: clamp(1.3rem,3.6vw,2.8rem);
+  line-height: 1.04;
+  font-weight: 560;
+  color: var(--color-console-text);
+  letter-spacing: .045em;
+}
+#flight-deck #hangar .panel-heading { padding-inline-start: var(--space-md); }
+#flight-deck #flight-panel .panel-heading { padding-inline: var(--space-md); border-block-end: 1px solid var(--color-console-line); }
+#flight-deck #flight-panel .panel-heading h2 { font-size: clamp(1rem,2.4vw,1.45rem); }
+#flight-deck .game-drawer .panel-heading .icon-button { min-width: var(--station-action); }
+#catalog-summary { color: var(--color-console-dim); font-size: var(--text-xs); white-space: nowrap; }
+#flight-deck #hangar .hangar-body { position: relative; padding: 0; gap: var(--space-sm); }
+#flight-deck #category {
+  min-height: var(--station-action);
+  padding-inline: var(--space-sm);
+  background: var(--color-home-mist);
+  color: var(--color-console-text);
+  border: 0;
+  border-block-end: 1px solid var(--color-console-line);
+}
+/* 分类下拉覆盖机型列表，短屏里在同一块区域滚动。 */
+#category-picker { display: contents; }
+#flight-deck #category-trigger { min-width: 0; }
+#category-trigger-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#flight-deck #category-trigger::after {
+  flex: 0 0 7px;
+  transform: translateY(-2px) rotate(225deg);
+}
+#flight-deck #category-list {
+  grid-area: 2 / 1;
+  inset: 0;
+  z-index: 1;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  block-size: max-content;
+  max-height: 100%;
+  border: 1px solid var(--color-console-line);
+  border-inline-start-color: var(--color-overlay-line);
+  background: var(--console-surface),var(--color-home-curtain);
+}
+#category-list [role="option"] {
+  gap: var(--space-sm);
+  white-space: normal;
+}
+#category-list [role="option"]::after {
+  content: "";
+  flex: none;
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid currentColor;
+  visibility: hidden;
+}
+#category-list [role="option"]:is([aria-selected="true"],:hover,:focus-visible)::after { visibility: visible; }
+#flight-deck #aircraft-list {
+  grid-template-columns: minmax(0,1fr);
+  grid-auto-rows: minmax(44px,auto);
+  gap: 2px;
+  padding: 0 var(--space-xs) 0 0;
+  scrollbar-color: var(--color-console-line) transparent;
+}
+#flight-deck #hangar .aircraft-card {
+  position: relative;
+  min-height: var(--station-action);
+  grid-template-columns: minmax(0,1fr);
+  align-content: center;
+  gap: 0;
+  padding: var(--space-xs) var(--space-md);
+}
+#flight-deck #hangar .aircraft-card :is(.card-spec,small) { display: none; }
+#flight-deck #hangar .aircraft-card strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#flight-deck #hangar .aircraft-card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 50% var(--space-sm) auto auto;
+  transform: translateY(-50%);
+  border-block: 3px solid transparent;
+  border-inline-start: 5px solid currentColor;
+}
+#flight-deck .hud-layer .lower-hud {
+  inset: auto var(--station-right) var(--station-bottom) var(--station-left);
+}
+#flight-deck[data-prep="hangar"] .director { display: none; }
+#flight-deck:not([data-prep="hangar"]) .lower-hud .airframe-label { display: none; }
+#flight-deck[data-prep="hangar"] .hud-layer .airframe-label {
+  visibility: visible;
+  inset: auto 0 0 auto;
+  max-width: 65%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#flight-deck[data-prep="hangar"]:has(#flight-panel:not([hidden])) .hud-layer .airframe-label { right: min(380px,46%); }
+#flight-deck[data-prep="hangar"] #exhibit-foot {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-xs);
+  margin: 0;
+}
+#flight-deck .exhibit-text {
+  display: grid;
+  padding-inline-start: var(--space-md);
+  border-inline-start: 1px solid var(--color-console-line);
+}
+#flight-deck .exhibit-text strong {
+  color: var(--color-console-text);
+  font-size: clamp(1.38rem,5.2vw,5.3rem);
+  font-weight: 540;
+  line-height: .98;
+  letter-spacing: .035em;
+}
+#flight-deck .exhibit-text span { margin-block-start: var(--space-xs); color: var(--color-console-dim); }
+#flight-deck #featured-status {
+  justify-self: start;
+  padding: 0 0 var(--space-xs) var(--space-md);
+  color: var(--color-console-cyan);
+  background: transparent;
+  border: 0;
+  text-shadow: 0 1px 6px var(--color-shade);
+}
+#flight-deck .exhibit-actions { flex-wrap: wrap; }
+#flight-deck .exhibit-actions #pick,
+#flight-deck .exhibit-actions #airframe-profile { min-height: var(--station-action); }
+#flight-deck .exhibit-actions #airframe-profile { color: var(--color-console-cyan); }
+#flight-deck[data-prep="hangar"] #flight-panel :is(#drawer-pfd-slot,.loads,.progress-row,.flight-conditions),
+#flight-deck:not([data-prep="hangar"]) #flight-panel .aircraft-info { display: none; }
+#flight-deck #flight-panel :is(.flight-body,.aircraft-info) { color: var(--color-console-text); border: 0; }
+#flight-deck #flight-panel .flight-body { padding: var(--space-md); }
+#flight-deck .aircraft-info .dossier-depth {
+  margin-block-start: var(--space-md);
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-console-line);
+}
+#flight-deck .aircraft-info .dossier-depth summary {
+  min-height: var(--station-action);
+  padding-block: var(--space-sm);
+  color: var(--color-console-cyan);
+  cursor: pointer;
+}
+#flight-deck .aircraft-info .dossier-caption { color: var(--color-console-dim); }
+
+/* 航线名与操作贴边，场景中的路径可直接绘制。 */
+#flight-deck .hud-layer .director {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: minmax(0,1fr);
+}
+#flight-deck[data-prep="active"] .route-brief,
+#flight-deck[data-prep="active"] :is(.route-group,.prep-mode-choices,.prep-route-extras),
+#flight-deck[data-prep="active"] .console-option:has(select:disabled),
+#flight-deck:not([data-prep="active"]) .flight-commands { display: none; }
+#flight-deck[data-prep="active"] #options-toggle-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#flight-deck .route-brief {
+  position: fixed;
+  inset: calc(var(--station-top) + 61px) auto auto var(--station-left);
+  display: grid;
+  gap: var(--space-xs);
+  max-width: min(56%,320px);
+  padding-inline-start: var(--space-md);
+  border-inline-start: 1px solid var(--color-console-line);
+  text-shadow: 0 1px 6px var(--color-shade);
+}
+#flight-deck .route-brief h2 {
+  min-width: 0;
+  font: 600 clamp(1.5rem,2.7vw,2.5rem)/1.12 var(--font-display);
+  letter-spacing: .04em;
+  overflow-wrap: anywhere;
+}
+#flight-deck #mission-aircraft {
+  color: var(--color-console-dim);
+  font-size: var(--text-sm);
+  letter-spacing: .04em;
+}
+#flight-deck .hud-layer .route-brief #mode-row {
+  justify-content: start;
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: var(--space-sm) 0 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#flight-deck .hud-layer .route-brief #mode-label { display: none; }
+#flight-deck .hud-layer .route-brief #objective {
+  min-height: var(--station-action);
+  background: var(--color-home-mist);
+  border: 0;
+  border-block-end: 1px solid var(--color-console-line);
+}
+#flight-deck .route-brief #objective-description { color: var(--color-console-dim); text-wrap: pretty; }
+#flight-deck .hud-layer .director .controls {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+#flight-deck[data-prep="active"] .hud-layer .director .controls {
+  justify-content: center;
+  order: 2;
+  margin: 0;
+}
+#flight-deck .director .controls :is(.route-group,.action-group) {
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-sm);
+  border: 0;
+  padding: 0;
+}
+#flight-deck .route-group .route-tools { display: flex; align-items: center; gap: var(--space-xs); }
+#flight-deck .route-group #preset-trigger {
+  border: 0;
+  border-inline-start: 1px solid var(--color-console-line);
+  border-block-end: 1px solid var(--color-console-line);
+  background: var(--color-home-mist);
+  text-shadow: 0 1px 6px var(--color-shade);
+}
+#flight-deck .route-group #preset-trigger:is(:hover,[aria-expanded="true"]) {
+  border-color: var(--color-console-focus);
+  background: var(--color-console-panel);
+}
+#flight-deck .preset-list { border: 0; border-inline-start: 1px solid var(--color-console-line); box-shadow: none; }
+#flight-deck .hud-layer .director #start {
+  min-width: 145px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+#flight-deck[data-prep="active"] .hud-layer .director #start { min-width: 0; }
+#flight-deck .director :is(#draw,#options-toggle) { color: var(--color-console-cyan); }
+#flight-deck .director :is(#undo,#clear,#options-toggle) { min-width: var(--station-action); }
+#flight-deck .director #options-toggle [data-icon] { display: inline-block; }
+#flight-deck .director #notice {
+  justify-self: start;
+  grid-row: 1;
+  max-width: min(100%,24rem);
+  color: var(--color-console-text);
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-home-mist);
+  border-inline-start: 1px solid var(--color-console-cyan);
+}
+#flight-deck[data-prep="active"] .director #notice { display: none; }
+
+/* 飞行选项沿用主页菜单的单列布局，较矮的舞台在菜单内滚动。 */
+#flight-deck .hud-layer .director #flight-options {
+  position: absolute;
+  inset: auto 0 calc(100% + var(--space-sm)) auto;
+  z-index: 5;
+  width: min(20rem,100%);
+  max-width: 100%;
+  max-height: max(112px,calc(var(--station-height) - var(--station-top) - var(--station-bottom) - 106px));
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: start;
+  justify-content: stretch;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-lg) var(--space-sm) var(--space-xs);
+  pointer-events: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-console-line) transparent;
+  background: linear-gradient(90deg,var(--color-home-curtain),var(--color-home-mist) 89%,transparent);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#flight-deck[data-prep="active"] .hud-layer .director #flight-options {
+  inset-inline: auto 50%;
+  transform: translateX(50%);
+  max-height: max(92px,calc(var(--station-height) - var(--station-top) - var(--station-bottom) - 215px));
+}
+#flight-deck .options-heading {
+  padding: var(--space-xs) var(--space-md) var(--space-sm);
+  color: var(--color-console-text);
+  border-block-end: 1px solid var(--color-console-line);
+}
+#flight-deck .options-heading h2 {
+  font: 640 clamp(1.35rem,2.5vw,1.72rem)/1.2 var(--font-body);
+  letter-spacing: .055em;
+}
+#flight-deck :is(.prep-mode-choices,.console-options-grid,.prep-route-extras,.flight-commands,.look-controls) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-xs);
+}
+#flight-deck .flight-commands .look-controls { position: static; }
+#flight-deck .flight-commands #look-hint { display: none; }
+#flight-deck .hud-layer #flight-options :is(button,select,.flight-hud-option) { min-height: var(--station-action); }
+#flight-deck .hud-layer .director #flight-options button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding-inline: var(--space-md);
+  font: 550 var(--text-base)/1.25 var(--font-body);
+  text-align: start;
+}
+#flight-deck .hud-layer #flight-options .prep-mode-choices button {
+  justify-content: space-between;
+  font-size: var(--text-lg);
+}
+#flight-deck #flight-options :is([data-mode][aria-pressed="true"],#route-files,#route-encyclopedia)::after {
+  content: "";
+  flex: none;
+  margin-inline-start: auto;
+  border-block: 4px solid transparent;
+  border-inline-start: 5px solid currentColor;
+}
+#flight-deck .hud-layer #flight-options #stop { color: var(--color-danger); }
+
+/* 桌面飞行把同一组选项铺在底边，窗口变窄时自然换行。 */
+#flight-deck[data-flight-toolbar="true"] .hud-layer {
+  --flight-hud-bottom: max(var(--edge),calc(var(--flight-toolbar-height,54px) + var(--space-lg)));
+}
+#flight-deck[data-flight-toolbar="true"] .hud-layer :is(.director,.flight-header) { display: none; }
+#flight-deck[data-flight-toolbar="true"] .hud-layer .lower-hud {
+  inset-block-end: var(--space-sm);
+  inset-inline: var(--space-md);
+  z-index: 3;
+}
+/* 航线读数跟随实际栏高，保留可见航门的原始投影位置。 */
+#flight-deck[data-flight-toolbar="true"] #pilot-hud { --hud-scope-bottom: calc(var(--flight-hud-bottom) + 41px); }
+#flight-deck[data-flight-toolbar="true"] #pilot-hud:not([hidden]) ~ .manual-readout { inset-block-end: var(--flight-hud-bottom); }
+#flight-deck[data-flight-toolbar="true"] #gate-guide[data-outside="true"] {
+  top: min(var(--gate-y),calc(100% - var(--flight-hud-bottom)));
+}
+#flight-toolbar {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-xs);
+  inline-size: max-content;
+  max-inline-size: 100%;
+  margin-inline: auto;
+  padding: var(--space-xs);
+  pointer-events: auto;
+  background: linear-gradient(104deg,transparent 10px,#081a1fe0 10px,#10282bac calc(100% - 10px),transparent calc(100% - 10px));
+  border: 0;
+  padding-inline: 12px;
+}
+#flight-toolbar > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  min-height: 36px;
+  padding-inline: clamp(6px,1.15vw,20px);
+  border: 0;
+  border-right: 1px solid var(--color-console-line);
+  background: transparent;
+  color: var(--color-console-text);
+  font-size: var(--text-sm);
+}
+#flight-toolbar > #start, #flight-toolbar > button[aria-expanded="true"] { color: var(--color-console-focus); }
+#flight-deck #flight-toolbar > #start {
+  background: var(--sortie-active);
+  color: var(--sortie-ink);
+  font-weight: 800;
+  font-style: italic;
+  border: 0;
+  box-shadow: none;
+  clip-path: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+}
+#flight-toolbar > button [data-icon] { color: var(--color-console-focus); }
+#flight-toolbar > #start [data-icon] { color: inherit; }
+#flight-toolbar > #flight-more { border-right: none; }
+#flight-toolbar > button:hover { background: var(--console-selection-marked); }
+#flight-more-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 4;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: min(348px,90vw);
+  max-height: calc(var(--airshow-stage-height,100vh) - 86px);
+  overflow: auto;
+  padding: var(--space-sm);
+  gap: var(--space-xs);
+  border: 1px solid var(--color-console-line);
+  border-left-color: var(--color-console-focus);
+  background: var(--color-console-deep);
+  box-shadow: 0 9px 32px #01111d70;
+}
+#flight-more-panel :is(button,label) { justify-content: center; }
+#flight-more-panel label.console-option select { width: 100%; text-align-last: center; }
+@media (max-width: 540px) {
+  #flight-toolbar > button [data-icon] { display: none; }
+  #flight-toolbar > button { padding-inline: 4px; font-size: .76rem; }
+}
+#flight-toolbar :is(#flight-options,.flight-commands,.look-controls,.console-options-grid) { display: contents; }
+#flight-toolbar :is(.options-heading,.prep-mode-choices,.prep-route-extras,.station-disclosure,#look-hint) { display: none; }
+#flight-toolbar #flight-more-panel label.console-option:has(select:disabled) { display: none; }
+#flight-more-panel #stop { order: 1; }
+#flight-toolbar #flight-more-panel :is(button,label.console-option,label.flight-hud-option) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+  border: 1px solid var(--console-row-stroke,var(--color-console-line));
+  border-inline-start-color: var(--console-row-accent,var(--color-overlay-line));
+  border-radius: 0;
+  background: var(--console-row-fill,var(--console-row-tint,transparent));
+  color: var(--console-row-ink,var(--color-console-text));
+  box-shadow: var(--console-row-glow,none);
+  font: 550 var(--text-sm)/1.2 var(--font-body);
+  text-shadow: 0 1px 4px var(--color-desk-black);
+  white-space: nowrap;
+  pointer-events: auto;
+}
+#flight-toolbar label.console-option > span:not(.mobile-select-control) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#flight-toolbar #flight-more-panel label.console-option { position: relative; padding-inline: 0; }
+#flight-toolbar label.console-option select {
+  align-self: stretch;
+  width: auto;
+  padding-inline: var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-console-cyan);
+  font: inherit;
+  text-align-last: start;
+}
+#flight-toolbar #flight-hud-toggle { inline-size: 35px; }
+#flight-toolbar [data-icon] { flex: none; }
+#flight-toolbar #stop { color: var(--color-danger); }
+
+/* 让选择框覆盖整行，标签在左，当前值和箭头在右。 */
+#flight-deck .console-option {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-width: 0;
+}
+#flight-deck .console-option > span:not(.mobile-select-control) {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: calc(var(--space-md) + 2px);
+  align-self: center;
+  color: var(--color-console-text);
+  font-size: var(--text-base);
+  pointer-events: none;
+}
+#flight-deck .console-option:focus-within > span:not(.mobile-select-control) { color: var(--color-console-focus); }
+#flight-deck .console-option select {
+  width: 100%;
+  min-width: 0;
+  padding-inline: calc(4em + var(--space-xl) + var(--space-sm)) var(--space-md);
+  justify-content: flex-end;
+  text-align-last: end;
+}
+#flight-deck .flight-hud-option { padding-inline: var(--space-md); }
+#flight-deck .station-disclosure > .console-options-grid,
+#flight-deck .hud-layer #route-foot {
+  padding-inline-start: var(--space-md);
+  margin-block-start: var(--space-xs);
+}
+#flight-deck .hud-layer #route-foot {
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-xs);
+  padding-block: 0;
+  padding-inline-end: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+#flight-deck .hud-layer #route-foot div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 30px;
+  padding: 0 var(--space-md);
+  border: 0;
+  border-inline-start: 2px solid var(--color-overlay-line);
+}
+#flight-deck .hud-layer #route-foot span { color: var(--color-console-dim); }
+#flight-deck #route-foot strong { color: var(--color-console-focus); }
+
+/* 触控面尽量透出座舱，只有触点与按下状态提高亮度。 */
+#flight-deck .touch-flight .pad-caption { color: var(--color-console-dim); }
+#flight-deck .touch-flight :is(button,output) {
+  border-color: var(--color-console-line);
+  background-color: var(--color-home-mist);
+  color: var(--color-console-focus);
+  text-shadow: 0 1px 4px var(--color-shade);
+}
+#flight-deck .touch-flight button:is(.is-held,:active):not(:disabled) {
+  background-color: var(--color-console-selected);
+  border-color: var(--color-console-focus);
+  color: var(--color-console-focus);
+}
+#flight-deck[data-device="mobile"] #flight-stick,
+#flight-deck[data-device="mobile"] .stick-grip { border-color: var(--color-console-line); }
+#flight-deck[data-device="mobile"] #flight-stick.is-held,
+#flight-deck[data-device="mobile"] #flight-stick.is-held .stick-grip { border-color: var(--color-console-focus); }
+#flight-deck[data-device="mobile"] .hud-layer .director .control-group > :is(button,select),
+#flight-deck[data-device="mobile"] .flight-header .hangar-launch button { min-height: var(--station-action); }
+
+#flight-deck[data-device="mobile"][data-short="true"] .hud-layer #hangar {
+  max-height: max(80px,calc(var(--station-height) - var(--station-top) - var(--station-bottom) - 75px));
+}
+#flight-deck[data-device="mobile"][data-short="true"] .route-brief h2,
+#flight-deck[data-device="mobile"][data-short="true"] .game-drawer .panel-heading h2 { font-size: clamp(1.3rem,3vw,1.9rem); }
+#flight-deck[data-device="mobile"][data-short="true"] .route-brief #objective-description { display: none; }
+
+@media (max-width: 500px) {
+  #flight-deck:not([data-device="mobile"]) .director .controls :is(.route-group,.action-group) { gap: var(--space-xs); }
+  #flight-deck:not([data-device="mobile"]) .director .controls { row-gap: var(--space-sm); }
+  #flight-deck:not([data-device="mobile"]) .hud-layer .director #start { min-width: 96px; padding-inline: var(--space-sm); }
+  #flight-deck:not([data-device="mobile"]) .exhibit-actions :is(#pick,#airframe-profile) { padding-inline: var(--space-xs); }
+}
+@media (max-width: 385px) {
+  #flight-deck:not([data-device="mobile"]) .hud-layer #hangar { width: min(46%,160px); }
+  #flight-deck:not([data-device="mobile"])[data-prep="hangar"] .hud-layer .airframe-label { max-width: 52%; }
+  #flight-deck:not([data-device="mobile"]) .hud-layer #flight-panel { width: min(68%,260px); }
+  #flight-deck:not([data-device="mobile"])[data-prep="hangar"]:has(#flight-panel:not([hidden])) .hud-layer .airframe-label { z-index: 0; }
+}
+
+/* 航线规划沿用主页的左侧菜单，短屏可以滚动整列。 */
+.route-sidebar { display: contents; }
+.side-label { display: none; }
+#flight-deck[data-prep="route"] #preset-trigger-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#flight-deck[data-prep="route"] .hud-layer .director {
+  --route-panel-top: calc(var(--station-top) + 56px);
+  --route-panel-height: calc(var(--station-height) - var(--route-panel-top) - var(--station-bottom));
+  --route-panel-room: calc(var(--airshow-stage-width,100vw) - 100% - var(--station-left) - var(--station-right) - var(--space-md));
+  position: fixed;
+  inset: var(--route-panel-top) auto auto var(--station-left);
+  width: min(46%,clamp(13.5rem,var(--airshow-stage-width,100vw) * .21,18rem));
+  justify-items: stretch;
+  margin: 0;
+  z-index: 6;
+}
+#flight-deck[data-prep="route"] .route-sidebar {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: start;
+  gap: var(--space-md);
+  max-height: var(--route-panel-height);
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-console-line) transparent;
+  pointer-events: auto;
+}
+#flight-deck[data-prep="route"][data-short="true"] .hud-layer .director {
+  --route-panel-top: calc(var(--station-top) + 48px);
+}
+#flight-deck[data-prep="route"][data-short="true"] .route-sidebar { gap: var(--space-xs); }
+#flight-deck[data-prep="route"] .director .route-brief {
+  position: static;
+  max-width: none;
+  padding: var(--space-xs) var(--space-md) var(--space-sm);
+  border-inline-start: 0;
+  border-block-end: 1px solid var(--color-console-line);
+}
+#flight-deck[data-prep="route"][data-short="true"] .director .route-brief {
+  padding-block: 0 var(--space-xs);
+}
+#flight-deck[data-prep="route"] .director .controls {
+  position: static;
+}
+#flight-deck[data-prep="route"] .director :is(.controls,.route-group,.action-group,.route-tools) {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: var(--space-xs);
+  align-items: stretch;
+  min-width: 0;
+  padding: 0;
+}
+#flight-deck[data-prep="route"] .director .route-tools {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+#flight-deck[data-prep="route"] .director #draw { grid-column: 1 / -1; }
+#flight-deck[data-prep="route"] .director .route-picker { position: static; }
+#flight-deck[data-prep="route"] .director #notice {
+  grid-row: auto;
+  max-width: 100%;
+}
+#flight-deck[data-prep="route"] .hud-layer .director .controls :is(button,#preset-trigger):not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--station-action);
+  padding: 0 var(--space-md);
+  border: 1px solid var(--console-row-stroke,transparent);
+  border-inline-start: 2px solid var(--console-row-accent,var(--color-overlay-line));
+  border-radius: 0;
+  box-shadow: var(--console-row-glow,none);
+  background: var(--console-row-fill,var(--console-row-tint,transparent));
+  color: var(--console-row-ink,var(--color-console-text));
+  font: italic 650 clamp(.91rem,1.32vw,1.24rem)/1.2 var(--font-body);
+  letter-spacing: .04em;
+  text-align: start;
+  white-space: nowrap;
+}
+#flight-deck[data-prep="route"] .director .controls button > :is([aria-hidden="true"],[data-icon]) {
+  flex: 0 0 1em;
+  margin: 0;
+  text-align: center;
+}
+#flight-deck[data-prep="route"] .director .controls .side-label { display: inline; }
+#flight-deck[data-prep="route"] .hud-layer .director .controls #preset-trigger:not([hidden]) {
+  justify-content: space-between;
+  padding-inline-start: calc(var(--space-md) + 1em + var(--space-sm));
+}
+#flight-deck[data-prep="route"] .director #preset-trigger::after {
+  flex: 0 0 7px;
+  transform: rotate(135deg);
+}
+#flight-deck[data-prep="route"][data-route-ready="false"] .director #draw:not(:disabled) {
+  --console-row-accent: transparent;
+  --console-row-stroke: transparent;
+  --console-row-ink: var(--sortie-ink);
+  --console-row-fill: var(--sortie-active);
+  clip-path: var(--prep-cut);
+  text-shadow: none;
+}
+#flight-deck[data-prep="route"] #draw[aria-pressed="false"] span[aria-hidden="true"] {
+  height: 1em;
+  background: currentColor;
+  clip-path: polygon(0 100%,6% 69%,63% 12%,88% 37%,32% 93%,0 100%,72% 29%,71% 6%,80% 0,100% 20%,95% 29%,68% 4%);
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+#flight-deck[data-prep="route"] #preset-unlock::before,
+#flight-deck[data-prep="route"] #mobile-training::before {
+  content: "";
+  height: 1em;
+  width: 1em;
+  flex: none;
+  background: var(--color-console-focus);
+  clip-path: polygon(0 11%,30% 0,69% 13%,100% 0,100% 86%,69% 100%,30% 86%,0 100%,0 11%,28% 11%,28% 75%,39% 77%,39% 13%,61% 21%,61% 85%,72% 87%,72% 20%,0 11%);
+}
+#flight-deck[data-prep="route"] #mobile-training::before {
+  clip-path: polygon(50% 0,61% 37%,100% 61%,100% 70%,60% 60%,56% 78%,66% 95%,34% 95%,44% 78%,40% 60%,0 70%,0 61%,39% 37%);
+}
+#flight-deck[data-prep="route"] #preset-unlock span { margin-left: auto; }
+#flight-deck[data-prep="route"] .hud-layer .director .controls #preset-unlock:not([hidden]) {
+  justify-content: space-between;
+}
+#preset-unlock span { color: var(--color-console-cyan); font-size: var(--text-xs); }
+#flight-deck[data-prep="route"] .director .controls button:disabled { opacity: .42; }
+
+/* 航线确认后的起飞入口独立靠右，触屏绘制清屏时和其他控件一起收起。 */
+#route-launch {
+  position: absolute;
+  right: var(--station-right);
+  bottom: var(--station-bottom);
+  z-index: 5;
+  pointer-events: none;
+}
+#flight-deck .hud-layer #route-launch #start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  min-height: var(--station-action);
+  min-width: clamp(148px,16vw,204px);
+  padding: 0 var(--space-lg);
+  border: 0;
+  border-radius: 0;
+  clip-path: var(--prep-cut);
+  background: var(--sortie-active);
+  color: var(--sortie-ink);
+  box-shadow: none;
+  font: italic 750 clamp(.94rem,1.35vw,1.28rem)/1.2 var(--font-body);
+  letter-spacing: .12em;
+  text-align: start;
+  pointer-events: auto;
+}
+#route-launch #start::after {
+  content: "";
+  border-block: 4px solid transparent;
+  border-left: 6px solid currentColor;
+}
+
+/* 下拉与飞行选项从操作列旁展开，方便继续操作当前航线。 */
+#flight-deck[data-prep="route"] .hud-layer .director :is(#preset-list,#flight-options) {
+  inset: 0 auto auto calc(100% + var(--space-md));
+  width: min(20rem,var(--route-panel-room));
+  min-width: 0;
+  max-width: none;
+  max-height: var(--route-panel-height);
+  z-index: 7;
+}
+#flight-deck[data-prep="route"] .hud-layer .director #preset-list {
+  width: min(16rem,var(--route-panel-room));
+}
+#flight-deck[data-prep="route"] #preset-list [role="option"] { white-space: normal; }
+#flight-deck[data-prep="route"] #flight-options { container-type: inline-size; }
+
+/* 窄窗里左右两列同时可用，选项名称与当前值在行内上下排列。 */
+@container (max-width: 192px) {
+  #flight-deck .console-option > span:not(.mobile-select-control) {
+    inset-block-start: var(--space-xs);
+    align-self: start;
+    font-size: var(--text-xs);
+  }
+  #flight-deck .console-option select {
+    padding: calc(var(--text-xs) + var(--space-xs)) var(--space-md) 0;
+    justify-content: space-between;
+    text-align-last: start;
+  }
+  #flight-deck .hud-layer #route-foot div { flex-wrap: wrap; }
+}

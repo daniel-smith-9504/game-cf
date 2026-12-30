@@ -1,0 +1,120 @@
+/* Hallmark · 左侧回放控制与画面留白 · P5 H5 E4 S5 R5 V4 */
+.flight-replay {
+  --replay-gutter: clamp(var(--space-lg),calc(var(--airshow-stage-width,100vw) * .05),82px);
+  --replay-width: clamp(164px,calc(var(--airshow-stage-width,100vw) * .21),292px);
+  --replay-offset: clamp(var(--space-md),calc(var(--airshow-stage-height,100dvh) * .085),86px);
+  --replay-veil: linear-gradient(90deg,var(--color-home-curtain),var(--color-home-mist) 29%,transparent 68%);
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: var(--replay-veil);
+  color: var(--color-console-text);
+}
+#flight-deck[data-view="cinematic"] .flight-replay {
+  --replay-top: max(50px,calc(var(--airshow-stage-height,100dvh) * .105));
+  --replay-bottom: max(66px,calc(var(--airshow-stage-height,100dvh) * .115 + var(--play-bottom,0px)));
+  background: var(--replay-veil),
+    linear-gradient(var(--color-console-deep) var(--replay-top),transparent var(--replay-top),
+    transparent calc(100% - var(--replay-bottom)),var(--color-console-deep) calc(100% - var(--replay-bottom)));
+}
+.replay-console {
+  position: absolute;
+  inset-block: calc(var(--replay-offset) + var(--play-top,0px)) calc(var(--space-sm) + var(--play-bottom,0px));
+  inset-inline-start: calc(var(--replay-gutter) + var(--play-left,0px));
+  width: min(var(--replay-width),calc(100% - 2 * var(--replay-gutter) - var(--play-left,0px) - var(--play-right,0px)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-inline: 2px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-console-line) transparent;
+  pointer-events: auto;
+}
+.replay-heading {
+  display: grid;
+  gap: var(--space-xs);
+  padding-inline: var(--space-md);
+  text-shadow: 0 1px 3px var(--color-desk-black);
+}
+#replay-shot {
+  font: 650 clamp(1.1rem,calc(var(--airshow-stage-height,100dvh) * .036),1.95rem)/1.18 var(--font-body);
+  letter-spacing: .06em;
+}
+#replay-time { color: var(--color-console-dim); font: 500 var(--text-xs)/1.3 var(--font-mono); }
+#replay-seek {
+  --replay-progress: 0%;
+  --replay-progress-line: linear-gradient(90deg,var(--color-console-focus) var(--replay-progress),
+    var(--color-console-line) var(--replay-progress));
+  appearance: none;
+  flex: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+  accent-color: var(--color-console-focus);
+}
+#replay-seek::-webkit-slider-runnable-track { height: 2px; background: var(--replay-progress-line); }
+#replay-seek::-moz-range-track { height: 2px; background: var(--replay-progress-line); }
+#replay-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 16px;
+  margin-top: -7px;
+  background: var(--color-console-focus);
+}
+#replay-seek::-moz-range-thumb {
+  width: 4px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-console-focus);
+}
+.replay-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--space-xs); }
+.replay-controls > :is(button,select) {
+  min-width: 0;
+  min-height: clamp(44px,calc(var(--airshow-stage-height,100dvh) * .059),58px);
+  padding-inline: var(--space-md);
+  font: 550 var(--text-base)/1.2 var(--font-body);
+  letter-spacing: .06em;
+  text-align: start;
+  text-shadow: 0 1px 3px var(--color-desk-black);
+}
+.replay-controls > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+}
+#replay-rate-value { color: var(--color-console-cyan); font: 500 var(--text-xs) var(--font-mono); }
+#replay-play::after {
+  content: "";
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid currentColor;
+}
+#replay-play[data-playing="true"]::after {
+  width: 7px;
+  height: 10px;
+  border: 0;
+  border-inline: 2px solid currentColor;
+}
+#flight-deck[data-short="true"] .flight-replay {
+  --replay-gutter: var(--frame-pad);
+  --replay-offset: var(--space-sm);
+}
+#flight-deck[data-short="true"] .replay-console { gap: var(--space-xs); }
+#flight-deck[data-short="true"] .replay-controls { gap: 2px; }
+
+#flight-deck:has(#flight-replay:not([hidden])) :is(.director,.flight-phase-label,.flight-header,#flight-alert,.airspace-credit) { display: none; }
+#flight-deck[data-view="cinematic"]:has(#flight-replay:not([hidden])) .hud-layer { visibility: hidden; }
+
+@media (prefers-reduced-motion: no-preference) {
+  #flight-replay:not([hidden]) .replay-console { animation: airshow-ui-reveal 175ms var(--ease-out); }
+}

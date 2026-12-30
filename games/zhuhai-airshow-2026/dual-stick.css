@@ -1,0 +1,200 @@
+/* 触控区贴近舞台安全区，准星和底部暂停栏留空。 */
+#flight-deck[data-device="mobile"] #touch-flight {
+  inset: auto calc(var(--edge) + var(--play-right)) calc(62px + var(--play-bottom)) calc(var(--edge) + var(--play-left));
+  align-items: end;
+  z-index: 3;
+}
+#flight-deck:not([data-device="mobile"]) #touch-flight { display: none; }
+/* 圆盘沿用飞行 HUD 的雾蓝边线、深色薄面和薄荷色激活态。 */
+#flight-deck #touch-flight .touch-dial,
+#flight-deck[data-device="mobile"] #touch-pause {
+  --dial-size: 48px;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: var(--dial-size);
+  height: var(--dial-size);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-console-line);
+  border-radius: 50%;
+  background: var(--color-home-curtain);
+  color: var(--color-console-text);
+  box-shadow: none;
+  font: 600 10px/1.1 var(--font-body);
+  letter-spacing: .02em;
+  white-space: nowrap;
+  touch-action: none;
+}
+#flight-deck .touch-dial::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  top: 3px; right: 3px; bottom: 3px; left: 3px;
+  border: 1px solid transparent;
+  border-top-color: var(--color-console-line);
+  border-bottom-color: var(--color-console-line);
+  border-radius: 50%;
+}
+#flight-deck .touch-dial [data-icon] { pointer-events: none; margin-bottom: 1px; }
+#flight-deck .touch-dial svg { width: 19px; height: 19px; stroke-width: 1.7; }
+#flight-deck #touch-flight .touch-dial[aria-pressed="true"],
+#flight-deck #touch-flight .touch-dial:active,
+#flight-deck[data-device="mobile"] #touch-pause:active {
+  color: var(--color-console-focus);
+  background: linear-gradient(var(--color-console-selected),var(--color-console-selected)),var(--color-home-curtain);
+  border-color: var(--color-console-focus);
+}
+#flight-deck #touch-flight .touch-dial[aria-pressed="true"]::before { border-top-color: currentColor; border-top-width: 2px; }
+/* 暂停单独占用底角，自动预演和隐藏摇杆时仍可使用。 */
+#flight-deck[data-device="mobile"] #touch-pause {
+  --dial-size: 44px;
+  position: absolute;
+  z-index: 3;
+  inset: auto calc(var(--edge) + var(--play-right,0px)) calc(8px + var(--play-bottom,0px)) auto;
+}
+#touch-flight .touch-flight-bank {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  pointer-events: none;
+}
+#touch-flight .touch-flight-actions {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-items: center;
+  gap: 4px 7px;
+}
+#flight-deck #touch-flight #touch-boost {
+  --dial-size: 50px;
+  grid-area: 1 / 2;
+  font-size: 11px;
+}
+#flight-deck #touch-flight #touch-brake { grid-area: 2 / 2; }
+#touch-flight #touch-boost svg { width: 24px; height: 24px; }
+#touch-flight #touch-camera, #touch-flight #touch-gear { grid-column: 1; }
+/* 低矮的横屏把左手操纵区放入空闲底角，留出空速带旁的发动机读数。 */
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
+  #touch-flight .touch-flight-bank:first-child { transform: translateY(40px); }
+}
+@media (orientation: landscape) and (max-width: 500px), (orientation: portrait) and (max-height: 500px) {
+  #touch-flight .touch-flight-bank { gap: 4px; }
+  #touch-flight .touch-flight-actions { column-gap: 3px; }
+}
+/* 紧凑横屏的双杆两侧各留一列操作位。视角键让开仪表上沿，底排独立留给快捷操作。 */
+@media (orientation: landscape) and (max-width: 740px), (orientation: portrait) and (max-height: 740px) {
+  #flight-deck[data-touch-mode="advanced"] #touch-flight .touch-flight-actions {
+    grid-template-columns: 44px 50px;
+    gap: 5px 7px;
+  }
+  #flight-deck[data-touch-mode="advanced"] #touch-flight #touch-boost {
+    --dial-size: 50px;
+    grid-area: 1 / 2;
+  }
+  #flight-deck[data-touch-mode="advanced"] #touch-flight #touch-brake {
+    grid-area: 2 / 2;
+    --dial-size: 44px;
+  }
+  #flight-deck[data-touch-mode="advanced"] #touch-flight #touch-camera {
+    position: absolute;
+    right: calc(var(--touch-size) + 64px);
+    bottom: calc(var(--airshow-stage-height) * .35 - 41px);
+    --dial-size: 44px;
+  }
+  #flight-deck[data-touch-mode="advanced"] #touch-flight #touch-gear {
+    grid-area: 2 / 1;
+    --dial-size: 44px;
+  }
+  #flight-deck[data-device="mobile"] #touch-flight #combat-buttons { right: 50px; gap: 5px; }
+  #flight-deck[data-device="mobile"] #touch-flight #combat-buttons .touch-dial { --dial-size: 46px; }
+}
+@media (orientation: landscape) and (max-width: 545px), (orientation: portrait) and (max-height: 545px) {
+  #flight-deck[data-device="mobile"][data-touch-mode="advanced"] #touch-flight {
+    --touch-size: 62px;
+  }
+  #flight-deck[data-device="mobile"] #touch-flight #combat-buttons {
+    bottom: -58px;
+  }
+}
+#flight-deck[data-device="mobile"] .director #mobile-training {
+  min-height: 44px;
+  white-space: nowrap;
+}
+#flight-deck[data-device="mobile"] .hud-layer .director #start { min-height: 44px; }
+#flight-deck[data-device="mobile"][data-short="true"] .hud-layer .director .controls { flex-wrap: wrap; }
+#flight-deck[data-device="mobile"][data-short="true"][data-prep="active"] .hud-layer .director .action-group { margin-inline: auto; }
+/* 飞行中的选项入口让开座舱下方的备用表，暂停和规划仍沿用原有操作排布。 */
+#flight-deck[data-device="mobile"][data-phase="flying"] .director #options-toggle {
+  position: relative;
+  right: calc(var(--airshow-stage-width) * .23);
+  border: 1px solid var(--color-console-line);
+  border-radius: 50%;
+  background: var(--color-home-curtain);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+@media (orientation: landscape) and (max-width: 560px), (orientation: portrait) and (max-height: 560px) {
+  #flight-deck[data-device="mobile"][data-phase="flying"] .director #options-toggle { right: calc(var(--airshow-stage-width) * .20); }
+}
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
+  #flight-deck[data-device="mobile"][data-phase="flying"][data-touch-mode="advanced"] .director #options-toggle {
+    right: calc(var(--airshow-stage-width) * .21);
+    top: 9px;
+  }
+}
+#touch-flight .stick-pad { display: grid; justify-items: center; gap: var(--space-xs); }
+#flight-deck[data-device="mobile"] #touch-flight .flight-joystick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--touch-size);
+  height: var(--touch-size);
+  border: 1px solid var(--color-console-line);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--color-console-cyan),var(--color-console-cyan)) center 4px/2px 6px no-repeat,
+    linear-gradient(var(--color-console-line),var(--color-console-line)) center/1px 93% no-repeat,
+    linear-gradient(var(--color-console-line),var(--color-console-line)) center/93% 1px no-repeat,
+    var(--color-home-mist);
+  transform: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#touch-flight .flight-joystick::before {
+  content: "";
+  position: absolute;
+  inset: 10%;
+  border: 1px dashed var(--color-console-line);
+  border-radius: 50%;
+  pointer-events: none;
+}
+#touch-flight .stick-grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40%;
+  height: calc(var(--touch-size) * .40);
+  border: 1px solid var(--color-console-line);
+  border-radius: 50%;
+  color: var(--color-console-focus);
+  background: var(--color-home-curtain);
+  transform: translate(var(--stick-x,0px),var(--stick-y,0px));
+  pointer-events: none;
+}
+#touch-flight .stick-grip img, #touch-flight .stick-grip svg { width: 64%; max-width: 24px; height: auto; }
+#flight-deck[data-device="mobile"] #touch-flight .flight-joystick.is-held {
+  border-color: var(--color-console-focus);
+  box-shadow: inset 0 0 0 2px var(--color-console-line);
+}
+#touch-flight .flight-joystick.is-held .stick-grip { background: var(--color-console-selected); }
+@media (forced-colors: active) {
+  #touch-flight .flight-joystick.is-held, #touch-flight #touch-boost[aria-pressed="true"] { outline: 2px solid Highlight; }
+}

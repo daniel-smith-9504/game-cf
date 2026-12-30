@@ -1,0 +1,141 @@
+/* Hallmark · 全屏航展工作台 · 夜蓝与磷光绿 · P5 H4 E4 S5 R4 V4 */
+
+:where(#flight-deck,dialog) :is(button,select,input[type="range"]) {
+  accent-color: var(--color-console-focus);
+}
+:where(#flight-deck,dialog) :is(button,select):focus-visible {
+  outline-color: var(--color-console-focus);
+}
+:where(#flight-deck,dialog) select {
+  color: var(--color-console-text);
+  background-color: var(--color-console-fill);
+  border-color: var(--color-console-line);
+  border-radius: 0;
+}
+:where(#flight-deck,dialog) option {
+  color: var(--color-console-text);
+  background-color: var(--color-console-deep);
+}
+
+/* 桌面新浏览器可为原生菜单着色。旋转舞台上的主航线菜单跟随游戏坐标。 */
+@supports (appearance: base-select) and selector(::picker(select)) {
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) select,
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) select::picker(select) {
+    appearance: base-select;
+  }
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) select {
+    align-items: center;
+  }
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) select::picker(select) {
+    max-height: min(46dvh,360px);
+    padding: var(--space-xs);
+    overflow-y: auto;
+    border: 1px solid var(--color-console-line);
+    border-radius: 0;
+    background: var(--console-surface),var(--color-home-curtain);
+    color: var(--color-console-text);
+    box-shadow: none;
+  }
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) select::picker-icon {
+    color: var(--console-row-ink,var(--color-console-cyan));
+  }
+  html:not([data-airshow-mobile="true"]) #flight-deck .console-option > select::picker-icon {
+    margin-inline-start: var(--space-sm);
+    flex: none;
+  }
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) option {
+    min-height: 36px;
+    padding-inline: var(--space-sm);
+    background: transparent;
+    border: 1px solid transparent;
+    border-inline-start: 2px solid var(--color-overlay-line);
+  }
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) option:is(:checked,:focus,:hover) {
+    color: var(--color-console-focus);
+    border-color: var(--color-console-line);
+    border-inline-start-color: var(--color-console-focus);
+    background: var(--console-selection);
+    box-shadow: var(--console-selection-glow);
+  }
+  html:not([data-airshow-mobile="true"]) :is(#flight-deck,dialog) option:checked {
+    background: var(--console-selection-marked);
+  }
+}
+
+.route-picker {
+  position: relative;
+  align-self: stretch;
+  display: grid;
+  min-width: 0;
+  pointer-events: auto;
+}
+#flight-deck :is(#preset-trigger,#category-trigger) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 44px;
+  min-width: 123px;
+  padding-inline: var(--space-md);
+  border: 1px solid var(--color-console-line);
+  border-radius: 0;
+  background: var(--color-console-fill);
+  color: var(--color-console-text);
+  font: var(--text-sm) var(--font-body);
+}
+#flight-deck :is(#preset-trigger,#category-trigger)::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+  transform: translateY(2px) rotate(45deg);
+  color: var(--color-console-cyan);
+}
+#flight-deck :is(#preset-trigger,#category-trigger):is([aria-expanded="true"],:hover:not(:disabled)) {
+  color: var(--color-console-focus);
+  border-color: var(--color-console-focus);
+  background: var(--color-console-selected);
+}
+.director:has(#preset-trigger[aria-expanded="true"]) .controls { position: relative; z-index: 4; }
+.preset-list {
+  position: absolute;
+  inset: auto auto calc(100% + 4px) 0;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(62vw,260px);
+  max-height: min(calc(var(--airshow-stage-height,100dvh) - 112px - var(--play-top,0px) - var(--play-bottom,0px)),464px);
+  padding: var(--space-xs);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-console-line) transparent;
+  scrollbar-width: thin;
+  border: 1px solid var(--color-console-line);
+  border-block-end-color: var(--color-console-focus);
+  background: var(--color-console-deep);
+  box-shadow: 0 6px 24px var(--color-shade);
+  color: var(--color-console-text);
+}
+.preset-list [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 33px;
+  padding-inline: var(--space-md);
+  border-inline-start: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+}
+.preset-list [role="option"]:is([aria-selected="true"],:hover) {
+  color: var(--color-console-focus);
+  border-inline-start-color: var(--color-console-focus);
+  background: var(--color-console-selected);
+}
+.preset-list [role="option"]:focus {
+  outline: 1px solid var(--color-console-cyan);
+  outline-offset: -1px;
+}
+.preset-list [role="option"][aria-selected="true"]::after { content: "✓"; }
+#flight-deck[data-device="mobile"] .preset-list [role="option"] { min-height: 44px; }

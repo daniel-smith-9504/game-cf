@@ -1,0 +1,45 @@
+/* 手飞准星固定在视口中央，操纵输入及机头指示独立计算。 */
+#mouse-flight-aim {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%,-50%);
+  border: 1px solid var(--color-console-cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px var(--color-desk-black));
+}
+#mouse-flight-aim::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px);
+  border-radius: 50%;
+  background: var(--color-console-cyan);
+}
+/* 鼠标方案显示准星，实际锁定时才隐藏系统光标。 */
+html:not(:has(dialog[open]))
+  #flight-deck[data-phase="flying"][data-mouse-locked="true"]:not([data-view="free"]),
+html:not(:has(dialog[open]))
+  #flight-deck[data-phase="flying"][data-mouse-locked="true"]:not([data-view="free"]) * { cursor: none; }
+html:not(:has(dialog[open]))
+  #flight-deck[data-phase="flying"][data-mouse-flight="true"]:not([data-view="free"]) #mouse-flight-aim { display: block; }
+#flight-deck[data-view="free"] #world canvas { cursor: grab; }
+#flight-deck[data-view="free"] #world canvas:active { cursor: grabbing; }
+:root[data-airshow-mobile="true"] .desktop-control,
+:root:not([data-airshow-mobile="true"]) .mobile-control { display: none; }
+
+/* 沿用设置面板的调节行，数值和单项重置在窄屏下也保留独立位置。 */
+#settings-dialog .sensitivity-setting {
+  grid-template-columns: minmax(0,1fr) minmax(64px,1.3fr) 4ch auto;
+  gap: var(--space-sm);
+}
+#settings-dialog .sensitivity-setting input { touch-action: none; }
+#settings-dialog .sensitivity-setting button {
+  min-width: 44px;
+  padding-inline: var(--space-xs);
+  font-size: var(--text-xs);
+}

@@ -1,0 +1,95 @@
+/* 航展界面交互。按压与聚焦只改变绘制属性，触控命中范围保持稳定。 */
+:is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog) {
+  --control-press-line: color-mix(in srgb,var(--color-console-focus) 72%,transparent);
+  --control-press-fill: color-mix(in srgb,var(--color-console-focus) 14%,transparent);
+}
+
+:is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog) :is(button,select,summary,[role="option"]):focus-visible {
+  outline: 1px solid var(--color-console-focus);
+  outline-offset: -2px;
+}
+:is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog) :is(button,select,summary,[role="option"]):active:not(:disabled),
+#flight-deck #home-screen #home-nav button:active:not(:disabled),
+#flight-deck #hangar .aircraft-card:active:not(:disabled),
+#flight-deck .hud-layer .utilities #settings:active:not(:disabled),
+#flight-deck .touch-flight button.is-held:not(:disabled) {
+  transform: none;
+  filter: brightness(1.18);
+  box-shadow: inset 0 -2px var(--control-press-line), inset 0 0 0 100px var(--control-press-fill);
+}
+#flight-deck .touch-flight #flight-stick.is-held:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--control-press-line), inset 0 0 0 100px var(--control-press-fill);
+}
+#flight-deck .touch-flight #flight-stick.is-held .stick-grip { background: var(--color-console-selected); }
+
+/* 选中和未选中使用相同的边线宽度，列表文字不会跳动。 */
+#flight-deck #home-screen #home-nav button,
+#flight-deck #home-screen #home-nav button:is(.menu-choice,:hover,:focus-visible),
+#flight-deck #hangar .aircraft-card,
+#flight-deck #hangar .aircraft-card:is([aria-pressed="true"],:hover,:focus-visible),
+#settings-dialog .preferences-tabs [role="tab"] { border-inline-start-width: 2px; }
+
+#flight-deck :is(#preset-trigger,#category-trigger)[aria-expanded="true"]::after { rotate: 180deg; }
+#settings-dialog .setting-row:focus-within {
+  background-color: var(--color-console-selected);
+  border-bottom-color: var(--color-console-focus);
+}
+#flight-deck [role="option"]:focus-visible { outline-color: var(--color-console-cyan); }
+
+@media (hover: hover) {
+  :is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog) :is(button,select,summary,[role="option"]):hover:not(:active,:disabled,.is-held) {
+    filter: brightness(1.15);
+  }
+  #settings-dialog label.setting-row:hover:not(:focus-within) {
+    background-color: var(--color-home-mist);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog) :is(button,select,summary,[role="option"]),
+  #settings-dialog .setting-row,
+  #flight-deck .stick-grip {
+    transition-property: filter,box-shadow,color,border-color,background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+  :is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog) :is(button,select,summary,[role="option"]):active,
+  #flight-deck .touch-flight button.is-held { transition-duration: 58ms; }
+  #flight-deck :is(#preset-trigger,#category-trigger)::after,
+  #flight-deck :is(.station-disclosure,.dossier-depth) summary::after,
+  #report-dialog .debrief-details > summary::after {
+    transition: rotate var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  }
+  #settings-dialog .setting-row input[type="checkbox"] {
+    transition: background-position var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+
+  /* 展开从内容淡入，沿用对话框、抽屉和列表原有的旋转与定位。 */
+  #flight-deck :is(#flight-options,#preset-list,#category-list,#hangar,#flight-panel):not([hidden]),
+  :is(#settings-dialog,#file-dialog,#encyclopedia-dialog)[open] .preferences-shell,
+  #settings-dialog [role="tabpanel"]:not([hidden]),
+  #report-dialog[open] #report-content {
+    animation: airshow-ui-reveal 175ms var(--ease-out);
+  }
+  #flight-deck .station-disclosure[open] > :not(summary),
+  #report-dialog .debrief-details[open] > :not(summary) {
+    animation: airshow-ui-reveal 155ms var(--ease-out);
+  }
+  :is(#settings-dialog,#file-dialog,#encyclopedia-dialog,#report-dialog)[open]::backdrop {
+    animation: airshow-ui-reveal 165ms var(--ease-out);
+  }
+  #flight-deck #home-nav button.menu-choice::after,
+  #flight-deck #flight-options [data-mode][aria-pressed="true"]::after,
+  #flight-deck #hangar .aircraft-card[aria-pressed="true"]::after,
+  #encyclopedia-index [aria-pressed="true"]::after,
+  #settings-dialog .preferences-tabs [aria-selected="true"]::after {
+    animation: airshow-ui-arrow 140ms var(--ease-out);
+  }
+
+  @keyframes airshow-ui-reveal {
+    from { opacity: .42; }
+  }
+  @keyframes airshow-ui-arrow {
+    from { opacity: 0; translate: -5px 0; }
+  }
+}

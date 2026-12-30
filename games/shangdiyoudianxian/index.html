@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN" data-start08c>
+<head><script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  // 本地化：本作会校验 item.aid 与稿件 aid 一致，这里补上本作稿件号
+  var KNOWN={'BV16hmRz4EUf':117799829707056,'BV16bUBzmEGi':117810734958588};
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||KNOWN[bvid]||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; try{W.toy.__toyStub=1;}catch(e){} install(W.toy);
+  var n=0,iv=setInterval(function(){try{W.toy=W.toy||{};W.toy.__toyStub=1;}catch(e){} install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=66953670568960;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>上帝有点闲</title>
+<style>html[data-start08c] body>*:not(#boot08c){visibility:hidden!important;pointer-events:none!important}
+html[data-start08c] body>*:not(#boot08c) *{visibility:hidden!important;pointer-events:none!important}
+#boot08c{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483646;visibility:visible!important;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fffae9;text-align:center;background:radial-gradient(ellipse at 50% 0%,#205568,#10263e 66%,#0c1c31);padding:22px;font:15px/1.55 system-ui,sans-serif;overflow:auto}
+#boot08c strong{font:bold 25px/1.35 serif;letter-spacing:3px}
+#boot08c strong:before{content:'✦';display:block;color:#ffd886;font-size:24px;margin-bottom:10px}
+#boot08c #note08c{font-size:14px;color:#daedf4;max-width:23em;margin:14px 0 18px;white-space:pre-line}
+#boot08c #retry08c{display:inline-block;min-width:120px;border:1px solid #c4fee7;border-radius:22px;padding:10px 21px;background:#a4efd0;color:#123b37;text-decoration:none;font-weight:bold;touch-action:manipulation}
+#boot08c #retry08c[hidden]{display:none!important}
+@media(max-height:360px){#boot08c strong:before{display:none}#boot08c #note08c{margin:7px 0 10px}}</style><meta name="version" content="0.1">
+
+
+
+</head>
+<body><section id="boot08c" role="status" aria-live="polite"><strong>上帝有点闲</strong>
+<p id="note08c">正在载入游戏…<br>如长时间无响应，请重新加载。</p>
+<a id="retry08c" href="">重新加载</a></section>
+<script>
+(function(){
+  var el=document.getElementById('boot08c'),btn=document.getElementById('retry08c'),note=document.getElementById('note08c');
+  var ended=false,locked=false,failed=false,slow;
+  btn.hidden=true;note.textContent='正在载入游戏…';
+  function hint(text){
+    if(ended||locked)return;
+    note.textContent=text;btn.hidden=false
+  }
+  slow=setTimeout(function(){if(!failed)hint('载入时间较长，可以继续等待或重新加载。\n请保留本机游戏数据。')},8000);
+  function trouble(type){
+    if(ended||failed||locked)return;
+    failed=true;
+    var msg=type==='resource'?'部分游戏文件未能载入。请检查网络后重试。':type==='compat'?'游戏脚本未能运行。重试后仍失败，请检查应用和系统浏览组件是否需要更新。':'游戏启动中断，请重新加载。';
+    hint(msg+'\n无需清理缓存或删除存档。')
+  }
+  function onError(e){
+    var t=e.target;
+    if(t&&t!==window){
+      if(t.tagName==='LINK'&&t.rel==='stylesheet'||t.tagName==='SCRIPT'&&/game\.js(?:[?#]|$)/.test(t.src))trouble('resource')
+    }else if(/game\.js(?:[?#]|$)/.test(e.filename||''))trouble(/SyntaxError|Unexpected token/.test(e.message||'')?'compat':'init')
+  }
+  window.addEventListener('error',onError,true);
+  btn.onclick=function(e){e.preventDefault();if(locked||ended)return;locked=true;btn.hidden=true;note.textContent='正在重新加载…';location.reload()};
+  window.gate08c={
+    fail:trouble,
+    blocked:function(){return failed||locked},
+    finish:function(){
+      if(ended||locked||failed)return;
+      ended=true;clearTimeout(slow);window.removeEventListener('error',onError,true);
+      document.documentElement.removeAttribute('data-start08c');el.parentNode.removeChild(el);delete window.gate08c
+    }
+  };
+  document.addEventListener('DOMContentLoaded',function(){if(!ended)trouble('init')})
+})();
+</script>
+<script src="./sdk-init.js"></script>
+<link rel="stylesheet" href="./interface.css">
+<link rel="stylesheet" href="./terrain.css">
+<link rel="stylesheet" href="./pause.css">
+<dialog id="copyPanel8" aria-labelledby="copyTitle8"><strong id="copyTitle8">恢复副本 · 只读试览</strong>
+  <p id="copyDetails8"></p><p id="copyHint8" role="status"></p>
+  <div><button id="cancelCopy8">返回，不恢复</button><button id="acceptCopy8">确认恢复到本格</button></div></dialog><dialog id="slotPanel" aria-labelledby="slotHeading">
+  <header><h2 id="slotHeading">我的世界</h2><button id="checkSaves8" type="button">重新核对</button><button id="slotClose" aria-label="关闭存档">×</button></header>
+  <p id="slotMemo"></p>
+  <div id="slotList"><div class="file4"><button id="slot1" data-slot="1"><i>01</i><span><b></b><small></small></span><em></em></button><button hidden class="recover8" id="recover1">副本</button><button hidden class="erase4" id="erase1" aria-label="删除存档 1">删除</button></div>
+<div class="file4"><button id="slot2" data-slot="2"><i>02</i><span><b></b><small></small></span><em></em></button><button hidden class="recover8" id="recover2">副本</button><button hidden class="erase4" id="erase2" aria-label="删除存档 2">删除</button></div>
+<div class="file4"><button id="slot3" data-slot="3"><i>03</i><span><b></b><small></small></span><em></em></button><button hidden class="recover8" id="recover3">副本</button><button hidden class="erase4" id="erase3" aria-label="删除存档 3">删除</button></div></div>
+  <div id="erasePane" hidden>
+    <strong id="eraseNotice"></strong><p id="eraseHint" role="status"></p>
+    <div><button id="cancelErase">取消</button><button id="confirmErase">确认删除</button></div>
+  </div>
+  <div id="replacePane" hidden><strong id="replaceNotice"></strong><p>此格将保存新世界。副本会随保存更新，其他存档不受影响。</p>
+    <div><button id="cancelReplace">返回选择</button><button id="confirmReplace">确认替换</button></div>
+  </div>
+</dialog>
+<dialog id="feedback14" aria-labelledby="lagTitle14">
+<header><h2 id="lagTitle14">卡顿反馈</h2><button id="lagClose14" aria-label="关闭卡顿反馈">×</button></header>
+<p id="lagFrom14"></p>
+<strong id="lagStatus14" role="status"></strong>
+<div id="lagBody14">
+<div class="line14"><textarea rows="1" id="lagText14" readonly aria-label="加密信息码" spellcheck="false" autocorrect="off"></textarea><button id="lagCopy14">复制</button></div>
+
+</div>
+<small id="lagNotice14">只含游戏性能与世界统计，不含账号和完整存档。仅在本机生成，不会自动发送。</small>
+</dialog>
+<dialog id="rights" aria-labelledby="rightsTitle">
+  <div class="rTop"><div><small>上帝有点闲</small><h2 id="rightsTitle">功能解锁</h2></div>
+  <button id="rClose" aria-label="关闭解锁面板" autofocus>×</button></div>
+  <div id="rNote">2D 世界与基础模拟始终开放</div>
+  <section class="rEntry" id="rView">
+    <svg viewBox="0 0 32 32"><path d="M3 10 16 3l13 7v13l-13 7L3 23zM3 10l13 7 13-7M16 17v13M10 7l13 7"/></svg>
+    <div><div class="rHeading"><b>关注来搞君</b><button id="rSpace" class="rJump" type="button">去主页 <span aria-hidden="true">↗</span></button></div><p>普通 3D</p></div><output id="rFollowing">待检查</output>
+  </section>
+  <section class="rEntry" id="rExtras">
+    <svg viewBox="0 0 32 32"><path d="m4 12 6 5 6-10 6 10 6-5-3 12H7zM8 28h16"/><circle cx="16" cy="4" r="1"/><circle cx="4" cy="9" r="1"/><circle cx="28" cy="9" r="1"/></svg>
+    <div><div class="rHeading"><b>首期视频三连</b><button id="rVideo" class="rJump" type="button">看视频 <span aria-hidden="true">↗</span></button></div><p>创造模式、隐藏界面按钮、4 倍速</p><small id="rTarget"></small></div><output id="rTriple">待检查</output>
+  </section>
+  <section class="rEntry" id="rDetail16">
+    <svg viewBox="0 0 32 32"><path d="m3 18 13 7 13-7M3 23l13 7 13-7M3 11l13-7 13 7-13 7z"/></svg>
+    <div><div class="rHeading"><b>新一期视频三连</b><button id="rVideo16" class="rJump" type="button">看视频 <span aria-hidden="true">↗</span></button></div><p>高清 3D · 单独解锁</p><small id="rTarget16"></small></div><output id="rHD16">待检查</output>
+  </section>
+  <div id="rFeedback" role="status" aria-live="polite"></div>
+  <button id="rCheck" type="button"><svg viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg><span>检查</span></button>
+  
+  <button id="rLegacy" type="button" hidden>载入 v0.1 存档副本</button>
+</dialog>
+<section id="landing" hidden aria-label="主菜单"><button id="lagHome14" type="button" aria-haspopup="dialog" title="反馈上次游玩的卡顿">卡顿反馈</button><button id="rightsHome" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" class="" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="9" r="6"/><path d="M11 13 3 21m2-2 2 2m1-5 2 2"/></svg>功能解锁</button>
+
+<canvas id="islandArt" aria-hidden="true"></canvas>
+<div id="titleContent"><div id="frontMenu">
+<header class="brand"><h1><span>上帝有点闲</span>
+<svg viewBox="-8 -24 545 137" fill="currentColor" aria-hidden="true">
+<g fill="none" stroke="#ecca83" transform="rotate(-13 83 26)">
+ <ellipse cx="83" cy="26" rx="84" ry="14.6" stroke-width="1.65"/><path d="M8 21Q45 3 137 14" opacity=".62" stroke-width=".8"/>
+</g>
+<path fill="#ffe5a0" d="M159 -20Q160 -6 172 -5Q160 -4 159 10Q158 -4 146 -5Q158 -6 159 -20"/>
+<g>
+<path d="M40 7L55 11L51 15L51 85L40 86Q42 39 40 7M48 41L72 41L80 32L93 43L91 45L48 45ZM3 86L80 85L89 75L102 87L99 90L6 90Z"/>
+<g transform="translate(106)">
+<path d="M40 3Q59 8 53 18L47 19Q46 12 40 3M8 21L76 20L84 12L95 22L92 24L10 25M25 26Q45 34 36 43L31 44L25 26M67 25L81 30L76 32L60 45L57 44Z"/>
+<path d="M11 38L14 45L84 44L90 39L101 50L94 51L82 60L80 59L85 48L14 49Q13 64 4 61Q-1 57 6 50Z"/>
+<path d="M18 55L30 60L71 59L77 54L88 62L83 65L83 80Q83 89 69 90Q68 83 58 81L58 79L71 80L73 78L73 63L28 64L28 87L18 90Z"/>
+<path d="M44 49L58 52L54 55L55 99L44 102Z"/></g>
+<g transform="translate(218)">
+<path d="M3 22L77 21L85 12L98 23L95 25L5 26ZM38 2L53 7L48 10Q31 52 2 62L1 60Q29 36 38 2Z"/>
+<path d="M26 35L39 40L71 39L77 34L88 42L83 45L83 89Q83 99 68 100Q67 93 54 90L54 88L70 89L73 87L73 43L36 44L36 97L26 101Z"/>
+<path d="M32 55L77 54L77 58L32 59ZM32 71L77 70L77 74L32 75Z"/></g>
+<g transform="translate(324)">
+<path d="M42 2L57 6L53 10L53 39L42 39ZM49 18L75 17L82 9L94 19L92 21L49 22Z"/>
+<path fill-rule="evenodd" d="M18 32L31 37L70 36L76 30L87 39L82 42L83 66L72 69L72 64L29 65L29 69L18 72ZM29 41L29 61L72 60L72 40Z"/>
+<path d="M18 74Q20 94 8 97Q-3 94 7 87Q13 83 16 74ZM33 74Q49 87 41 96Q33 101 34 90L31 75ZM53 73Q76 84 69 95Q63 99 61 90L51 74ZM76 72Q101 82 98 94Q94 103 88 91L74 74Z"/></g>
+<g transform="translate(431)">
+<path d="M12 3Q35 8 30 20Q24 26 20 17Q17 9 12 5ZM6 22L20 26L16 30L16 98L6 102ZM34 13L79 12L85 6L96 15L91 19L92 89Q92 99 76 101Q76 93 63 90L63 88L79 89L82 87L81 16L36 17Z"/>
+<path d="M21 40L63 39L70 32L79 41L77 43L23 44ZM43 22L56 25L52 29L53 84L43 87ZM44 42L49 45Q38 69 18 78L18 76Q32 61 40 42ZM53 47Q81 56 76 71Q72 77 67 68Q61 56 53 50Z"/></g></g>
+</svg></h1></header>
+<nav id="worldChoices" aria-label="世界菜单">
+<button id="loadWorld" hidden disabled><b>继续游戏</b><span id="saveDesc" role="status"></span></button>
+<button id="naturalChoice"><b>开始新世界</b></button>
+<button id="voidChoice"><b>创造模式</b><span></span></button>
+<button id="worldSlots" aria-haspopup="dialog"><b>我的存档</b><span id="slotCount"></span></button>
+</nav><div id="homeAlert" role="status" hidden></div>
+</div>
+    <div id="worldSetup" hidden>
+      <div class="menuRow"><button id="chooseAgain">‹ 返回</button><strong id="realmTitle"></strong><i></i></div>
+      <input id="mapSize" type="hidden" value="standard">
+      <div class="sizeHead"><b>世界大小</b><output id="extentInfo">96 × 58</output></div>
+      <input id="extent" type="hidden" value="standard">
+      <div id="sizeOptions" role="group" aria-label="世界大小"><button data-extent="small"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="10" y="8" width="12" height="8" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M10 14L16 10l3 3 0 -2"/></svg>小型</button><button data-extent="standard"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8" y="6.5" width="16" height="11" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M8 15.5L16 10l3 3 2 -2"/></svg>标准</button><button data-extent="large"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="5" width="20" height="14" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M6 17L16 10l3 3 4 -2"/></svg>大型</button><button data-extent="huge"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="3.5" width="24" height="17" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M4 18.5L16 10l3 3 6 -2"/></svg>超大</button><button data-extent="giant"><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="2" width="28" height="20" rx="2" fill="currentColor" fill-opacity=".12"/><path d="M2 20L16 10l3 3 8 -2"/></svg>巨型</button></div>
+      <div id="seedRow"><label for="worldSeed">地形种子</label><div class="menuRow"><input id="worldSeed" maxlength="7" minlength="1" pattern="[0-9A-Za-z]{1,7}" autocapitalize="characters" title="1 至 7 位字母或数字，可留空" spellcheck="false" autocomplete="off" placeholder="随机"><button id="rollSeed">换一个</button></div></div>
+      <div class="menuRow"><b>初始视角</b><button data-projection="2">2D</button><button data-projection="3">3D</button></div>
+      <button id="beginWorld">创建世界</button><small id="worldNote"></small>
+    </div>
+    <button id="soundHome" aria-label="声音设置" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg>声音</button>
+    <div class="volumes" id="soundBox" hidden></div>
+  </div>
+</section>
+<main id="mapWrap"><canvas id="scenery" aria-hidden="true"></canvas><canvas id="world" aria-label="世界地图"></canvas></main><canvas id="mini" hidden aria-label="世界小地图" title="点击或拖动以移动视野"></canvas>
+<div id="buildingHint" hidden></div>
+<div class="glass" id="zoneMenu" hidden><div><strong id="zoneTitle"></strong><small id="zoneBill"></small></div><button id="autoLot">推荐地块</button><button id="noLot">取消</button></div>
+<div class="glass identity">
+  <svg viewBox="0 0 36 36" fill="none" stroke="#9bf2cd" stroke-linejoin="round" stroke-width="1.9"><path d="M2 14L18 5L34 14L18 23Z" fill="#9bf2cd30"/><path d="M3 20L18 28L33 20M5 26L18 33L31 26M10 14L16 9L23 15L27 12"/></svg>
+  <div><strong id="worldName"></strong><small id="worldMeta"></small></div>
+</div>
+<div class="time glass"><small id="saveWarning" hidden role="status"></small><div id="statusPill"><i></i><span id="statusText"></span></div><button id="pauseBtn" aria-label="暂停或继续" title="暂停 / 继续 (空格)">Ⅱ</button>
+  <button class="speed" data-speed=".5">½×</button><button class="speed selected" data-speed="1">1×</button><button class="speed" data-speed="2">2×</button><button class="speed" data-speed="4">4×</button>
+</div>
+<div class="view glass">
+  <button id="visionBtn" aria-label="切换视野"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 12Q12 -4 22.5 12Q12 28 1.5 12Z"/><circle cx="12" cy="12" r="4"/></svg><span id="visionText">全局视野</span></button><i class="divider"></i>
+  <button id="civil" aria-label="文明概览"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M5 22V3M5 4Q10 1 14 4T21 4V15Q18 17 14 15T5 15Z"/></svg><span>文明</span></button>
+  <button id="atlasBtn" aria-label="时代图鉴" title="时代图鉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20ZM12 6V21M5 9L9 10M5 13L9 14M15 10L19 9M15 14L19 13"/></svg><span>图鉴</span></button>
+  <button id="journal" aria-label="世界纪事" title="世界纪事"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 3H20V21H6Q3 21 3 18V5Z M4 17H20 M7 3V17 M10 8H17 M10 11H15"/></svg></button>
+  <button id="gear" aria-label="游戏设置" title="游戏设置" aria-controls="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6H21M3 12H21M3 18H21"/><circle cx="9" cy="6" r="2.2" fill="#193744"/><circle cx="16" cy="12" r="2.2" fill="#193744"/><circle cx="7" cy="18" r="2.2" fill="#193744"/></svg></button>
+  <button id="toggleHud" aria-label="隐藏界面" aria-pressed="false" title="隐藏界面"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path class="hideIcon" d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/><path class="restoreIcon" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</div>
+<div id="settingsVeil" aria-hidden="true"></div>
+<section class="glass" id="settings" hidden aria-labelledby="settingsTitle" role="dialog">
+  <div class="header"><strong id="settingsTitle">游戏设置</strong>
+    <button id="touchGuide" title="操作帮助" aria-label="操作帮助"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.65 2.65 0 1 1 4.5 1.9c-.98.87-1.9 1.28-1.9 2.85M12 17v.14"/></svg></button>
+    <button class="close" id="closeSettings" aria-label="关闭设置"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <div class="volumes" id="gameSound">
+  <div class="mixRow"><button data-mute="music" aria-label="背景音乐静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.6"/><ellipse cx="17" cy="15.5" rx="3" ry="2.6"/><path class="slash" d="M3 3l18 18"/></svg></button><label>背景音乐<input aria-label="背景音乐音量" type="range" min="0" max="100" data-audio="music" value="32"><output>32%</output></label></div>
+  <div class="mixRow"><button data-mute="effects" aria-label="游戏音效静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3zM15.5 8.5a5 5 0 0 1 0 7M18.5 5a9.5 9.5 0 0 1 0 14"/><path class="slash" d="M3 3l18 18"/></svg></button><label>游戏音效<input aria-label="游戏音效音量" type="range" min="0" max="100" data-audio="effects" value="55"><output>55%</output></label></div>
+  </div>
+  <button type="button" role="switch" aria-checked="false" aria-labelledby="weatherName" aria-describedby="weatherHelp" id="hideWeather"><span><strong id="weatherName">屏蔽特殊天气</strong><small id="weatherHelp">隐藏雨雪、雾和强风，模拟照常</small></span><i aria-hidden="true"></i></button>
+  <button id="rightsSettings">功能解锁</button><div id="settingsActions">
+    <button id="returnHome"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20H3zM9.5 20v-7h5v7"/></svg>返回主页</button>
+    <div id="saveLine"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18a5 5 0 0 1 0-10 7 7 0 0 1 13 1 4.5 4.5 0 0 1 0 9"/><path d="m8 15 3 3 6-7"/></svg><b id="saveNumber"></b><span id="saveState" role="status">正在准备存档</span></div>
+  </div>
+</section>
+<aside id="paused19" aria-label="游戏暂停" hidden>
+  <span role="status"><i aria-hidden="true"></i>已暂停</span>
+  <button type="button" id="resume19"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2Q3 1 4.2 1.6L12 6.2Q13 7 12 7.8L4.2 12.4Q3 13 3 12Z"/></svg>继续游戏</button>
+</aside>
+<section id="guide" hidden><article class="glass" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+  <h2 id="guideTitle">用手指探索世界</h2>
+  <div class="handTips"><div><svg viewBox="0 0 96 70" aria-hidden="true"><path fill="#315761" d="M0 44 12 20 37 15 57 25 84 19 96 39V70H0Z"/><path fill="#437970" d="m0 48 28-20 16 13 20 9 32-15v35H0Z"/><path fill="#8ac49e" opacity=".55" d="m0 57 30-13 29 14 37-8v20H0Z"/><path d="M29 35H78m-8-8 8 8-8 8" class="arrow"/><circle cx="23" cy="35" r="9"/></svg><div><b>观察 · 单指拖动</b><p>移动地图，轻点查看人物或建筑。</p></div></div><div><svg viewBox="0 0 96 70" aria-hidden="true"><path fill="#315761" d="M0 44 12 20 37 15 57 25 84 19 96 39V70H0Z"/><path fill="#437970" d="m0 48 28-20 16 13 20 9 32-15v35H0Z"/><path fill="#8ac49e" opacity=".55" d="m0 57 30-13 29 14 37-8v20H0Z"/><path d="M24 19H73m-6-6 6 6-6 6M77 28v29m-6-6 6 6 6-6" class="arrow"/><circle cx="27" cy="42" r="8"/><circle cx="51" cy="42" r="8"/></svg><div><b>双指拖动</b><p>画笔下平移地图。3D 观察时旋转、俯仰。</p></div></div><div><svg viewBox="0 0 96 70" aria-hidden="true"><path fill="#315761" d="M0 44 12 20 37 15 57 25 84 19 96 39V70H0Z"/><path fill="#437970" d="m0 48 28-20 16 13 20 9 32-15v35H0Z"/><path fill="#8ac49e" opacity=".55" d="m0 57 30-13 29 14 37-8v20H0Z"/><path d="m35 43-18 12m12 2-12-2 3-11m41-17 18-12m-12-2 12 2-3 11" class="arrow"/><circle cx="36" cy="41" r="8"/><circle cx="60" cy="28" r="8"/></svg><div><b>双指捏合</b><p>张开放大，捏合缩小。</p></div></div><div><svg viewBox="0 0 96 70" aria-hidden="true"><path fill="#315761" d="M0 44 12 20 37 15 57 25 84 19 96 39V70H0Z"/><path fill="#437970" d="m0 48 28-20 16 13 20 9 32-15v35H0Z"/><path fill="#8ac49e" opacity=".55" d="m0 57 30-13 29 14 37-8v20H0Z"/><path d="M22 43Q33 9 51 33t27-9" stroke="#98e5a5" stroke-width="13"/><circle cx="76" cy="25" r="14" class="arrow"/><circle cx="76" cy="25" r="8"/></svg><div><b>绘制 · 单指滑动</b><p>轻点落笔，滑动连画。用河流围一圈就能造湖。</p></div></div></div>
+  <button class="primary" id="gotIt">开始探索</button>
+</article></section>
+<div class="notes glass"><span id="fps"></span><span id="seedLabel"></span></div>
+<div class="projection"><button id="flatMode" class="active" title="俯瞰世界 V" aria-pressed="true">2D</button><button id="vistaMode" title="立体视角 V" aria-pressed="false">3D</button><button id="hdMode" aria-pressed="false" title="高清 3D · 更细致的海岸、树林与建筑">高清3D</button><span id="solarClock" title="昼夜周期 180 秒" hidden></span><span id="weather"></span></div>
+<div class="zoom glass"><div id="orbit" hidden><button id="turnLeft" title="左转 Q" aria-label="镜头左转">↶</button><button id="lift" title="切换俯角" aria-label="切换俯角">◩</button><button id="turnRight" title="右转 E" aria-label="镜头右转">↷</button><small>右键拖动旋转与俯仰</small></div><button id="zoomOut" aria-label="缩小">−</button><button id="zoomValue" title="复位视角">100%</button><button id="zoomIn" aria-label="放大">+</button></div>
+<button class="glass" id="frontView" hidden><span></span>查看战场</button><div id="powers" hidden class="glass"></div><div id="hint"></div><button id="followBar" class="glass" hidden aria-label="停止跟随" title="拖动地图或按 Esc 停止跟随">跟随中 <b id="followName"></b><span>停止跟随 ×</span></button><div id="toast" role="status"></div>
+<div class="glass" id="terrainKit" hidden aria-label="地形画笔">
+  <div class="terrainTypes">
+    <button data-tool="land"><svg viewBox="0 0 24 24"><path d="m2 10 10-6 10 6-10 6ZM2 14l10 6 10-6M12 12V7m0 2q-4 0-4-3m4 2q4 0 4-3"/></svg>造陆</button>
+    <button data-tool="water"><svg viewBox="0 0 24 24"><path d="M2 7q3-4 7 0t7 0q3-3 6-1M2 12q3-4 7 0t7 0q3-3 6-1M2 17q3-4 7 0t7 0q3-3 6-1"/></svg>海洋</button>
+    <button data-tool="river" title="画淡水河，围合成湖"><svg viewBox="0 0 24 24"><path d="M8 2c14 4-9 8-1 13s4 5-1 7M14 2c14 6-11 9 1 14q5 3 0 6"/></svg>河流</button>
+    <button data-tool="mountain"><svg viewBox="0 0 24 24"><path d="M2 19 10 4l8 15Zm12-8 3-5 6 13h-6M7 10l3 2 2-2"/></svg>造山</button>
+    <button data-tool="desert" title="绘制沙漠"><svg viewBox="0 0 24 24"><circle cx="16.5" cy="6" r="2.6"/><path d="M2 15Q7 6 12 12T22 16M3 19Q8 20 13 16T22 13M5 14l2-2"/></svg>沙漠</button>
+    <button data-tool="void"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-28 12 12)"/><circle cx="12" cy="12" r="6"/><path d="M4 4h3m-1.5-1.5v3M18 19h3m-1.5-1.5v3"/></svg>虚空</button>
+  </div>
+  <div class="brushSizes" aria-label="笔刷直径"><button data-size="1" aria-label="直径 1 格"><i style="width:4.6px"></i>1</button><button data-size="3" aria-label="直径 3 格"><i style="width:7.800000000000001px"></i>3</button><button data-size="5" aria-label="直径 5 格"><i style="width:11px"></i>5</button><button data-size="9" aria-label="直径 9 格"><i style="width:17.4px"></i>9</button></div>
+</div>
+<div class="glass" id="createStart" hidden><span>创造模式</span><button id="randomTerrain"><svg viewBox="0 0 24 24"><path d="m12 2 10 6v9l-10 5-10-5V8Zm0 20v-9L2 8m10 5 10-5M6 13v.1M17 15v.1M19 12v.1M12 7v.1"/></svg>一键生成随机地形</button></div>
+<div id="worldDock">
+<button class="quick glass" id="quickStart" aria-label="一键放置三个部落" title="一键放置三个部落"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13l4-7 3 5m6 0 3-5 4 7M5 19l7-13 7 13ZM10 19l2-4 2 4M12 6V2l5 1.5L12 5M2 13h4m12 0h4"/></svg><span><span class="quickLong">一键放置</span>三<span class="quickLong">个</span>部落</span></button>
+<div class="tools glass" aria-label="世界工具">
+  <button class="active" data-tool="observe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4A6.5 6.5 0 1 0 10 17A6.5 6.5 0 1 0 10 4M15 15L21 21"/></svg>观察</button>
+  <button data-tool="pan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5V4a1.5 1.5 0 0 1 3 0v7V5a1.5 1.5 0 0 1 3 0v7V8a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-13 3l-3-6q0-3 3-1l1 1"/></svg>拖动</button><span class="divider"></span>
+  <button id="placeBtn" title="放置文明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11L11 3L17 8M5 9v11h8M11 20v-6h2M19 12v8M15 16h8"/></svg><span id="placeText">放置文明</span></button>
+  <button data-tool="tree"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L5 11h3l-5 6h18l-5-6h3L12 2M12 17v5"/></svg>植树</button>
+  <button data-tool="animal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12q2-3 4 0l4 5q1 4-3 3l-3-1-3 1q-4 1-3-3zM3 10a1.6 2.2 0 1 0 3 0a1.6 2.2 0 1 0-3 0M8 6a1.5 2 0 1 0 3 0a1.5 2 0 1 0-3 0M14 6a1.5 2 0 1 0 3 0a1.5 2 0 1 0-3 0M19 10a1.5 2 0 1 0 3 0a1.5 2 0 1 0-3 0"/></svg>生物</button>
+  <button id="terrainBtn" aria-label="地形工具" title="造陆、海洋、河流、造山、沙漠、虚空" aria-expanded="false" aria-controls="terrainKit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 15 6-11 6 11m-2-4 4-6 6 10M6 9l2 1 2-1M2 19q2-2 5 0t5 0 5 0 5 0"/></svg>地形</button><span class="divider"></span>
+  <button data-tool="supply"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7L12 2L21 7V17L12 22L3 17ZM3 7L12 12L21 7M12 12V22M8 5L16 9"/></svg>资源</button>
+  <button data-tool="disaster"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15A5 5 0 0 1 6 5A6 6 0 0 1 17 6A4.5 4.5 0 1 1 18 15M13 10L9 16H14L11 22"/></svg>灾害</button>
+  <button id="talents"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H15V8H9ZM3 16H9V21H3ZM15 16H21V21H15ZM12 8V12M6 16V12H18V16"/></svg>科技</button>
+  <button id="lagDock14" type="button" aria-haspopup="dialog" title="卡顿反馈 · 查看运行摘要和加密信息码"><svg></svg>卡顿反馈</button>
+</div></div>
+<aside class="glass" id="drawer" hidden><nav class="flex"><button id="tabCiv" class="active">文明 <span id="civCount"></span></button><button id="tabCity">城建</button><button id="tabArmy">军队</button><button id="tabLog">纪事</button><button class="close" id="closeDrawer" aria-label="收起面板">×</button></nav>
+<div id="civTab"><div id="civList"></div><div id="lifeBar4" hidden>
+<div><button type="button" id="story4">个人履历</button><button type="button" id="chain4">代代跟随</button></div>
+<label>镜头高度<input id="followHeight" type="range" min="0" max="100" step="1" aria-label="镜头高度" /></label>
+</div><div id="inspect"></div></div>
+<div id="logTab" hidden><div id="eventList"></div></div></aside>
+<section id="atlas" hidden><article class="glass" role="dialog" aria-label="时代图鉴"><div class="header"><strong>时代图鉴</strong><button class="close" id="closeAtlas" aria-label="关闭图鉴">×</button></div><div id="atlasStages"></div><div id="plates"></div></article></section>
+<section id="academy" hidden><article class="glass" role="dialog" aria-modal="true" aria-labelledby="treeTitle">
+  <button class="close" id="closeTree" aria-label="关闭科技树">×</button>
+  <div class="studyHero"><div id="studyArt" aria-hidden="true"></div><div class="studyOwner" id="studyOwner"></div><h2 id="treeTitle"></h2><div id="studyStats"></div></div>
+  <div id="treeModes" aria-label="科技类型"><button data-mode="paths">文明路线</button><button data-mode="plans">建筑与装备</button><button data-mode="arts">专业技术</button></div>
+  <div class="treescroll" id="studyScroll">
+    <div id="studyTopics" aria-label="研究方向"></div>
+    <div id="studyProgress"></div>
+    <div id="lanes"></div>
+    <p id="studyNote"></p>
+  </div>
+</article></section>
+<script src="./game.js"></script>
+</body>
+</html>
+
+

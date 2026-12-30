@@ -1,0 +1,19 @@
+// Original vector schematics for the setup details the student has to inspect.
+window.labDiagram=function(mode,step) {
+  if(mode==='lever')return window.leverDiagram(step);
+  if(mode==='lens')return window.lensDiagram(step);
+  if(mode==='ph')return window.phDiagram(step);
+  const opening='<svg viewBox="0 0 280 142" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="器材位置参考图"><defs><pattern id="ruled" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M14 0H0V14" fill="none" stroke="#aabfb0" opacity=".22" stroke-width=".6"/></pattern></defs><rect width="280" height="142" rx="5" fill="#f1f3e9"/><rect width="280" height="142" fill="url(#ruled)"/>';
+  const line='<g fill="none" stroke="#4e6f60" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
+  const txt=(x,y,s)=>'<text x="'+x+'" y="'+y+'" fill="#3c584a" font-family="sans-serif" font-size="11">'+s+'</text>';
+  const draw=(shapes,labels)=>opening+line+shapes+'</g>'+labels.map(t=>txt(...t)).join('')+'</svg>';
+  if(mode==='filter'&&step<3)return draw('<circle cx="31" cy="63" r="22"/><path d="M31 41v44" stroke-dasharray="3 3"/><path d="M98 41a22 22 0 0 0 0 44zM160 65h-23a23 23 0 0 0 23 23zM200 53l22 41 22-41"/><ellipse cx="222" cy="53" rx="22" ry="5"/><path d="M61 64h7m43 0h9m54 0h9m34-6 5 33"/>',[[10,115,'圆形滤纸'],[75,115,'对折一次'],[135,115,'再次对折'],[193,115,'分层展开']]);
+  if(mode==='density'&&step<=2)return draw('<path d="M22 90h135M45 90l40-35 39 35M25 51h124m-108 0L27 77h28zM132 51l-13 26h27zM78 33q7-6 15 0l-7 17zM85 48V29"/><rect x="162" y="36" width="99" height="53" rx="4"/><path d="M173 73h76m-63 0v-8m15 8v-8m17 8v-8m17 8v-8" stroke-dasharray="2 1"/>',[[30,115,'左物右码'],[171,116,'读游码左侧']]);
+  if(mode==='density'||mode==='solution'&&(step===3||step>=6))return draw('<path d="M77 23v85q21 7 42 0V23M70 119h57M90 113v6m16-6v6M77 65q21 11 42 0" /><path d="M121 71h85" stroke-dasharray="4 3"/><path d="M181 71q12-13 24 0-12 11-24 0z"/><circle cx="193" cy="71" r="3"/><path d="M78 35h8m-8 10h12m-12 10h8m-8 20h8m-8 10h12"/>',[[140,100,'平视凹液面最低处']]);
+  if(mode==='metals')return draw([36,111,186].map((x,i)=>'<g transform="translate('+x+' 0)"><path d="M0 39v54q24 7 47 0V39M0 59q24 5 47 0" /><path d="m17 25 11-1 5 56-11 1z" fill="'+['#bcc2bb','#9d9c91','#c08064'][i]+'"/></g>').join(''),[[43,115,'锌片'],[117,115,'铁片'],[193,115,'铜片']]);
+  if(mode==='solution')return draw('<rect x="48" y="78" width="112" height="28" rx="4"/><ellipse cx="104" cy="70" rx="44" ry="6"/><path d="M67 66l13-15 58 1 7 14z"/><rect x="64" y="87" width="54" height="10" rx="2"/><circle cx="143" cy="92" r="4"/>',[[170,64,'放称量纸'],[170,82,'去皮后称盐']]);
+  if(mode==='reflection')return draw('<path d="M37 102h207m-106-85v84" stroke-dasharray="4 3"/><path d="M41 100h196M75 37l64 63 64-63" stroke-width="2.4"/><path d="M92 62l10 2-2-10M174 58l9-2-2 9M118 79q8-8 20-9m0 0q15 0 22 10"/>',[[28,32,'入射光'],[198,32,'反射光'],[143,23,'法线'],[108,123,'平面镜']]);
+
+  if(mode==='filter')return opening+line+'<path d="m60 28 37 40v32l4-2V68l38-40" fill="#e8f0e6"/><ellipse cx="99" cy="28" rx="39" ry="6"/><path d="m68 29 31 34 32-34" fill="#e7dcc0"/><path d="m102 55 29-38" stroke="#698576" stroke-width="3"/><path d="m93 87 5 2 1 34q0 5 6 5h56q6 0 6-6V88m-70 20q37 3 70 0" stroke="#56756b"/><path d="M103 97h51l14-16h14M120 45h40l15-12h12" stroke-dasharray="3 3"/></g>'+txt(184,36,'玻璃棒引流')+txt(177,82,'管口贴杯壁')+'</svg>';
+  return opening+line+'<path d="M68 48l5 3 3 68q0 5 6 5h58q6 0 6-6l2-68" fill="#f5f8f2"/><path d="M75 72q36 4 72 0l-2 45q0 6-6 6H83q-6 0-6-5z" fill="#c9e1da"/><path d="M105 18a3 3 0 0 1 6 0v77a5 5 0 1 1-6 0z" fill="#fffdf5"/><path d="M108 51v46" stroke="#bf6e4e" stroke-width="2.5"/><circle cx="108" cy="99" r="3" fill="#bf6e4e" stroke="none"/><path d="M113 99h46l16-15h14M112 118h44l14 9h11" stroke-dasharray="3 3"/></g>'+txt(181,82,'玻璃泡浸没')+txt(181,131,'与杯底留隙')+'</svg>';
+};

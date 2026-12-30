@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+<script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script>
+<script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',isFollowing:true,isAuthor:false,data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false,hasFanMedal:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    var userProf={status:'ok',uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true,data:{uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true}};set('getUserProfile',function(){return Promise.resolve(userProf);});set('getUserInfo',function(){return Promise.resolve(userProf);});
+    var authorProf={status:'ok',mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:'',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:''}};set('getAuthorProfile',function(){return Promise.resolve(authorProf);});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));v=(typeof v==='number'?v:0);return Promise.resolve({status:'ok',score:v,rank:1,data:{score:v,rank:1}});});
+    set('getRankList',function(){var a=[];a.items=[];a.list=[];a.status='ok';a.data={items:[],list:[]};return Promise.resolve(a);});
+    set('getMyRank',function(){return Promise.resolve({status:'ok',ranked:false,rank:0,data:{ranked:false,rank:0}});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({status:'ok',orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0},data:{orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0}}});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script>
+
+
+
+<script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=66272553342976;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="安静地摸一只在阳光卧垫、客厅地毯、极地雪地或林间青石上打盹的猫、狗或奇趣动物。31种真实毛质、翻过来摸肚皮、隔空手势与细腻触感模拟。" />
+    <title>万物皆可摸</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23f6efe4'/%3E%3Cpath d='M16 22l5-10 8 7c2-.5 4-.5 6 0l8-7 5 10c4 5 5 12 3 19-3 9-11 14-19 14s-16-5-19-14c-2-7-1-14 3-19z' fill='%23d48c46'/%3E%3Ccircle cx='24' cy='34' r='2.6' fill='%233d291a'/%3E%3Ccircle cx='40' cy='34' r='2.6' fill='%233d291a'/%3E%3Cpath d='M29 40q3 3 6 0' stroke='%233d291a' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <script>
+      if (!Array.prototype.at) {
+        Array.prototype.at = function (n) {
+          n = Math.trunc(n) || 0;
+          if (n < 0) n += this.length;
+          return n < 0 || n >= this.length ? undefined : this[n];
+        };
+      }
+      (function () {
+        try {
+          var inIframe = window.self !== window.top;
+          var inBili = /BiliApp/i.test(navigator.userAgent || '') || /(^|\.)bilibili\.com$/i.test(location.hostname || '');
+          if (!window.toy && (inIframe || inBili)) {
+            var s = document.createElement('script');
+            s.id = 'toy-sdk-loader';
+            s.src = '_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js';
+            s.async = false;
+            document.head.appendChild(s);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="./assets/app-nosimd-v3.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DuabS7C0.css">
+  </head>
+  <body>
+    <svg class="symbols" aria-hidden="true" focusable="false">
+      <symbol id="icon-adjust" viewBox="0 0 24 24">
+        <path
+          d="M4 7h16M4 17h16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        <circle cx="9.5" cy="7" r="2.6" fill="var(--surface-solid)" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="14.5" cy="17" r="2.6" fill="var(--surface-solid)" stroke="currentColor" stroke-width="1.8" />
+      </symbol>
+      <symbol id="icon-speaker" viewBox="0 0 24 24">
+        <path
+          d="M11 5.5 6.8 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.8L11 18.5V5.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M15.2 9.2a4.2 4.2 0 0 1 0 5.6M18 6.8a7.6 7.6 0 0 1 0 10.4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="icon-muted" viewBox="0 0 24 24">
+        <path
+          d="M11 5.5 6.8 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.8L11 18.5V5.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m15.5 9.5 5 5M20.5 9.5l-5 5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="icon-full" viewBox="0 0 24 24">
+        <path
+          d="M8.5 4H5a1 1 0 0 0-1 1v3.5M15.5 4H19a1 1 0 0 1 1 1v3.5M8.5 20H5a1 1 0 0 1-1-1v-3.5M15.5 20H19a1 1 0 0 0 1-1v-3.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-exit" viewBox="0 0 24 24">
+        <path
+          d="M9 4v4a1 1 0 0 1-1 1H4M15 4v4a1 1 0 0 0 1 1h4M9 20v-4a1 1 0 0 0-1-1H4M15 20v-4a1 1 0 0 1 1-1h4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-rotate" viewBox="0 0 24 24">
+        <rect
+          x="6.5"
+          y="3.5"
+          width="11"
+          height="17"
+          rx="2.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          transform="rotate(90 12 12)"
+        />
+        <path
+          d="M8 6.5a6.5 6.5 0 0 1 8.6.5m0 0V4.6m0 2.4H14.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-size-sm" viewBox="0 0 24 24">
+        <ellipse cx="12.5" cy="13" rx="4.5" ry="3.2" fill="currentColor" opacity="0.82" />
+        <circle cx="8" cy="12.2" r="2.2" fill="currentColor" opacity="0.82" />
+      </symbol>
+      <symbol id="icon-size-lg" viewBox="0 0 24 24">
+        <ellipse cx="13.5" cy="12.5" rx="7.2" ry="5" fill="currentColor" opacity="0.86" />
+        <circle cx="6.6" cy="11.5" r="3.4" fill="currentColor" opacity="0.86" />
+      </symbol>
+      <symbol id="icon-slim" viewBox="0 0 24 24">
+        <rect x="4" y="9.2" width="16" height="5.6" rx="2.8" fill="currentColor" opacity="0.82" />
+      </symbol>
+      <symbol id="icon-chonk" viewBox="0 0 24 24">
+        <rect x="3.5" y="5.5" width="17" height="13" rx="6.5" fill="currentColor" opacity="0.86" />
+      </symbol>
+      <symbol id="icon-check" viewBox="0 0 16 16">
+        <path
+          d="m3.5 8.3 3 3 6-6.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-camera" viewBox="0 0 24 24">
+        <path
+          d="M4.5 7.5h3l1.4-2h6.2l1.4 2h3a1.8 1.8 0 0 1 1.8 1.8v8.4a1.8 1.8 0 0 1-1.8 1.8h-15a1.8 1.8 0 0 1-1.8-1.8V9.3a1.8 1.8 0 0 1 1.8-1.8Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+        <circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8" />
+      </symbol>
+      <symbol id="icon-chevron-up" viewBox="0 0 16 16">
+        <path
+          d="m4 10 4-4 4 4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="icon-flip" viewBox="0 0 24 24">
+        <path
+          d="M4.6 11.2A7.5 7.5 0 0 1 18.6 7.5M18.6 4.4v3.4h-3.4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M19.4 12.8A7.5 7.5 0 0 1 5.4 16.5M5.4 19.6v-3.4h3.4"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+
+    <main id="viewer">
+      <dialog id="pet-gate" aria-labelledby="pet-title" aria-describedby="pet-note">
+        <div class="pet-faces" aria-hidden="true">
+          <img src="./assets/cat-shiba-belly-DSAhr3fs.webp" alt="">
+          <img src="./assets/cat-mugi-belly-COTPepTe.webp" alt="">
+          <img src="./assets/whitecoat-selected-face-CqeUIWp_.webp" alt="">
+        </div>
+        <h2 id="pet-title">关注 + 一键三连，解锁全部宠物</h2>
+        <a id="pet-follow" target="_blank" rel="noopener noreferrer" href="https://space.bilibili.com/508370718">
+          <span>关注「AI神魔东西」</span><b>去关注 ↗</b>
+        </a>
+        <a id="pet-triple" target="_blank" rel="noopener noreferrer">
+          <span>点赞 · 投币 · 收藏</span><b>打开视频去三连 ↗</b>
+        </a>
+        <p id="pet-note" role="status">猫咪随时能摸，解锁后还可以摸狗狗和奇趣动物。</p>
+        <button id="pet-check" type="button" class="primary">我已完成，验证解锁</button>
+        <button id="pet-skip" type="button">先摸猫咪</button>
+      </dialog>
+      <div
+        id="stage"
+        tabindex="0"
+        role="application"
+        aria-label="抚摸画布，可拖动抚摸或按空格键抚摸、按 T 键摸尾巴、按 F 键翻身摸肚皮"
+        aria-keyshortcuts="Space Enter T F"
+      >
+        <img id="lcp" alt="" decoding="async" fetchpriority="high" />
+        <canvas id="scene"></canvas>
+
+        <div id="camera-pip" class="camera-pip" hidden>
+          <div class="camera-frame">
+            <video class="camera-video" playsinline webkit-playsinline muted autoplay></video>
+            <canvas class="camera-skeleton" width="148" height="111" aria-hidden="true"></canvas>
+            <button type="button" class="camera-collapse" aria-label="收起摄像头预览" title="收起预览">
+              <svg class="icon-mini" aria-hidden="true"><use href="#icon-chevron-up" /></svg>
+            </button>
+            <div class="camera-bar">
+              <span class="camera-dot" aria-hidden="true"></span>
+              <span class="camera-status">请伸出手掌</span>
+            </div>
+          </div>
+          <button type="button" class="camera-pill" aria-label="展开摄像头预览" title="展开预览">
+            <span class="camera-dot" aria-hidden="true"></span>
+            <span>隔空手势</span>
+          </button>
+        </div>
+
+        <div id="camera-toast" class="camera-toast" role="status" hidden></div>
+
+        <button id="retry" type="button" class="retry-btn" hidden>重新加载</button>
+      </div>
+
+      <nav class="dock" aria-label="控制栏">
+        <div id="species" class="species-tabs" role="tablist" aria-label="选择物种"></div>
+
+        <span class="dock-sep dock-sep-species" aria-hidden="true"></span>
+
+        <div id="cats" class="swatches" role="group" aria-label="选择毛色与品种"></div>
+
+        <span class="dock-sep" aria-hidden="true"></span>
+
+        <div class="tools">
+          <button
+            id="flip"
+            type="button"
+            class="icon-btn"
+            aria-pressed="false"
+            aria-label="翻过来摸肚皮"
+            title="翻过来摸肚皮 (F)"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-flip" /></svg>
+          </button>
+
+          <div class="popover-anchor">
+            <button
+              id="proportions-toggle"
+              type="button"
+              class="icon-btn"
+              aria-expanded="false"
+              aria-controls="proportions-panel"
+              aria-label="调整体型与胖瘦"
+              title="调整体型与胖瘦"
+            >
+              <svg class="icon" aria-hidden="true"><use href="#icon-adjust" /></svg>
+            </button>
+
+            <div id="proportions-panel" class="popover" role="group" aria-label="体型调节" hidden>
+              <label class="slider-row">
+                <svg class="slider-glyph" aria-hidden="true"><use href="#icon-size-sm" /></svg>
+                <input
+                  id="cat-size"
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value="5"
+                  aria-label="体型大小"
+                  aria-valuetext="100%"
+                />
+                <svg class="slider-glyph" aria-hidden="true"><use href="#icon-size-lg" /></svg>
+              </label>
+              <label class="slider-row">
+                <svg class="slider-glyph" aria-hidden="true"><use href="#icon-slim" /></svg>
+                <input
+                  id="cat-width"
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="1"
+                  value="5"
+                  aria-label="身体胖瘦"
+                  aria-valuetext="100%"
+                />
+                <svg class="slider-glyph" aria-hidden="true"><use href="#icon-chonk" /></svg>
+              </label>
+            </div>
+          </div>
+
+          <button
+            id="sound"
+            type="button"
+            class="icon-btn"
+            role="switch"
+            aria-checked="false"
+            aria-label="开关呼噜与摸毛声音"
+            title="开关声音"
+          >
+            <svg class="icon icon-muted" aria-hidden="true"><use href="#icon-muted" /></svg>
+            <svg class="icon icon-speaker" aria-hidden="true"><use href="#icon-speaker" /></svg>
+          </button>
+
+          <button
+            id="camera"
+            type="button"
+            class="icon-btn"
+            role="switch"
+            aria-checked="false"
+            aria-label="开关摄像头隔空抚摸"
+            title="隔空手势抚摸"
+          >
+            <svg class="icon" aria-hidden="true"><use href="#icon-camera" /></svg>
+          </button>
+
+          <button
+            id="expand"
+            type="button"
+            class="icon-btn"
+            aria-label="全屏"
+            title="全屏"
+          >
+            <svg class="icon icon-full" aria-hidden="true"><use href="#icon-full" /></svg>
+            <svg class="icon icon-exit" aria-hidden="true"><use href="#icon-exit" /></svg>
+            <svg class="icon icon-rotate" aria-hidden="true"><use href="#icon-rotate" /></svg>
+          </button>
+        </div>
+      </nav>
+
+      <div id="notice" class="sr-only" aria-live="polite"></div>
+    </main>
+
+  
+
+
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',isFollowing:true,isAuthor:false,data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false,hasFanMedal:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    var userProf={status:'ok',uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true,data:{uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true}};set('getUserProfile',function(){return Promise.resolve(userProf);});set('getUserInfo',function(){return Promise.resolve(userProf);});
+    var authorProf={status:'ok',mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:'',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:''}};set('getAuthorProfile',function(){return Promise.resolve(authorProf);});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));v=(typeof v==='number'?v:0);return Promise.resolve({status:'ok',score:v,rank:1,data:{score:v,rank:1}});});
+    set('getRankList',function(){var a=[];a.items=[];a.list=[];a.status='ok';a.data={items:[],list:[]};return Promise.resolve(a);});
+    set('getMyRank',function(){return Promise.resolve({status:'ok',ranked:false,rank:0,data:{ranked:false,rank:0}});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({status:'ok',orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0},data:{orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0}}});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,605 @@
+/* Frames and keycaps are sliced from the approved battle faceplates. */
+:root {
+  --console-frame: url("../assets/ui-console-frame.webp");
+  --console-key: url("../assets/ui-console-key.webp");
+  --console-ceramic: url("../assets/ui-console-ceramic.webp");
+  --console-copy: #f0e1b9;
+  --console-secondary: #cebf9c;
+  --console-rule: #c0ab765e;
+  --console-well: #101c17bd;
+  --console-amber: #e8b96e;
+}
+
+.atlas-enamel {
+  border: 1px solid #9c8a64;
+  border-image: var(--console-frame) 43 / var(--console-rim, 23px) stretch;
+  background: linear-gradient(148deg, #78836b25, #0d201a66 68%, #091a16a0),
+    url("../assets/console-enamel.webp") center / 480px repeat #27382f;
+  box-shadow: inset 0 0 0 1px #0b191388, 0 9px 26px #030a078c;
+  color: var(--console-copy);
+  font-family: var(--font-console);
+}
+
+.atlas-enamel.debrief-card { box-shadow: 0 18px 54px #030905b8; }
+.atlas-popover.atlas-enamel { --console-rim: 18px; padding: 14px; }
+.atlas-picker.atlas-enamel { --console-rim: 15px; }
+
+.modal-backdrop, .save-card-backdrop { background: #071411d9; }
+.title-overlay {
+  align-items: flex-start;
+  padding: max(10px, var(--game-safe-top)) max(10px, var(--game-safe-right))
+    max(10px, var(--game-safe-bottom)) max(10px, var(--game-safe-left));
+}
+.game-backdrop::after {
+  position: absolute;
+  z-index: 2;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: radial-gradient(ellipse at center, #173b32ab 30%, #071812e6 100%);
+  pointer-events: none;
+  content: "";
+}
+
+.title-shell.atlas-enamel {
+  --home-unit: clamp(.82px, .267vw, 1.24px);
+  --home-rim: var(--console-rim, 23px);
+  --home-top-radius: calc(var(--home-rim) * .52);
+  --home-bottom-radius: calc(var(--home-rim) * .74);
+  --home-corners: var(--home-top-radius) var(--home-top-radius) var(--home-bottom-radius) var(--home-bottom-radius);
+  z-index: 5;
+  width: min(100%, 445px);
+  margin-top: auto; margin-bottom: auto;
+  padding: calc(27 * var(--home-unit)) calc(19 * var(--home-unit)) calc(19 * var(--home-unit));
+  border-color: transparent;
+  border-image: none;
+  border-radius: var(--home-corners);
+}
+
+/* Clip the backing in the frame texture while keeping the panel shadow. */
+.title-shell.atlas-enamel::before {
+  position: absolute;
+  z-index: -1;
+  top: -1px; right: -1px; bottom: -1px; left: -1px;
+  border: 1px solid #9c8a64;
+  border-image: var(--console-frame) 43 / var(--home-rim) stretch;
+  -webkit-clip-path: inset(0 round var(--home-corners));
+  clip-path: inset(0 round var(--home-corners));
+  pointer-events: none;
+  content: "";
+}
+
+.title-header-row {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: center;
+  justify-content: center;
+  gap: calc(9 * var(--home-unit));
+  margin-bottom: calc(25 * var(--home-unit));
+}
+.title-scope-bezel {
+  width: calc(53 * var(--home-unit));
+  height: calc(53 * var(--home-unit));
+  padding: 3px;
+  border: 2px solid #ad9d6b;
+  border-radius: 50%;
+  background: linear-gradient(155deg, #68715b, #17231e 54%, #0b1512);
+  box-shadow: inset 0 0 0 2px #23332b, 0 3px 7px #050b08b0;
+  overflow: hidden;
+}
+.title-main {
+  color: var(--console-copy);
+  font-size: calc(31 * var(--home-unit));
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 2px #0a1613;
+  white-space: nowrap;
+}
+.title-years {
+  color: var(--console-secondary);
+  font-size: calc(16 * var(--home-unit));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+.eb-eyebrow, .perk-eyebrow {
+  color: var(--console-amber);
+  font-weight: 700;
+}
+
+.era-brief-card .eb-year-pill {
+  border: 1px solid #af8752;
+  border-radius: 3px;
+  background: linear-gradient(165deg, #e5b974, #bf8746);
+  color: #241f15;
+  font-family: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  box-shadow: inset 0 1px #ffe0a78f;
+}
+
+.atlas-menu-grid button,
+
+
+.atlas-era-picker button,
+
+
+.atlas-menu-section button,
+
+
+.atlas-replay button,
+
+.atlas-enamel .atlas-card,
+
+.atlas-enamel .title-campaign,
+
+.atlas-enamel .btn-tutorial-launch,
+
+.atlas-enamel .eb-start-btn,
+
+.atlas-enamel .db-btn,
+
+.atlas-enamel .hdr-btn,
+
+.atlas-enamel .perk-btn,
+
+.atlas-enamel .save-card-close,
+
+.atlas-enamel #btn-unit-picker-close,
+
+.debrief-rank-box {
+  border: 1px solid #635c46;
+  border-image: var(--console-key) 27 fill / var(--console-key-edge, 10px) stretch;
+  border-radius: 0;
+  background: #18241f;
+  box-shadow: none;
+  color: var(--console-copy);
+  font-family: var(--font-console);
+  font-weight: 600;
+}
+
+.atlas-era-picker button[aria-pressed="true"],
+
+.atlas-enamel .btn-tutorial-launch,
+
+.atlas-enamel .eb-start-btn,
+
+.atlas-enamel .db-btn.primary,
+
+.atlas-enamel .perk-btn.emerald {
+  border-color: #9a815a;
+  border-image: var(--console-ceramic) 53 fill / var(--console-ceramic-edge, 14px) stretch;
+  border-radius: 0;
+  background: #d4bf93;
+  color: #20332a;
+  font-weight: 700;
+  box-shadow: none;
+  -webkit-clip-path: none;
+  clip-path: none;
+}
+
+.atlas-menu .atlas-era-picker button[aria-pressed="true"] { --console-ceramic-edge: 9px; }
+.atlas-enamel .btn-tutorial-launch,
+
+.atlas-enamel .eb-start-btn,
+
+.atlas-enamel .db-btn,
+
+.atlas-enamel .hdr-btn,
+
+.atlas-enamel .perk-btn,
+
+.atlas-enamel .save-card-close,
+
+.atlas-enamel #btn-unit-picker-close,
+
+.atlas-era-picker button,
+ .atlas-menu-grid button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.38;
+}
+.atlas-enamel .atlas-card.tut-pulse:not(:focus-visible),
+
+.atlas-enamel .atlas-card.tut-pulse-emerald:not(:focus-visible),
+
+.atlas-enamel .atlas-card.selected:not(:focus-visible) { outline: none; }
+.atlas-enamel .atlas-card.tut-pulse::before,
+
+.atlas-enamel .atlas-card.tut-pulse-emerald::before,
+
+.atlas-enamel .atlas-card.selected::before {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  transform: translateX(-50%);
+  background: var(--console-amber);
+  box-shadow: 0 0 4px #df9e5692;
+  pointer-events: none;
+  content: "";
+}
+.atlas-enamel .atlas-card .atlas-card-cost,
+
+.atlas-enamel .atlas-card .atlas-card-icon { color: var(--card-accent); }
+.atlas-enamel .atlas-card.disabled { filter: brightness(.78); }
+.atlas-enamel .db-btn.primary::before { left: 15px; }
+.atlas-enamel .db-btn.primary { padding-left: 16px; }
+.atlas-enamel button:hover:not(:disabled) { filter: brightness(1.12); }
+.atlas-enamel button:active:not(:disabled) { filter: brightness(.93); }
+.atlas-enamel button:focus-visible,
+
+.atlas-enamel summary:focus-visible {
+  outline: 2px solid #f0c384;
+  outline-offset: -5px;
+}
+.atlas-enamel .db-btn.primary:focus-visible { outline-color: #624729; }
+
+.debrief-rank-box { --console-key-edge: 13px; padding-top: 10px; padding-bottom: 10px; }
+.debrief-outcome {
+  background: linear-gradient(158deg, #efdfb3c4, #d3be915c),
+    url("../assets/console-enamel.webp") center / 400px #d9c297;
+  background-blend-mode: normal, soft-light;
+}
+
+.atlas-enamel .eb-item,
+
+
+.atlas-enamel .eb-assist-tip,
+
+
+.atlas-enamel .perk-lead,
+
+
+.atlas-enamel .perk-feat-item,
+
+
+.atlas-enamel .perk-check-row,
+
+
+.atlas-enamel .perk-unlocked-bar {
+  border: 1px solid var(--console-rule);
+  border-radius: 5px;
+  background: var(--console-well);
+  color: var(--console-secondary);
+  box-shadow: inset 0 2px 5px #070f0ca8;
+}
+.atlas-enamel .eb-title,
+
+.atlas-enamel .help-head h3,
+
+.atlas-enamel .perk-title,
+
+.atlas-enamel .perk-feat-title,
+
+.atlas-enamel .eb-item-k,
+
+.atlas-enamel .eb-item.why .eb-item-k,
+
+.atlas-enamel .eb-item.tactic .eb-item-k {
+  color: var(--console-copy);
+  font-weight: 700;
+}
+.atlas-enamel .eb-tag,
+
+.atlas-enamel .eb-item-v,
+
+.atlas-enamel .help-body,
+
+.atlas-enamel .perk-feat-desc,
+
+.atlas-enamel .perk-free-note {
+  color: var(--console-secondary);
+  font-weight: 500;
+}
+.atlas-enamel .eb-header,
+
+.atlas-enamel .help-head,
+
+.atlas-enamel .perk-head { border-color: var(--console-rule); }
+.atlas-enamel .eb-title-row,
+
+.atlas-enamel .perk-head { align-items: center; }
+.atlas-enamel .perk-check-row.done { border-color: #75a688; background: #142b22; }
+.atlas-enamel .perk-unlocked-txt { color: #c9dcc7; }
+.atlas-enamel .perk-check-state { color: var(--console-amber); font-variant-numeric: tabular-nums; }
+.atlas-enamel .perk-check-row.done .perk-check-state { color: #b4d4b5; }
+.atlas-enamel #eb-overview summary { cursor: pointer; }
+.atlas-enamel #eb-overview[open] .eb-item-v { margin-top: 4px; }
+
+/* The lower bevel is deeper. Center labels on the exposed key faces. */
+.title-shell .btn-tutorial-launch {
+  --console-ceramic-edge: calc(21 * var(--home-unit));
+  width: 100%;
+  min-height: calc(67 * var(--home-unit));
+  padding: 6px 16px 10px;
+  font-size: calc(25 * var(--home-unit));
+  line-height: 1.24;
+  text-align: center;
+  cursor: pointer;
+}
+.title-tutorial-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .58em;
+  /* Balance the final letter-spacing and right side bearing. */
+  padding-left: .125em;
+  font-weight: 800;
+  letter-spacing: .085em;
+  white-space: nowrap;
+}
+.title-tutorial-label .mil-ico {
+  flex: none;
+  width: .65em;
+  height: .75em;
+}
+.title-tutorial-time {
+  margin-top: calc(4 * var(--home-unit));
+  color: var(--console-secondary);
+  font-size: max(12px, calc(13 * var(--home-unit)));
+  letter-spacing: .045em;
+  line-height: 1.45;
+  text-align: center;
+}
+.title-campaigns { margin-top: calc(22 * var(--home-unit)); }
+.title-campaign-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 3px calc(9 * var(--home-unit));
+}
+.title-campaigns h2 {
+  margin: 0;
+  font-size: max(15px, calc(17 * var(--home-unit)));
+  font-weight: 700;
+  line-height: 1.35;
+}
+.title-diff-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 5px;
+  border: 1px solid var(--console-rule);
+  background: #0f1b17;
+}
+.diff-chip {
+  min-height: 26px;
+  padding: 2px 9px;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--console-secondary);
+  font-family: var(--font-console);
+  font-size: max(11px, calc(12.5 * var(--home-unit)));
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.diff-chip.active {
+  border-color: #c29558;
+  background: linear-gradient(160deg, #e5b76b, #b67f3a);
+  color: #211c10;
+  font-weight: 800;
+}
+.title-campaign-list { display: grid; gap: calc(7 * var(--home-unit)); }
+.title-shell .title-campaign {
+  --console-key-edge: calc(12 * var(--home-unit));
+  display: grid;
+  grid-template-columns: calc(53 * var(--home-unit)) minmax(0, 1fr) max(49px, calc(55 * var(--home-unit)));
+  align-items: center;
+  gap: calc(8 * var(--home-unit));
+  min-height: max(44px, calc(44 * var(--home-unit)));
+  padding: 2px calc(16 * var(--home-unit)) 7px;
+  font-size: max(14px, calc(16.5 * var(--home-unit)));
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  -webkit-clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px),
+    calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px),
+    calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+}
+.title-campaign-year {
+  color: var(--console-secondary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .07em;
+}
+.title-campaign strong { font-weight: 700; letter-spacing: .028em; }
+.title-campaign .title-entry-arrow { font-size: .91em; font-weight: 700; letter-spacing: .055em; }
+.title-entry-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .48em;
+  white-space: nowrap;
+}
+.title-entry-arrow::after {
+  width: .42em;
+  height: .42em;
+  border-top: .13em solid currentColor;
+  border-right: .13em solid currentColor;
+  transform: rotate(45deg);
+  content: "";
+}
+.title-assist {
+  margin-top: calc(26 * var(--home-unit));
+  padding-top: calc(11 * var(--home-unit));
+  border-top: 1px solid var(--console-rule);
+}
+.title-assist-button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) max(66px, calc(66 * var(--home-unit)));
+  align-items: center;
+  gap: calc(9 * var(--home-unit));
+  width: 100%;
+  min-height: 44px;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.title-assist-button .perk-shield-ico { width: 20px; height: 20px; color: var(--console-amber); }
+.title-assist-copy { display: grid; gap: 2px; }
+.title-assist-copy strong {
+  font-size: max(14px, calc(16 * var(--home-unit)));
+  font-weight: 700;
+  letter-spacing: .035em;
+  line-height: 1.22;
+}
+.title-assist-copy small, .title-assist-button .title-entry-arrow {
+  color: var(--console-secondary);
+  font-size: max(11px, calc(12 * var(--home-unit)));
+  line-height: 1.35;
+}
+.title-assist-button .title-entry-arrow { font-weight: 600; letter-spacing: .04em; }
+.save-card-box img { border: 1px solid var(--console-rule); }
+.save-card-box .save-card-tip { color: var(--console-secondary); font-weight: 600; }
+
+.title-overlay,
+
+
+.atlas-popover-scroll,
+
+
+.debrief-content,
+
+
+.eb-bullets,
+
+
+.help-card,
+
+
+.perk-card,
+
+
+.save-card-box,
+
+
+.combat-log {
+  scrollbar-width: thin;
+  scrollbar-color: #8c7a55 #14251e;
+}
+.title-overlay::-webkit-scrollbar,
+
+.atlas-popover-scroll::-webkit-scrollbar,
+
+.debrief-content::-webkit-scrollbar,
+
+.eb-bullets::-webkit-scrollbar,
+
+.help-card::-webkit-scrollbar,
+
+.perk-card::-webkit-scrollbar,
+
+.save-card-box::-webkit-scrollbar,
+
+.combat-log::-webkit-scrollbar {
+  width: 6px;
+}
+.title-overlay::-webkit-scrollbar-track,
+
+.atlas-popover-scroll::-webkit-scrollbar-track,
+
+.debrief-content::-webkit-scrollbar-track,
+
+.eb-bullets::-webkit-scrollbar-track,
+
+.help-card::-webkit-scrollbar-track,
+
+.perk-card::-webkit-scrollbar-track,
+
+.save-card-box::-webkit-scrollbar-track,
+
+.combat-log::-webkit-scrollbar-track {
+  background: #14251e;
+}
+.title-overlay::-webkit-scrollbar-thumb,
+
+.atlas-popover-scroll::-webkit-scrollbar-thumb,
+
+.debrief-content::-webkit-scrollbar-thumb,
+
+.eb-bullets::-webkit-scrollbar-thumb,
+
+.help-card::-webkit-scrollbar-thumb,
+
+.perk-card::-webkit-scrollbar-thumb,
+
+.save-card-box::-webkit-scrollbar-thumb,
+
+.combat-log::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: #8c7a55;
+}
+
+.atlas-replay input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 28px;
+  border: 0;
+  background: transparent;
+}
+.atlas-replay input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border: 1px solid #847452;
+  border-radius: 3px;
+  background: #0e1a16;
+  box-shadow: inset 0 1px 2px #05100d;
+}
+.atlas-replay input[type="range"]::-moz-range-track {
+  height: 5px;
+  border: 1px solid #847452;
+  border-radius: 3px;
+  background: #0e1a16;
+}
+.atlas-replay input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 18px;
+  margin-top: -7px;
+  border: 1px solid #e7c27c;
+  border-radius: 4px;
+  background: linear-gradient(#e1b46a, #a27036);
+  box-shadow: 0 2px 3px #0b1310a8;
+}
+.atlas-replay input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 16px;
+  border: 1px solid #e7c27c;
+  border-radius: 4px;
+  background: linear-gradient(#e1b46a, #a27036);
+}
+
+@media (max-width: 430px) {
+  .title-shell.atlas-enamel { --console-rim: 19px; }
+  .atlas-popover.atlas-enamel { padding: 10px; }
+}
+
+@media (max-height: 640px) and (orientation: landscape) {
+  .title-shell.atlas-enamel { --home-unit: 1px; width: min(100%, 375px); }
+}
+
+@media (max-height: 525px) and (orientation: landscape) {
+  .title-shell.atlas-enamel { padding-top: 8px; padding-bottom: 8px; }
+  .title-header-row { margin-bottom: 6px; }
+  .title-scope-bezel { width: 36px; height: 36px; }
+  .title-shell .btn-tutorial-launch { --console-ceramic-edge: 15px; min-height: 44px; font-size: 22px; }
+  .title-tutorial-time { margin-top: 2px; line-height: 1.2; }
+  .title-campaigns { margin-top: 7px; }
+  .title-campaigns h2 { margin-bottom: 4px; }
+  .title-campaign-list { gap: 4px; }
+  .title-assist { margin-top: 6px; padding-top: 3px; }
+}
+
+@media (max-height: 450px) and (orientation: landscape) {
+  .debrief-card .debrief-rank-box { padding-top: 7px; padding-bottom: 7px; }
+}

@@ -1,0 +1,155 @@
+/* 航线工作台贴边放置，航点、方向和风险直接画在空域上。 */
+#route-workshop,
+.route-map-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.route-workbench {
+  position: absolute;
+  top: calc(var(--station-top) + 60px);
+  right: var(--station-right);
+  width: min(224px,38%);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  color: var(--color-console-text);
+  border-inline-end: 1px solid var(--color-console-line);
+  background: linear-gradient(270deg,var(--color-console-panel),var(--color-home-mist));
+  text-shadow: 0 1px 4px var(--color-desk-black);
+  pointer-events: auto;
+}
+.route-editor-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xs);
+}
+#flight-deck .route-editor-modes button,
+#flight-deck .route-remove-point {
+  min-height: 44px;
+  padding-inline: var(--space-xs);
+  border: 0;
+  border-inline-start: 2px solid var(--color-console-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-console-text);
+  font-size: var(--text-xs);
+}
+#flight-deck .route-editor-modes button:is([aria-pressed="true"],:hover,:focus-visible),
+#flight-deck .route-remove-point:is(:hover,:focus-visible) {
+  border-inline-start-color: currentColor;
+  color: var(--color-console-focus);
+  background: linear-gradient(90deg,var(--color-console-selected),transparent);
+}
+.route-editor-hint {
+  margin: var(--space-sm) 0;
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+  line-height: 1.35;
+}
+.route-editor-values {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding-top: var(--space-xs);
+  border-block-start: 1px solid var(--color-console-line);
+  gap: var(--space-xs);
+}
+.route-editor-values span { display: grid; gap: 2px; }
+.route-editor-values small {
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+}
+.route-editor-values output {
+  color: var(--color-console-focus);
+  font: 500 .72rem var(--font-mono);
+  white-space: nowrap;
+}
+.route-editor-values [data-alert="true"] { color: var(--color-warn); }
+.route-point-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  border-block-start: 1px solid var(--color-console-line);
+}
+.route-point-reading { color: var(--color-console-cyan); font: 500 .69rem var(--font-mono); }
+.route-map-point {
+  position: absolute;
+  padding-left: 10px;
+  line-height: 17px;
+  transform: translateY(-17px);
+  text-shadow: 0 1px 3px var(--color-desk-black),0 1px 7px var(--color-desk-black);
+  color: var(--color-console-text);
+  font: 600 .62rem var(--font-mono);
+  white-space: nowrap;
+}
+.route-map-point::before {
+  position: absolute;
+  content: "";
+  inset: 17px auto auto 0;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%,-50%);
+  border: 2px solid var(--color-console-cyan);
+  border-radius: 50%;
+  background: var(--color-console-deep);
+}
+.route-map-point[data-role="start"]::before {
+  width: 13px;
+  height: 13px;
+  border-color: var(--color-console-focus);
+  border-radius: 0;
+  transform: translate(-50%,-50%) rotate(45deg);
+}
+.route-map-point[data-role="finish"]::before {
+  width: 14px;
+  height: 14px;
+  border: 2px double var(--color-warn);
+}
+.route-map-point[data-selected="true"]::before {
+  width: 19px;
+  height: 19px;
+  border: 2px solid var(--color-console-focus);
+  background: var(--color-console-panel);
+  box-shadow: 0 0 0 3px var(--color-console-selected);
+}
+.route-map-point[data-label="false"] { color: transparent; text-shadow: none; }
+.route-map-point[data-role="finish"] { transform: translateY(4px); }
+.route-map-point[data-role="finish"]::before { top: -4px; }
+.route-map-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 0 solid var(--color-console-text);
+  border-width: 2px 2px 0 0;
+  transform: translate(-50%,-50%) rotate(calc(var(--route-direction) + 45deg));
+  filter: drop-shadow(0 1px 2px var(--color-desk-black));
+}
+#world.is-drawing canvas[data-route-tool="waypoint"] { cursor: cell; }
+
+@media (max-width: 540px) {
+  #flight-deck:not([data-device="mobile"]) .route-workbench {
+    top: calc(var(--station-top) + 106px);
+    width: min(192px,52%);
+  }
+}
+#flight-deck[data-short="true"] .route-workbench {
+  top: calc(var(--station-top) + 43px);
+  width: min(304px,51%);
+  display: grid;
+  grid-template-columns: 92px minmax(0,1fr);
+  gap: var(--space-xs) var(--space-sm);
+  padding-block: var(--space-xs);
+}
+#flight-deck[data-short="true"] .route-editor-values {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  padding: 0;
+  border: 0;
+}
+#flight-deck[data-short="true"] :is(.route-editor-hint,.route-point-selection) {
+  grid-column: 1/-1;
+  margin: 0;
+}
+#flight-deck[data-short="true"] .route-workbench:has(.route-point-selection:not([hidden])) .route-editor-hint { display: none; }

@@ -1,0 +1,184 @@
+/* 暂停及飞行结算共用左侧菜单，保留右侧断开的飞行画面。 */
+dialog.pause-dialog {
+  --console-veil: linear-gradient(103deg,#051216fa 5%,#0a2126d9 30%,#091b2245 61%,transparent 80%);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--console-veil);
+  box-shadow: none;
+  color: var(--color-console-text);
+}
+dialog.pause-dialog::backdrop { background: #04151b52; }
+.pause-menu {
+  --pause-gap: clamp(var(--space-sm),calc((var(--airshow-stage-height,100dvh) - 250px) * .09),var(--space-xl));
+  box-sizing: border-box;
+  width: min(490px,100%);
+  min-height: 100%;
+  margin-left: clamp(20px,6vw,160px);
+  padding: max(var(--pause-gap),var(--play-top,0px)) 24px max(var(--pause-gap),var(--play-bottom,0px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--pause-gap);
+}
+.pause-menu h2 {
+  margin: 0;
+  font: italic 800 clamp(1.48rem,calc(var(--airshow-stage-height,100vh) * .071),2.9rem)/1.18 var(--font-body);
+  letter-spacing: .06em;
+}
+.pause-sortie {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  color: var(--color-console-dim);
+  font-size: clamp(.83rem,1.15vw,1.2rem);
+}
+#pause-aircraft { font-weight: 700; color: var(--color-console-focus); }
+#pause-route { padding-inline-start: .8em; border-inline-start: 1px solid var(--color-console-line); }
+.pause-actions { display: grid; gap: var(--space-xs); }
+.pause-dialog .pause-actions button {
+  display: flex;
+  align-items: center;
+  min-height: clamp(46px,calc(var(--airshow-stage-height,100vh) * .073),76px);
+  padding: 6px 7%;
+  gap: .8em;
+  background: transparent;
+  border: 0;
+  color: var(--color-console-text);
+  font: italic 660 clamp(1rem,1.56vw,1.52rem)/1.25 var(--font-body);
+  letter-spacing: .055em;
+  text-align: left;
+  white-space: nowrap;
+}
+.pause-actions button span { margin-inline-start: auto; }
+#pause-dialog .pause-actions button {
+  --console-row-stroke: transparent;
+  --console-row-accent: transparent;
+  --console-row-glow: none;
+  --console-row-fill: transparent;
+  --console-row-ink: var(--color-console-text);
+}
+#pause-dialog .pause-actions button:is(:hover,:focus-visible),#free-flight-result .pause-actions button:is(:hover,:focus-visible) {
+  --console-row-fill: linear-gradient(105deg,#277c5387,transparent);
+  --console-row-ink: var(--color-console-focus);
+  background: var(--console-row-fill);
+  color: var(--console-row-ink);
+}
+#pause-dialog #pause-resume,#free-flight-result #free-flight-retry {
+  --console-row-fill: var(--sortie-active);
+  --console-row-ink: var(--sortie-ink);
+  background: var(--console-row-fill);
+  color: var(--console-row-ink);
+  clip-path: var(--sortie-cut);
+}
+.pause-actions button:focus-visible { outline: 1px solid var(--color-console-focus); outline-offset: -2px; }
+.pause-actions button:active:not(:disabled) { transform: translateX(3px); }
+.pause-actions button:disabled { opacity: .5; }
+/* 标签由游戏随状态更新，用遮罩绘制图标，保留原有文本节点和朗读顺序。 */
+.pause-actions button::before {
+  content: "";
+  width: 1.32em;
+  height: 1.32em;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--menu-symbol) center / contain no-repeat;
+  mask: var(--menu-symbol) center / contain no-repeat;
+}
+#pause-resume { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 4l13 8L4 20zM12 4h3l8 8-8 8h-3l8-8Z'/%3E%3C/svg%3E"); }
+#pause-solo { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 9V2h7L7 4H4v3zm20 0V2h-7l2 2h3v3zM2 15v7h7l-2-2H4v-3zm20 0v7h-7l2-2h3v-3zM4 11l6-1 2-5 2 5 6 1-6 3-2 4-2-4Z'/%3E%3C/svg%3E"); }
+#pause-camera,#free-highlight { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h13v14H2zm14 6 6-5v12l-6-4z'/%3E%3C/svg%3E"); }
+#pause-settings { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20M2 12h20M2 19h20' stroke='black' stroke-width='2'/%3E%3Cpath d='M6 2h4v6H6zm8 7h4v6h-4zm-8 7h4v6H6z'/%3E%3C/svg%3E"); }
+#pause-finish { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 2h2v20H3zm4 1h15l-5 5 5 5H7z'/%3E%3C/svg%3E"); }
+#pause-home,#free-flight-home { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M1 11 12 2l11 9h-3v10h-6v-7h-4v7H4V11Z'/%3E%3C/svg%3E"); }
+#free-flight-retry { --menu-symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 7a9 9 0 1 1-1 9l3-1A6 6 0 1 0 7 9l4 3H1V3Z'/%3E%3C/svg%3E"); }
+/* 桌面解除鼠标锁定后，底栏在暂停弹窗内仍可直接操作。 */
+#pause-dialog[open]:has(> #flight-toolbar:not([hidden])) {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  padding: 0 clamp(var(--space-sm),2vw,var(--space-xl)) var(--space-sm);
+}
+#pause-dialog:has(> #flight-toolbar:not([hidden])) .pause-menu {
+  min-height: 0;
+  overflow: auto;
+  justify-content: safe center;
+}
+#pause-dialog:has(> #flight-toolbar:not([hidden])) #pause-camera { display: none; }
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) dialog.pause-dialog {
+  width: var(--airshow-stage-width);
+  height: var(--airshow-stage-height);
+  max-height: none;
+  padding: 0;
+}
+/* 暂停遮罩和舞台等宽，左侧操作列只留安全区或一份常规边距。 */
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) :is(#pause-dialog,#free-flight-result) {
+  max-width: none;
+}
+html[data-airshow-mobile="true"] #pause-dialog .pause-menu {
+  --pause-edge: clamp(12px,calc(var(--airshow-stage-height) * .04),20px);
+  --pause-safe-left: var(--play-left,0px);
+  --pause-left: calc(var(--pause-edge) + var(--pause-safe-left));
+  --pause-right: calc(var(--pause-edge) + var(--play-right,0px));
+  width: calc(100% - var(--pause-left) - var(--pause-right));
+  max-width: 340px;
+  height: 100%;
+  min-height: 0;
+  margin-left: var(--pause-left);
+  padding-inline: 0;
+  gap: min(var(--pause-gap),var(--space-lg));
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+/* 横置时使用实际容器安全区，暂停菜单无需首页胶囊的额外占位。 */
+html[data-airshow-mobile="true"][data-airshow-rotated="true"][data-toy-app="true"] #pause-dialog .pause-menu {
+  --pause-safe-left: var(--safe-physical-top,0px);
+}
+@supports (width: max(1px,2px)) {
+  html[data-airshow-mobile="true"] #pause-dialog .pause-menu {
+    --pause-left: max(var(--pause-edge),var(--pause-safe-left));
+    --pause-right: max(var(--pause-edge),var(--play-right,0px));
+  }
+}
+html[data-airshow-mobile="true"] #pause-dialog .pause-menu > * {
+  flex: none;
+}
+html[data-airshow-mobile="true"] #pause-title {
+  margin-top: auto;
+}
+html[data-airshow-mobile="true"] #pause-dialog .pause-actions {
+  margin-bottom: auto;
+}
+@media (orientation: landscape) and (max-height: 380px), (orientation: portrait) and (max-width: 380px) {
+  html[data-airshow-mobile="true"] #pause-dialog .pause-menu { --pause-gap: 4px; }
+  html[data-airshow-mobile="true"] #pause-dialog .pause-actions { gap: 2px; }
+}
+@media (max-width: 550px) {
+  html:not([data-airshow-mobile="true"]) .pause-menu { width: 100%; margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pause-actions button { transition: none; }
+  .pause-actions button:active:not(:disabled) { transform: none; }
+}
+
+/* 保留飞行终点的画面，仅在一侧显示结束原因和后续操作。 */
+#free-flight-result .pause-menu {
+  position: absolute;
+  top: 50%;
+  left: max(6%,var(--play-left,0px));
+  width: calc(100% - 24px - var(--play-left,0px) - var(--play-right,0px));
+  max-width: min(475px,91%);
+  min-height: 0;
+  margin: 0;
+  transform: translateY(-50%);
+  padding: var(--space-lg);
+  gap: var(--pause-gap);
+}
+#free-flight-result-title { font-size: clamp(1.45rem,calc(var(--airshow-stage-height,100vh) * .062),2.6rem); }
+#free-flight-result-reason { line-height: 1.5; }

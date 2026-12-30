@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script><script>
+
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  // 本地化：本作仅校验是否关注作者（getAuthorRelation），其余接口保持通用桩
+  var KNOWN={};
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||KNOWN[bvid]||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(n){return Promise.resolve(['getAuthorRelation','getVideoUserActions','getUserProfile','getAuthorProfile','getAuthorVideos','getCloudStorage','setCloudStorage','removeCloudStorage','getRankList','submitScore','getMyRank','navigate','share','getContainerState','onContainerChange'].indexOf(n)>=0);});
+    set('onChargeUnlockChange',function(cb){return function(){};});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; try{W.toy.__toyStub=1;}catch(e){} install(W.toy);
+  var n=0,iv=setInterval(function(){try{W.toy=W.toy||{};W.toy.__toyStub=1;}catch(e){} install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+
+</script><script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=63415204714496;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1b2c">
+  <title>特技飞行员模拟器</title>
+  <link rel="icon" type="image/png" sizes="48x48" href="assets/airshow-pilot-16621657-48.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/airshow-pilot-16621657-180.png">
+  <style>
+    /* 兼容资源尚未加载时，旧内核也能显示加载动效和失败原因。 */
+    html { background: #0d1b2c; }
+    #flight-deck:not([data-startup]) #startup-status { display: none; }
+    .load-overlay {
+      position: absolute; z-index: 10; top: 0; right: 0; bottom: 0; left: 0;
+      display: flex; align-items: center; justify-content: center; margin: 0; max-width: none;
+      padding: 20px; transform: none; border: 0; background: #0d1b2c; color: #e8f5fa;
+      text-align: center; font: 16px/1.6 sans-serif;
+    }
+    .load-overlay[hidden] { display: none; }
+    /* 入口脚本迟迟没有返回时，纯 HTML 也能提供重试入口。 */
+    #startup-status { overflow: auto; }
+    #startup-status .flight-loader { margin: auto; }
+    #startup-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; font-size: 13px; }
+    #startup-retry {
+      display: inline-block; flex: none; padding: 10px 16px; border: 1px solid currentColor;
+      color: var(--color-console-focus,#aff5c9); font-weight: bold; text-decoration: none;
+    }
+    #flight-deck[data-startup="loading"] #startup-actions { animation: airshow-retry-delay 10s step-end both; }
+    @keyframes airshow-retry-delay { from { visibility: hidden; } to { visibility: visible; } }
+    #flight-deck[data-startup="error"] #startup-label,
+    #flight-deck[data-startup="error"] #startup-actions span,
+    #flight-deck[data-startup="error"] #startup-status .flight-loader-progress { display: none; }
+    #graphics-message { margin-top: 14px; }
+    #render-recovery[open] { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; background: #061b1e; color: #a5ffca; }
+    #render-recovery::backdrop { background: #061b1e; backdrop-filter: none; }
+    /* 在主样式载入前也能绘制飞机。颜色优先使用游戏 HUD 的色值。 */
+    #transition-status { background: var(--color-console-deep,#0b1724); }
+    .flight-loader {
+      width: 396px; max-width: 100%; text-align: left;
+      color: var(--color-console-text,#e8f5fa); font-family: var(--font-body,sans-serif);
+    }
+    .flight-loader-lane {
+      position: relative; height: 92px; overflow: hidden;
+      background:
+        linear-gradient(90deg,transparent,var(--color-console-line,#345164),transparent) left 58% / 100% 1px no-repeat,
+        linear-gradient(var(--color-console-line,#345164),var(--color-console-line,#345164)) left top / 16px 1px no-repeat,
+        linear-gradient(var(--color-console-line,#345164),var(--color-console-line,#345164)) right bottom / 16px 1px no-repeat;
+    }
+    .flight-loader-plane {
+      position: absolute; top: 12px; left: 0; right: 0; height: 62px;
+      color: var(--color-console-focus,#aff5c9);
+      animation: airshow-plane-in 330ms cubic-bezier(.2,.75,.25,1) both;
+    }
+    .flight-loader-plane svg { display: block; width: 166px; height: 62px; margin: 0 auto; }
+    .flight-loader-caption {
+      display: block; margin: 14px 0 10px;
+      color: var(--color-console-text,#e8f5fa); font-size: .91rem; letter-spacing: .08em;
+    }
+    .flight-loader-progress {
+      display: block; height: 3px; overflow: hidden;
+      background: var(--color-console-line,#345164);
+      animation: airshow-track-in 180ms 140ms ease-out both;
+    }
+    .flight-loader-progress::before {
+      content: ""; display: block; height: 100%;
+      background: var(--color-console-focus,#aff5c9);
+      transform: scaleX(.09); transform-origin: left center; transition: transform 150ms ease-out;
+    }
+    [data-load-step="2"] .flight-loader-progress::before { transform: scaleX(.32); }
+    [data-load-step="3"] .flight-loader-progress::before { transform: scaleX(.71); }
+    [data-load-step="menu"] .flight-loader-progress::before { transform: scaleX(.92); }
+    [data-load-step="4"] .flight-loader-progress::before { transform: scaleX(1); }
+    .load-overlay[data-load-state="leaving"] { animation: airshow-overlay-out 240ms ease-in both; }
+    [data-load-state="leaving"] .flight-loader-plane { animation: airshow-plane-out 240ms ease-in both; }
+    @keyframes airshow-plane-in {
+      from { opacity: 0; transform: translate3d(-58%,12px,0) rotate(-4deg); }
+      to { opacity: 1; transform: translate3d(0,0,0); }
+    }
+    @keyframes airshow-plane-out {
+      from { opacity: 1; transform: translate3d(0,0,0); }
+      to { opacity: 0; transform: translate3d(65%,-18px,0) rotate(-5deg); }
+    }
+    @keyframes airshow-overlay-out { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes airshow-track-in { from { opacity: 0; } to { opacity: 1; } }
+    .load-card {
+      display: block; box-sizing: border-box; width: 224px; max-width: 100%; padding: 14px 16px;
+      text-align: left; letter-spacing: .08em;
+      border: 1px solid rgba(144,195,218,.4); border-left: 2px solid #aef4c2;
+      background: #102235; color: #e8f5fa;
+    }
+    .load-card-compact { width: 156px; font-size: .82rem; padding: 9px 12px; }
+    .load-track { display: block; height: 2px; margin-top: 10px; overflow: hidden; background: #345164; }
+    .load-track::after {
+      content: ""; display: block; width: 36%; height: 100%; background: #aef4c2;
+      animation: airshow-load-sweep .9s ease-in-out infinite alternate;
+    }
+    @keyframes airshow-load-sweep {
+      from { transform: translate3d(0,0,0); }
+      to { transform: translate3d(178%,0,0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .load-track::after, .flight-loader-plane, .flight-loader-progress, .load-overlay[data-load-state="leaving"],
+      [data-load-state="leaving"] .flight-loader-plane { animation: none; }
+      .flight-loader-progress::before { transition: none; }
+    }
+    #flight-deck[data-startup] #deck-controls { display: none; }
+  </style>
+  <template id="airshow-resources">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="surface.css">
+  <link rel="stylesheet" href="toy-layout.css">
+  <link rel="stylesheet" href="flight-hud.css">
+  <link rel="stylesheet" href="cinematic-replay.css">
+  <link rel="stylesheet" href="console-ui.css">
+  <link rel="stylesheet" href="home-ui.css">
+  <link rel="stylesheet" href="prep-ui.css">
+  <link rel="stylesheet" href="briefing-dialogs.css">
+  <link rel="stylesheet" href="debrief.css">
+  <link rel="stylesheet" href="interaction-ui.css">
+  <link rel="stylesheet" href="mouse-flight.css">
+  <link rel="stylesheet" href="dual-stick.css">
+  <link rel="stylesheet" href="route-editor.css">
+  <link rel="stylesheet" href="pause-ui.css">
+  <link rel="stylesheet" href="tactical-ui.css">
+  <link rel="stylesheet" href="free-flight.css">
+  <script defer src="toy-layout.js"></script>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="vendor/orbit-controls.js"></script>
+  <script defer src="render-quality.js"></script>
+  <script defer src="retro-surfaces.js"></script>
+  <script defer src="assets/airshow-texture-data.js"></script>
+  <script defer src="cinematic-effects.js"></script>
+  <script defer src="cinematic-terrain.js"></script>
+  <script defer src="airfield-detail.js"></script>
+  <script defer src="aircraft-config.js"></script>
+  <script defer src="aircraft-jets.js"></script>
+  <script defer src="aircraft-large.js"></script>
+  <script defer src="flight-gear.js"></script>
+  <script defer src="flight.js"></script>
+  <script defer src="manual-flight.js"></script>
+  <script defer src="takeoff.js"></script>
+  <script defer src="flight-experience.js"></script>
+  <script defer src="pilot-view.js"></script>
+  <script defer src="flight-visuals.js"></script>
+  <script defer src="free-feedback.js"></script>
+  <script defer src="free-stunts.js"></script>
+  <script defer src="free-maps.js"></script>
+  <script defer src="free-combat.js"></script>
+  <script defer src="free-rival.js"></script>
+  <script defer src="free-drills.js"></script>
+  <script defer src="free-flight.js"></script>
+  <script defer src="cinematic-replay.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="report.js"></script>
+  <script defer src="toy-community.js"></script>
+  <script defer src="airshow-rankings.js"></script>
+  <script defer src="instruments.js"></script>
+  <script defer src="route-picker.js"></script>
+  <script defer src="preferences-ui.js"></script>
+  <script defer src="route-editor.js"></script>
+  <script defer src="assets/audio/fatigue-breath.js"></script>
+  <script defer src="main.js"></script>
+  </template>
+  <script async id="toy-sdk" type="text/plain">/* 本地化：不加载真实 toy-sdk.js，已注入解锁桩（原镜像见 _ext/s1.hdslb.com/...） */</script>
+  <script defer src="web-compat.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="loading-plane-mark" viewBox="0 0 166 62">
+      <path d="M1 38h43M14 29h37M27 46h25" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+      <path d="m164 31-10-4-29-3-35-19H77l17 19-23 2-13-9H47l8 14-8 14h11l13-9 23 2-17 19h13l35-19 29-3z" fill="currentColor"/>
+      <path d="m71 34 23 4-17 19h13l35-19 29-3 10-4H78z" fill="#8bc7d1" fill-opacity=".65"/>
+      <path d="m123 28 22 2-8 2h-17z" fill="#173346"/>
+    </symbol>
+  </svg>
+  <main id="flight-deck" data-startup="loading" aria-label="特技飞行员模拟器">
+    <div id="startup-status" class="load-overlay" role="status" data-load-step="1">
+      <div class="flight-loader">
+        <div class="flight-loader-lane" aria-hidden="true"><span class="flight-loader-plane"><svg><use href="#loading-plane-mark" xlink:href="#loading-plane-mark"></use></svg></span></div>
+        <span id="startup-label" class="flight-loader-caption">正在载入航展…</span>
+        <span class="flight-loader-progress" aria-hidden="true"></span>
+        <div id="graphics-message" role="alert" hidden></div>
+        <div id="startup-actions">
+          <span>加载时间较长，可以继续等待。</span>
+          <a id="startup-retry" href="">重新加载</a>
+        </div>
+      </div>
+    </div>
+    <div id="transition-status" class="load-overlay" role="status" hidden>
+      <div class="flight-loader">
+        <div class="flight-loader-lane" aria-hidden="true"><span class="flight-loader-plane"><svg><use href="#loading-plane-mark" xlink:href="#loading-plane-mark"></use></svg></span></div>
+        <span id="transition-label" class="flight-loader-caption"></span>
+        <span class="flight-loader-progress" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div id="signal-loss" role="status" hidden>
+      <canvas width="384" height="216" aria-hidden="true"></canvas>
+      <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20v-4m6 4v-8m6 8v-4m6-4V4M3 3l18 18"/></svg>
+        <strong>信号中断</strong><span aria-hidden="true">SIGNAL LOST</span>
+      </div>
+    </div>
+    <div id="viewport" aria-label="全屏三维航展空域">
+      <div id="world"></div>
+      <div class="view-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div id="blackout" aria-hidden="true"></div>
+      <svg id="reticle" viewBox="0 0 300 220" aria-hidden="true" hidden>
+        <path d="M150 93a17 17 0 1 0 .1 0M115 110h17m36 0h17m-35-35v17m-60 19H65m145 0h25M130 80h-16m56 0h16m-56 60h-16m56 0h16m-37 34v12"/>
+        <path class="reticle-strong" d="M135 110h11l4 5 4-5h11"/>
+      </svg>
+      <div id="flight-alert" class="flight-alert" role="status" hidden></div>
+      <section id="flight-replay" class="flight-replay" aria-label="本局回放" hidden>
+        <div class="replay-console">
+          <header class="replay-heading">
+            <h2 id="replay-shot">电影回放</h2>
+            <span id="replay-time">0:00 / 0:00</span>
+          </header>
+          <input id="replay-seek" type="range" min="0" max="1" step="any" value="0" aria-label="回放进度">
+          <div class="replay-controls" role="group" aria-label="回放操作">
+            <button type="button" id="replay-play">暂停</button>
+            <button type="button" id="replay-back">后退 5 秒</button>
+            <button type="button" id="replay-forward">前进 5 秒</button>
+            <button type="button" id="replay-rate" title="切换播放倍速"><span>倍速</span><span id="replay-rate-value">1×</span></button>
+            <select id="replay-camera" aria-label="回放镜头">
+              <option value="cinematic">电影镜头</option><option value="follow">追尾镜头</option><option value="cockpit">座舱镜头</option><option value="overview">全景镜头</option>
+            </select>
+            <button type="button" id="replay-exit">返回成绩</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <section class="home-screen" id="home-screen" aria-labelledby="home-title" hidden>
+      <!-- 首页与简报共用一张原创空域示意图，独立于飞行中的 HUD。 -->
+      <svg class="briefing-chart" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id="chart-grid" width="88" height="88" patternUnits="userSpaceOnUse">
+            <path d="M0 88V0h88" fill="none" stroke="currentColor" opacity=".27"/>
+            <path d="M40 44h8m-4-4v8" stroke="currentColor" opacity=".5"/>
+          </pattern>
+          <path id="chart-coast" d="M-80 298q56-12 75-79l53 7 13-15 38 14 59-48 68 5 22-21 112 22 8-19-51-46 17-37 51-12 39 2 52-48 59 1 32-56m-242 287 40-7 33 19 70-20 11 10-23 34-36-4-20 20-51 3-24-16Zm167-64 31-11 50 1 20-20 41 11-57 41-43-9-25 8Z"/>
+          <g id="chart-traces" fill="none" stroke="currentColor">
+            <rect width="1000" height="700" fill="url(#chart-grid)" stroke="none"/>
+            <g opacity=".6">
+              <use href="#chart-coast"/>
+              <use href="#chart-coast" transform="translate(-9 -10)" opacity=".55"/>
+              <use href="#chart-coast" transform="translate(-18 -22)" opacity=".31"/>
+              <use href="#chart-coast" transform="translate(1020 750) rotate(180) scale(1.26 1.15)"/>
+              <use href="#chart-coast" transform="translate(1032 764) rotate(180) scale(1.26 1.15)" opacity=".53"/>
+            </g>
+            <g transform="translate(679 331)">
+              <circle r="322" opacity=".52"/>
+              <circle r="274" stroke-dasharray="1 5" stroke-width="6"/>
+              <circle r="266"/>
+              <circle r="202" stroke-dasharray="6 5"/>
+              <circle r="123" opacity=".45"/>
+              <path d="M0-352v145m0 414v145M-352 0h145m414 0h145m-540-188 38 38m300 300 38 38M-188 188l38-38m300-300 38-38"/>
+              <path d="M-234-132A269 269 0 0 1-98-250M241 119A269 269 0 0 1 175 204" stroke-width="3"/>
+            </g>
+            <path d="M-32 669 263 482 337 311 677 331 844 124 1098 12" stroke-dasharray="9 5"/>
+            <path d="m263 474 8 8-8 8-8-8Zm74-171 8 8-8 8-8-8Zm507-187 8 8-8 8-8-8Z" stroke-width="2"/>
+            <path d="m518 319-19-10 3 9-4 8Zm39 2-19-10 3 9-4 8ZM799 179l-17 9 8 3 5 9Z" fill="currentColor"/>
+          </g>
+        </defs>
+        <use href="#chart-traces"/>
+      </svg>
+      <div class="home-left">
+        <header class="home-brand">
+          <div class="home-brand-line">
+            <span class="home-kicker">ZHUHAI AIRSHOW <b>2026</b></span>
+            <img class="home-flight-logo" src="assets/airshow-home-logo.svg" alt="" width="124" height="44">
+          </div>
+          <h1 id="home-title">特技飞行员<em>模拟器</em></h1>
+          <p>数字飞行表演中心</p>
+        </header>
+        <nav id="home-nav" class="home-nav" aria-label="主菜单">
+          <div class="home-primary-nav">
+            <button id="menu-play" type="button" data-menu-action="play" aria-haspopup="dialog" aria-controls="free-flight-picker">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m1 12 10 2 1 4-8-2Zm4 7 7 2 1 3-5-2Zm26-7-10 2-1 4 8-2Zm-4 7-7 2-1 3 5-2ZM16 2l3 9-3 17-3-17Z" fill="currentColor" stroke="none"/><path d="m11 7 5-4 5 4m-7 19 2 2 2-2"/></svg>
+              <span>进入演习</span><small aria-hidden="true">TRAINING</small>
+            </button>
+            <button id="menu-free-flight" type="button" data-menu-action="freeFlight" aria-haspopup="dialog" aria-controls="solo-picker">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m29 3-4 8-4 4-4 12-2 1-1-8-5 4-6-1 1-2 4-1 4-5-8-1 1-2 12-4 4-3z" fill="currentColor" stroke-width=".5"/><path d="m2 28 5-3m1 5 4-4"/></svg>
+              <span>自由飞行</span><small aria-hidden="true">FREE FLIGHT</small>
+            </button>
+            <button id="menu-hangar" type="button" data-menu-action="hangar">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 26V11l13-6 13 6v15H3Zm4 0V13h18v13M7 17h18M12 26v-5h8v5M4 11h24"/></svg>
+              <span>数字机库</span><small aria-hidden="true">HANGAR</small>
+            </button>
+            <button id="menu-challenges" type="button" data-menu-action="challenges">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1zM3 15l4 3m-4 2 4 3m22-8-4 3m4 2-4 3M9 25l7 4 7-4"/></svg>
+              <span>航展挑战</span><small aria-hidden="true">CHALLENGES</small>
+            </button>
+          </div>
+          <div class="home-utility-nav">
+            <button id="menu-rewards" type="button" data-menu-action="rewards" aria-haspopup="dialog" aria-controls="rewards-dialog">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 12h26v6H3zm3 6v10h20V18M16 12v16m0-16c-6 0-9-2-9-5 0-5 7-5 9 5Zm0 0c6 0 9-2 9-5 0-5-7-5-9 5Z"/></svg>
+              互动奖励
+            </button>
+            <button id="menu-rankings" type="button" data-menu-action="rankings" aria-haspopup="dialog" aria-controls="rankings-dialog">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5h14v7q0 8-7 8t-7-8zM9 8H4q0 8 6 8m13-8h5q0 8-6 8m-6 4v6m-6 1h12"/></svg>
+              航展排行榜
+            </button>
+            <button id="menu-encyclopedia" type="button" data-menu-action="encyclopedia" aria-haspopup="dialog" aria-controls="encyclopedia-dialog">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8Q10 4 4 6v19q6-2 12 2 6-4 12-2V6q-6-2-12 2v19M8 11l4 1m-4 4 4 1m8-5 4-1m-4 6 4-1"/></svg>
+              机型百科
+            </button>
+            <button id="menu-settings" type="button" data-menu-action="settings">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m13 4 .7-2h5l1 4 3 2 4-1 2 4-3 3v4l3 3-2 4-4-1-3 2-1 4h-5l-1-4-3-2-4 1-2-4 3-3v-4l-3-3 2-4 4 1 3-2Z"/><circle cx="16.5" cy="16" r="4.5"/></svg>
+              设置
+            </button>
+          </div>
+        </nav>
+        <p class="home-menu-hint" id="menu-brief"></p>
+      </div>
+      <div class="home-flight-display" id="home-flight-display" aria-hidden="true" hidden>
+        <div class="home-compass"><span data-heading-offset="-90"></span><span data-heading-offset="-45"></span><output id="home-heading">000</output><span data-heading-offset="45"></span><span data-heading-offset="90"></span></div>
+        <div class="home-flight-speed"><span>KT</span><output id="home-speed">000</output></div>
+        <svg viewBox="0 0 174 100"><path d="M0 50h45m84 0h45M87 10v20m0 40v20m-22-40h8m28 0h8M37 23H22v7m115-7h15v7M37 77H22v-7m115 7h15v-7"/><circle cx="87" cy="50" r="14"/><path d="m84 50 3-3 3 3-3 3z"/></svg>
+        <div class="home-flight-alt"><span>FT</span><output id="home-alt">0000</output></div>
+      </div>
+      <button class="home-aircraft" id="menu-aircraft" type="button" aria-label="查看当前展机">
+        <img id="menu-thumb" alt="" hidden>
+        <span><strong id="menu-aircraft-name"></strong><span id="menu-aircraft-status"></span></span>
+      </button>
+      <div class="home-keys"><time datetime="2026-12-07">第十六届熊猫国航展 · 12.07–13</time><span><kbd>↑↓</kbd> 选择 <kbd>ENTER</kbd> 确认</span></div>
+    </section>
+    <div id="mobile-draw-controls" hidden>
+      <button type="button" id="mobile-draw-cancel" aria-label="取消绘制"><span aria-hidden="true">×</span>取消</button>
+      <span role="status">拖动绘制航线，松手完成</span>
+    </div>
+    <div class="hud-layer" id="deck-controls">
+      <section id="route-workshop" class="route-workshop" aria-label="航线编辑" hidden></section>
+      <div id="mouse-flight-aim" aria-hidden="true"></div>
+      <section id="cockpit-interior" class="cockpit-interior" aria-label="座舱仪表盘" hidden>
+        <svg class="canopy-frame" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+          <path class="canopy-outer" d="M-60 715 60 255Q81 168 161 110L298-30M1500 715 1380 255Q1359 168 1279 110L1142-30"/>
+          <path class="canopy-inner" d="M-60 715 60 255Q81 168 161 110L298-30M1500 715 1380 255Q1359 168 1279 110L1142-30"/>
+          <path class="canopy-highlight" d="M-35 695 73 252Q96 170 173 112L300-16M1475 695 1367 252Q1344 170 1267 112L1140-16"/>
+          <path class="canopy-cross" d="M435 692 449 531H991L1005 692M449 531l23 9h496l23-9"/>
+        </svg>
+        <div class="dashboard-desk">
+          <div class="desk-sill" aria-hidden="true"></div>
+          <div class="desk-layout">
+            <div class="instrument-bay systems-bay" aria-label="机组与系统状态">
+              <div class="bay-label"><span>系统状态</span><small id="systems-mode">飞行</small></div>
+              <div class="analog-row">
+                <div class="dial"><span>法向 G</span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 49A25 25 0 1 1 51 49M13 49l4-5M8 35l7-1M10 21l6 3M20 11l4 6M32 7v7m13-3-4 6m13 4-6 3m8 11-7-1m2 15-4-5"/><path id="load-needle" class="needle" d="M32 35V14"/><circle cx="32" cy="35" r="3"/></svg><output id="dash-g">1.0</output></div>
+                <div class="dial"><span>V/S <small>M/S</small></span><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M13 49A25 25 0 1 1 51 49M13 49l4-5M8 35l7-1M10 21l6 3M20 11l4 6M32 7v7m13-3-4 6m13 4-6 3m8 11-7-1m2 15-4-5"/><path id="vertical-needle" class="needle" d="M32 35V14"/><circle cx="32" cy="35" r="3"/></svg><output id="dash-vs">0</output></div>
+              </div>
+              <div class="systems-row"><span>起落架</span><output id="dash-gear">—</output></div>
+              <div class="systems-row"><span>机体结构</span><output id="dash-integrity">100%</output></div>
+              <div class="systems-row"><span>演习计时</span><output id="dash-time">00:00</output></div>
+            </div>
+            <div class="instrument-bay primary-bay" id="cockpit-pfd-slot" aria-label="座舱主飞行显示器"></div>
+            <div class="instrument-bay navigation-bay" aria-label="座舱航线显示器">
+              <div class="bay-label"><span>航线监视</span><small>XY</small></div>
+              <div id="cockpit-nav-slot"></div>
+              <div class="systems-row navigation-footer"><span>航向</span><output id="dash-heading">000°</output></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <header class="flight-header">
+        <nav class="hangar-launch" aria-label="航展导航">
+          <button type="button" id="menu-return" class="game-button" title="返回主菜单 [Esc]"><span aria-hidden="true">‹</span> 主菜单</button>
+          <button type="button" id="hangar-toggle" class="game-button" aria-expanded="false" aria-controls="hangar"><span data-icon="plane" aria-hidden="true"></span><span>机库</span></button>
+        </nav>
+        <div class="utilities">
+          <button type="button" id="settings" class="utility" aria-label="游戏设置" title="游戏设置"><span data-icon="settings" aria-hidden="true"></span></button>
+        </div>
+      </header>
+      <div id="stage-state" class="flight-phase-label" role="status"></div>
+      <p id="deck-brief-text" class="sr-only"></p>
+      <p id="deck-weather-caption" class="sr-only"></p>
+      <p id="view-indicator" class="sr-only"></p>
+      <div id="pilot-hud" class="pilot-hud" aria-label="平视显示" hidden>
+        <div id="combat-marks" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+        <div id="combat-impact" aria-hidden="true" hidden>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="square">
+            <path d="M11 11l11 11m20 0 11-11M11 53l11-11m20 0 11 11"/>
+            <path d="M5 15V5h10m34 0h10v10M5 49v10h10m34 0h10V49"/>
+          </svg>
+        </div>
+        <strong id="combat-points" aria-hidden="true" hidden></strong>
+        <section id="combat-loadout" aria-label="模拟装备和机体完整度" hidden>
+          <div id="combat-pulse"><span data-icon="burst"></span><span><span id="combat-primary"></span><kbd>左键 / J</kbd></span><strong id="combat-ammo"></strong><small id="combat-reload"></small><i></i></div>
+          <div id="combat-arc"><span data-icon="comet"></span><span><span id="combat-special"></span><kbd>K</kbd></span><strong id="combat-missiles"></strong><small id="combat-cooldown"></small><i></i></div>
+          <p id="combat-health">机体完整度 <output id="combat-integrity">100%</output></p>
+        </section>
+        <div class="hud-sortie">
+          <div class="sortie-title"><span data-icon="plane"></span><span data-icon="scope"></span><span data-icon="saucer"></span><strong id="osd-sortie-mode">自由飞行</strong></div>
+          <div><small>T+</small><output id="osd-time" aria-label="飞行时间" aria-live="off">00:00</output></div>
+          <small id="osd-flight-state">航线飞行</small>
+          <div id="free-call" role="status" hidden></div>
+        </div>
+        <div class="hud-compass">
+          <div class="hud-heading-reading"><small>HDG</small><output id="osd-heading" aria-label="航向" aria-live="off">000°</output></div>
+          <div class="hud-heading-band" id="osd-heading-band" aria-hidden="true"></div>
+        </div>
+        <div class="hud-navigation" aria-label="航门导航">
+          <small id="osd-nav-label">NEXT</small><output id="osd-nav-gate" aria-live="off">—</output><output id="osd-nav-distance" aria-live="off">—</output>
+          <output id="osd-nav-eta" class="hud-cockpit-only" aria-label="预计到达航门时间" aria-live="off" hidden></output>
+        </div>
+        <div id="free-channel" class="hud-navigation" hidden>
+          <div id="free-task"><strong id="free-clock"></strong><span id="free-hint"></span></div>
+          <div id="combat-guide" hidden></div>
+        </div>
+        <div class="hud-cockpit-status hud-cockpit-only" aria-label="座舱航迹与起落架">
+          <div><small>航迹</small><output id="osd-cockpit-track" aria-live="off">—</output></div>
+          <div><small>航径角</small><output id="osd-cockpit-climb" aria-live="off">—</output></div>
+          <div id="osd-cockpit-gearline"><small>起落架</small><output id="osd-cockpit-gear" aria-live="off">—</output></div>
+        </div>
+        <div class="hud-alert" id="hud-alert" aria-live="polite" hidden></div>
+        <div class="hud-tape hud-tape-speed">
+          <div class="hud-scale" id="osd-speed-scale" aria-hidden="true"></div>
+          <span class="hud-rotation-mark hud-cockpit-only" id="osd-rotation-mark" aria-hidden="true" hidden></span>
+          <div class="hud-tape-reading"><small>SPD <span>KM/H</span></small><output id="osd-speed" aria-label="空速，千米每小时" aria-live="off">0</output></div>
+          <output class="hud-trend" id="osd-acceleration" aria-label="空速变化，每秒" aria-live="off">0 km/h/s</output>
+          <div class="hud-power" id="osd-power" data-power="cruise">
+            <div><small id="throttle-label">推力</small><output id="osd-throttle" aria-live="off">0%</output></div>
+            <div class="hud-power-rail" aria-hidden="true"></div>
+          </div>
+          <div class="hud-cockpit-airdata hud-cockpit-only" aria-label="座舱补充空速数据">
+            <div><small>地速</small><output id="osd-cockpit-ground" aria-live="off">—</output></div>
+            <div><small id="osd-cockpit-alpha-label">迎角</small><output id="osd-cockpit-alpha" aria-live="off">—</output></div>
+          </div>
+        </div>
+        <div class="hud-tape hud-tape-alt">
+          <div class="hud-scale" id="osd-alt-scale" aria-hidden="true"></div>
+          <div class="hud-tape-reading"><small>ALT <span>M</span></small><output id="osd-alt" aria-label="高度，米" aria-live="off">0</output></div>
+          <output class="hud-trend" id="osd-vertical-speed" aria-label="升降率" aria-live="off">0 m/s</output>
+          <output class="hud-ground" id="osd-clearance" aria-label="离地高度，米" aria-live="off" hidden></output>
+        </div>
+        <svg class="hud-ladder" viewBox="0 0 430 248" aria-hidden="true">
+          <defs>
+            <linearGradient id="hud-pitch-fade" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="white" stop-opacity="0"/>
+              <stop offset=".18" stop-color="white"/>
+              <stop offset=".84" stop-color="white"/>
+              <stop offset="1" stop-color="white" stop-opacity="0"/>
+            </linearGradient>
+            <mask id="hud-ladder-window" maskUnits="userSpaceOnUse" x="105" y="48" width="220" height="142">
+              <rect x="105" y="48" width="220" height="142" rx="32" fill="url(#hud-pitch-fade)"/>
+              <rect x="184" y="109" width="62" height="30" rx="12" fill="black"/>
+            </mask>
+            <path id="hud-boost-bars" fill="currentColor" stroke="none" d="M0 1l4 8h4L4 1ZM7 1l4 8h4l-4-8zM14 1l4 8h4l-4-8zM21 1l4 8h4l-4-8z"/>
+            <clipPath id="hud-boost-fill"><rect id="osd-boost-fill" x="0" y="0" width="0" height="10"/></clipPath>
+            <g id="hud-boost-wing">
+              <use href="#hud-boost-bars" opacity=".28"/>
+              <use href="#hud-boost-bars" class="hud-boost-lit" clip-path="url(#hud-boost-fill)"/>
+            </g>
+          </defs>
+          <g mask="url(#hud-ladder-window)">
+            <g id="osd-roll"><g id="osd-pitch" class="ladder-marks"></g></g>
+          </g>
+          <g class="hud-bank-scale">
+            <path d="M112.81 65A118 118 0 0 1 317.19 65"/>
+            <g id="osd-bank-ticks"></g>
+            <path id="osd-bank-pointer" d="M215 9l5 9h-10z"/>
+          </g>
+          <g class="hud-attitude-values">
+            <text x="53" y="110">PITCH</text><text x="377" y="110">BANK</text>
+            <text id="osd-pitch-value" x="53" y="128">0°</text><text id="osd-roll-value" x="377" y="128">0°</text>
+          </g>
+          <g class="hud-sight-wings">
+            <use href="#hud-boost-wing" transform="translate(69 135) scale(-1 1)"/>
+            <use href="#hud-boost-wing" transform="translate(361 135)"/>
+            <path class="boresight" d="M83 119v5h25m214 0h25v-5M184 124h13l6 6 6-6m12 0 6 6 6-6h13"/>
+          </g>
+          <path class="hud-sight-cross" d="M210 124h10m-5-5v10"/>
+        </svg>
+        <svg id="hud-flight-path" viewBox="0 0 44 28" aria-hidden="true">
+          <circle cx="22" cy="16" r="7"/><path d="M2 16h13m14 0h13M22 2v7"/>
+        </svg>
+        <div id="hud-scope-slot"><div id="route-display" class="hud-scope"><svg viewBox="0 0 146 101" aria-label="计划航线示意">
+          <path class="scope-grid" d="M3 15h140M3 41h140M3 67h140M3 93h140M26 3v95M49 3v95M73 3v95M96 3v95M119 3v95"/>
+          <ellipse class="scope-grid" cx="73" cy="49" rx="67" ry="42"/><ellipse class="scope-grid" cx="73" cy="49" rx="38" ry="24"/>
+          <polyline id="osd-route" points=""/><circle id="osd-gate" cx="73" cy="49" r="3"/><circle id="osd-player" cx="73" cy="49" r="3"/>
+        </svg><small>航线示意</small></div></div>
+        <div class="hud-vitals">
+          <div class="hud-load-total"><small>合成</small><output id="osd-g" aria-label="合成 G" aria-live="off">1.00 G</output></div>
+          <div><small>纵向</small><output id="osd-longitudinal-g" aria-label="纵向 G" aria-live="off">0.00 G</output></div>
+          <div><small>法向</small><output id="osd-normal-g" aria-label="法向 G" aria-live="off">+1.00 G</output></div>
+          <div><small>机体</small><output id="osd-structure" aria-live="off">100%</output></div>
+          <progress id="osd-integrity" value="100" max="100" aria-label="机体结构耐受度"></progress>
+        </div>
+        <section id="hud-control-guide" class="hud-control-guide" aria-labelledby="hud-controls-title" hidden>
+          <h2 id="hud-controls-title">飞行操纵</h2>
+          <dl>
+            <div id="hud-control-mouse" hidden><dt><kbd>鼠标</kbd></dt><dd>俯仰转向</dd></div>
+            <div><dt><kbd id="hud-pitch-down">W</kbd></dt><dd id="hud-pitch-down-label">压杆低头</dd></div>
+            <div><dt><kbd id="hud-pitch-up">S</kbd></dt><dd id="hud-pitch-up-label">拉杆抬头</dd></div>
+            <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd id="hud-steer-label">左右转向</dd></div>
+            <div><dt><kbd>Q</kbd><kbd>E</kbd></dt><dd>左右滚转</dd></div>
+            <div><dt><kbd>Shift</kbd></dt><dd>加力</dd></div>
+            <div><dt><kbd>B</kbd></dt><dd>减速</dd></div>
+            <div id="hud-control-gear" hidden><dt><kbd>G</kbd></dt><dd>收放起落架</dd></div>
+            <div><dt><kbd>C</kbd></dt><dd>切换视角</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>暂停菜单</dd></div>
+            <div><dt><kbd>空格</kbd></dt><dd>原地暂停</dd></div>
+            <div id="hud-control-look" class="hud-control-extra" hidden><dt><kbd>右键</kbd></dt><dd>拖动观察</dd></div>
+          </dl>
+        </section>
+      </div>
+      <div id="gate-pass-sweep" aria-hidden="true"></div>
+      <output id="gate-feedback" role="status" hidden></output>
+      <div id="gate-guide" class="gate-guide" hidden aria-hidden="true">
+        <svg class="gate-guide-ticks" viewBox="0 0 100 100"><path class="gate-guide-brackets" d="M30 7H7v23m63-23h23v23M7 70v23h23m63-23v23H70"/><path class="gate-guide-axis" d="M50 0v6m0 88v6M0 50h6m88 0h6"/></svg>
+        <div class="gate-guide-tag"><span id="gate-guide-label">航门</span><strong id="gate-guide-distance"></strong></div>
+      </div>
+      <div id="manual-readout" class="manual-readout" hidden aria-label="航线跟飞">
+        <div><span>已通过航点</span><strong id="gates-readout">0/0</strong></div>
+        <div><span>航线偏差</span><strong id="deviation-readout">0 m</strong></div>
+        <div><span>下一航点</span><strong id="next-gate-readout">0 m</strong></div>
+      </div>
+      <div id="touch-flight" class="touch-flight" aria-label="屏幕飞行操纵" hidden>
+        <div class="touch-flight-bank">
+          <div class="stick-pad">
+            <button id="flight-stick" class="flight-joystick" type="button" aria-labelledby="stick-caption">
+              <span class="stick-grip" aria-hidden="true"><img src="assets/airshow-flight-mark.svg" alt="" draggable="false"></span>
+            </button>
+            <span class="pad-caption" id="stick-caption">俯仰 / 转向</span>
+          </div>
+        </div>
+        <div class="touch-flight-bank">
+          <div class="touch-flight-actions" aria-label="飞行快捷操作">
+            <button id="touch-boost" class="touch-dial" type="button" aria-pressed="false" title="点按开启或关闭加力"><span data-icon="boost" aria-hidden="true"></span>加力</button>
+            <button id="touch-brake" class="touch-dial" type="button" aria-pressed="false" title="按住减速，自由飞行低于巡航速度时松开保速，加力解除"><span data-icon="brake" aria-hidden="true"></span>减速</button>
+            <button id="touch-camera" class="touch-dial" type="button" aria-label="切换座舱和追尾视角"><span data-icon="optics" aria-hidden="true"></span>视角</button>
+            <button id="touch-gear" class="touch-dial" type="button" aria-pressed="false" aria-label="收放起落架" hidden><span data-icon="gear" aria-hidden="true"></span>起落架</button>
+          </div>
+          <div class="stick-pad">
+            <button id="flight-stick-right" class="flight-joystick" type="button" aria-label="右摇杆，滚转和俯仰微调">
+              <span class="stick-grip" data-icon="bank" aria-hidden="true"></span>
+            </button>
+            <span class="pad-caption" aria-hidden="true">滚转 / 微调</span>
+          </div>
+        </div>
+        <div id="combat-buttons" hidden>
+          <button id="touch-missile" class="touch-dial" type="button"><span data-icon="comet"></span><span id="touch-missile-label">超能</span></button>
+          <button id="touch-fire" class="touch-dial" type="button" aria-pressed="false"><span data-icon="burst"></span><span id="touch-fire-label">连发</span></button>
+        </div>
+      </div>
+      <button id="space-return" class="game-button" type="button" aria-keyshortcuts="R" title="自动返回大气层并改平，操纵或再按 R 接管" hidden>
+        <svg viewBox="-20 -20 40 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle r="10"/><ellipse rx="4.8" ry="10"/><path d="M-10 0H10M-8-5Q0-3 8-5M-8 5Q0 3 8 5"/>
+          <path id="earth-pointer" fill="currentColor" stroke="none" d="M-7-12L0-19 7-12 0-14Z"/>
+        </svg>
+        <span><small id="earth-trend"></small><strong id="return-action">自动返航</strong></span><kbd>R</kbd>
+      </button>
+      <button id="touch-pause" class="game-button touch-dial" type="button" aria-haspopup="dialog" aria-controls="pause-dialog" hidden><span data-icon="pause" aria-hidden="true"></span>暂停</button>
+      <aside class="game-drawer hangar" id="hangar" aria-label="数字机库" hidden>
+        <header class="panel-heading"><div><h2>机库</h2><p id="catalog-summary"></p></div><span class="sr-only" id="catalog-count"></span><button id="hangar-close" class="icon-button" aria-label="关闭机库">×</button></header>
+        <div class="hangar-body">
+          <label class="sr-only" id="category-label" for="category">装备分类</label>
+          <select id="category"></select>
+          <div id="category-picker" hidden>
+            <button type="button" id="category-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="category-list" aria-labelledby="category-label category-trigger-value">
+              <span id="category-trigger-value" data-picker-value></span>
+            </button>
+            <div id="category-list" class="preset-list" role="listbox" aria-labelledby="category-label" hidden></div>
+          </div>
+          <div id="aircraft-list" class="aircraft-list" aria-label="展机型号"></div>
+        </div>
+      </aside>
+      <aside class="game-drawer flight-panel" id="flight-panel" aria-label="飞行数据与机型档案" hidden>
+        <header class="panel-heading"><span class="section-icon" aria-hidden="true">◔</span><h2 id="side-title">主飞行显示</h2><span class="panel-index" id="live-label">待机</span><button id="pfd-close" class="icon-button" aria-label="关闭仪表">×</button></header>
+        <div class="flight-body">
+          <div id="drawer-pfd-slot"><div class="pfd" id="primary-instrument" aria-label="主飞行显示器">
+            <div class="pfd-top"><span>AIR DATA</span><span id="hud-heading">HDG 000°</span><span>ATT</span></div>
+            <div class="pfd-viewport">
+              <div class="tape tape-speed" aria-label="空速"><span class="tape-unit">KM/H</span><div id="speed-scale" class="tape-scale"></div><output id="hud-speed" aria-label="空速读数">0</output></div>
+              <svg class="attitude" viewBox="0 0 160 148" role="img" aria-label="人工地平仪">
+                <defs><clipPath id="horizon-clip"><path d="M9 6H151V136H9Z"/></clipPath></defs>
+                <g clip-path="url(#horizon-clip)">
+                  <g id="horizon-roll">
+                    <g id="horizon-pitch">
+                      <path class="att-sky" d="M-180-260H340V74H-180Z"/>
+                      <path class="att-ground" d="M-180 74H340V420H-180Z"/>
+                      <path class="att-horizon" d="M-180 74H340"/>
+                      <path class="att-marks" d="M61 13H99M70 28H90M54 43H106M70 58H90M70 90H90M54 105H106M70 120H90M61 135H99"/>
+                      <g class="att-digits">
+                        <text x="43" y="47">10</text><text x="112" y="47">10</text>
+                        <text x="43" y="109">10</text><text x="112" y="109">10</text>
+                        <text x="47" y="17">20</text><text x="108" y="17">20</text>
+                        <text x="47" y="139">20</text><text x="108" y="139">20</text>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+                <path class="att-border" d="M9 6H151V136H9Z"/>
+                <path class="att-bank" d="M38 31Q80-3 122 31M46 25l4 5m12-13 2 6m32-6-2 6m20 2-4 5"/>
+                <path id="bank-pointer" class="att-bank-pointer" d="M80 12l-4 7h8Z"/>
+                <path class="att-wings" d="M44 74h22v7m50-7H94v7m-18-6h8"/>
+              </svg>
+              <div class="tape tape-alt" aria-label="高度"><span class="tape-unit">M</span><div id="alt-scale" class="tape-scale"></div><output id="hud-alt" aria-label="高度读数">0</output></div>
+            </div>
+            <div class="pfd-bottom"><span id="metric-speed">0 km/h</span><span id="hud-attitude">待机</span><span id="metric-alt">0 m</span></div>
+          </div></div>
+          <div class="loads">
+            <div class="g-details" title="用于机体损伤和挑战评分的游戏载荷"><span>判定过载</span><strong id="hud-g">1.0</strong><small>G</small></div>
+            <div class="g-ruler" id="meter-g" aria-hidden="true"><i></i></div>
+            <div class="g-legend"><span>0</span><span>3</span><span>6</span><span>9</span><span>12 G</span></div>
+            <div class="g-readings" role="group" aria-label="飞行载荷">
+              <div class="g-details"><span>合成</span><output id="hud-total-g" aria-live="off">1.00 G</output></div>
+              <div class="g-details"><span>纵向</span><output id="hud-longitudinal-g" aria-live="off">0.00 G</output></div>
+              <div class="g-details"><span>侧向</span><output id="hud-lateral-g" aria-live="off">0.00 G</output></div>
+              <div class="g-details"><span>法向</span><output id="hud-normal-g" aria-live="off">+1.00 G</output></div>
+            </div>
+          </div>
+          <div class="progress-row"><span>演习进度</span><strong id="hud-progress">0%</strong><progress id="mission-progress" max="100" value="0"></progress></div>
+          <div class="flight-conditions"><div><span>飞行时间</span><b id="hud-time">00:00</b></div><div><span id="pilot-label">飞行员</span><b id="hud-pilot">正常</b></div><div><span>机体结构</span><b id="hud-structure">100%</b></div></div>
+          <section class="aircraft-info" aria-labelledby="profile-label">
+            <h3 id="profile-label" class="sr-only">机型档案</h3>
+            <p id="profile-text"></p>
+            <div id="aircraft-physical" class="sources physical-spec"></div>
+            <p id="profile-moves"></p>
+            <div class="exhibit-actions" id="airframe-demo" hidden><button type="button" id="surface-preview" class="game-button" aria-pressed="false">舵面检查</button><button type="button" id="gear-preview" class="game-button" aria-pressed="true">收起落架</button></div>
+            <details class="dossier-depth">
+              <summary>飞行参数与资料来源</summary>
+              <p class="dossier-caption">游戏平衡参数</p>
+              <div id="aircraft-bars"></div>
+              <div class="sources" id="aircraft-source"></div>
+            </details>
+          </section>
+        </div>
+      </aside>
+      <div class="lower-hud">
+        <div class="airframe-label">
+          <div class="view-brand sr-only"><strong id="view-code"></strong><span id="view-type"></span></div>
+          <section class="exhibit" id="exhibit-foot" aria-label="当前展机">
+          <div class="exhibit-text"><strong id="featured-name"></strong><span id="featured-affiliation"></span></div>
+          <span id="featured-status" class="badge"></span>
+          <div id="hangar-livery" class="livery-choice" role="group" aria-label="机库涂装" hidden></div>
+          <div class="exhibit-actions"><button type="button" id="pick" class="small-primary">选择飞机 <span aria-hidden="true">↗</span></button><button type="button" id="airframe-profile" class="game-button">机型资料</button></div>
+        </section>
+        </div>
+        <div class="director" aria-label="导演控制台">
+          <div class="route-sidebar">
+          <div class="route-brief">
+            <h2>航线规划</h2>
+            <p id="mission-aircraft"></p>
+            <div id="mode-row" class="mode-row" hidden><label id="mode-label" for="objective"></label><select id="objective"></select><span id="objective-description"></span></div>
+          </div>
+          <div class="control-group flight-options" id="flight-options" role="region" aria-labelledby="flight-options-title" hidden>
+            <div class="options-heading"><h2 id="flight-options-title">飞行选项</h2></div>
+            <nav class="prep-mode-choices" aria-label="游戏模式">
+              <button type="button" data-mode="sandbox" aria-pressed="true">自由飞行</button>
+              <button type="button" data-mode="graffiti" aria-pressed="false">天空涂鸦</button>
+              <button type="button" data-mode="challenge" aria-pressed="false">航展挑战</button>
+            </nav>
+            <div class="flight-commands" aria-label="飞行操作">
+              <button type="button" id="pilot-toggle" class="game-button" aria-pressed="false" aria-keyshortcuts="P" title="手动和自动飞行切换 [P]" hidden>自动飞行</button>
+              <button type="button" id="quick-view" class="game-button" aria-label="切换驾驶舱与追尾视角" title="切换视角 [C]" hidden><span data-icon="camera" aria-hidden="true"></span><span id="quick-view-label">追尾</span></button>
+              <button type="button" id="gear-toggle" class="game-button" aria-pressed="false" title="收放起落架 [G]" hidden><span data-icon="gear"></span><span id="gear-toggle-label">起落架</span></button>
+              <button type="button" id="pfd-toggle" class="game-button" aria-expanded="false" aria-controls="flight-panel" title="仪表 [T]"><span data-icon="pfd" aria-hidden="true"></span><span>飞行资料</span></button>
+              <button type="button" id="audio" class="game-button" aria-pressed="false" aria-label="音效开关" title="音效开关"><span data-icon="sound" aria-hidden="true"></span> 音效</button>
+              <button type="button" id="fullscreen" class="game-button" aria-pressed="false" aria-label="切换浏览器全屏" title="全屏 [F]"><span data-icon="full" aria-hidden="true"></span> 全屏</button>
+              <div class="look-controls" id="look-controls" aria-label="座舱观察" hidden>
+                  <span id="look-hint"></span>
+                  <button id="look-center" type="button" title="回中视角和鼠标指令 [V]">回正视角</button>
+                  <button id="look-lock" type="button" aria-pressed="false" title="移动鼠标操纵，Esc 打开暂停菜单">锁定鼠标</button>
+              </div>
+              <button type="button" id="stop" class="danger-button" aria-label="紧急结束演习" title="紧急结束演习" hidden>结束演习</button>
+            </div>
+            <div class="console-options-grid">
+              <label class="console-option"><span>操纵方式</span><select id="pilot-mode"><option value="manual" selected>手动操纵</option><option value="auto">自动预演</option></select></label>
+              <label class="console-option"><span>飞行视角</span><select id="camera"><option value="plan">规划视角</option><option value="overview">上帝视角</option><option value="follow">跟随视角</option><option value="cockpit">驾驶舱视角</option><option value="free">自由视角</option></select></label>
+            </div>
+            <details class="station-disclosure">
+              <summary>环境与显示</summary>
+              <div class="console-options-grid" id="flight-environment">
+                <label class="console-option"><span>彩烟颜色</span><select id="smoke"><option value="team">队伍彩烟</option><option value="red">红色彩烟</option><option value="blue">蓝色彩烟</option><option value="green">绿色彩烟</option><option value="yellow">黄色彩烟</option><option value="violet">紫色彩烟</option><option value="rainbow">彩虹渐变</option><option value="off">关闭彩烟</option></select></label>
+                <label class="console-option"><span>编队规模</span><select id="formation"><option value="1">单机</option><option value="3">三机编队</option></select></label>
+                <label class="console-option"><span>天气</span><select id="flight-weather"><option value="clear">晴间多云</option><option value="overcast">阴天</option><option value="fog">海雾</option><option value="sunset">夕照</option></select></label>
+                <label class="setting-row flight-hud-option"><span>平视仪表</span><input type="checkbox" id="flight-hud-toggle" checked></label>
+                <button type="button" id="reset-view" class="game-button"><span data-icon="reset" aria-hidden="true"></span> 重置视角</button>
+              </div>
+            </details>
+            <div class="prep-route-extras">
+              <button type="button" id="route-encyclopedia" aria-haspopup="dialog" aria-controls="encyclopedia-dialog">机型百科</button>
+              <!-- 航线档案入口暂时收起。 -->
+              <button type="button" id="route-files" title="保存或加载航线" hidden>航线档案</button>
+              <details class="station-disclosure">
+                <summary>航线数据</summary>
+                <div class="route-metrics" id="route-foot" hidden>
+                  <div><span>航线长度</span><strong id="route-length">—</strong></div>
+                  <div><span>预计时间</span><strong id="route-time">—</strong></div>
+                  <div><span>最高高度</span><strong id="route-alt">—</strong></div>
+                  <div><span>最大曲率</span><strong id="route-curve">—</strong></div>
+                  <div><span>风险区段</span><strong id="route-risk">—</strong></div>
+                </div>
+              </details>
+            </div>
+          </div>
+          <div class="controls">
+            <div class="control-group route-group">
+              <div class="route-tools">
+                <button type="button" id="draw" class="draw-button" aria-pressed="false"><span aria-hidden="true">✎</span> 绘制航线</button>
+                <button type="button" id="undo" class="icon-button" aria-label="撤销航线" title="撤销航线"><span aria-hidden="true">↶</span><span class="side-label">撤销</span></button>
+                <button type="button" id="clear" class="icon-button" aria-label="清空航线" title="清空航线"><span aria-hidden="true">×</span><span class="side-label">清空</span></button>
+              </div>
+              <button type="button" id="preset-unlock" aria-haspopup="dialog" aria-controls="rewards-dialog">预设航线 <span>关注解锁</span></button>
+              <div class="route-selection" id="preset-selection" hidden>
+                <label class="sr-only" for="preset">预设航线</label>
+                <select id="preset"><option value="">预设航线</option></select>
+                <div class="route-picker" id="route-picker" hidden>
+                  <button type="button" id="preset-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="preset-list" aria-labelledby="preset-list-label preset-trigger-value">
+                    <span id="preset-list-label" class="sr-only">预设航线</span><span id="preset-trigger-value" data-picker-value></span>
+                  </button>
+                  <div id="preset-list" class="preset-list" role="listbox" aria-labelledby="preset-list-label" hidden></div>
+                </div>
+              </div>
+            </div>
+            <div class="control-group action-group">
+              <button type="button" id="mobile-training" class="game-button" hidden>起飞训练</button>
+              <button type="button" id="options-toggle" class="game-button" aria-expanded="false" aria-controls="flight-options" title="玩法、航线档案和飞行选项"><span data-icon="options" aria-hidden="true"></span><span id="options-toggle-label">飞行选项</span></button>
+            </div>
+          </div>
+          <div id="notice" class="notice" role="status"></div>
+          </div>
+        </div>
+        <div id="route-launch"><button type="button" id="start" class="primary" hidden>开始演习</button></div>
+        <div id="flight-toolbar" role="group" aria-label="飞行控制" hidden>
+          <button type="button" id="flight-settings" aria-haspopup="dialog" aria-controls="settings-dialog"><span data-icon="settings" aria-hidden="true"></span>设置</button>
+          <button type="button" id="flight-more" aria-expanded="false" aria-controls="flight-more-panel"><span data-icon="options" aria-hidden="true"></span>更多</button>
+          <div id="flight-more-panel" role="group" aria-label="更多飞行选项" hidden></div>
+        </div>
+      </div>
+      <footer class="airspace-credit"><time datetime="2026-12-07">第十六届熊猫国航展 · 12.07−13</time><span>模拟演习 · 资料核对 <time id="checked"></time></span></footer>
+    </div>
+  </main>
+  <dialog id="render-recovery" aria-labelledby="render-recovery-note">
+    <span id="render-recovery-note" role="alert">正在恢复画面…</span>
+    <button class="game-button" type="button" id="render-retry" hidden>重新载入游戏</button>
+  </dialog>
+  <dialog id="mobile-select-dialog" aria-labelledby="mobile-select-title">
+    <header class="preferences-heading">
+      <h2 id="mobile-select-title"></h2>
+      <form method="dialog"><button type="submit" class="preferences-return">返回</button></form>
+    </header>
+    <div id="mobile-select-options" class="preset-list"></div>
+  </dialog>
+  <dialog id="pause-dialog" class="pause-dialog" aria-labelledby="pause-title">
+    <section class="pause-menu">
+      <h2 id="pause-title">演习已暂停</h2>
+      <p class="pause-sortie"><span id="pause-aircraft"></span><span id="pause-route"></span></p>
+      <nav class="pause-actions" aria-label="暂停操作">
+        <button type="button" id="pause-resume" autofocus>继续演习 <span aria-hidden="true">▸</span></button>
+        <button type="button" id="pause-solo" aria-haspopup="dialog" aria-controls="solo-picker" hidden>战斗试验 <span aria-hidden="true">›</span></button>
+        <button type="button" id="pause-camera" class="desktop-control" aria-controls="flight-options">飞行视角</button>
+        <button type="button" id="pause-settings" aria-haspopup="dialog" aria-controls="settings-dialog">设置</button>
+        <button type="button" id="pause-finish">结束并查看成绩</button>
+        <button type="button" id="pause-home">退出至主菜单</button>
+      </nav>
+    </section>
+  </dialog>
+  <dialog id="free-flight-result" class="pause-dialog" aria-labelledby="free-flight-result-title" aria-describedby="free-flight-result-reason">
+    <section class="pause-menu">
+      <h2 id="free-flight-result-title">自由飞行已结束</h2>
+      <p class="pause-sortie" id="free-flight-result-reason"></p>
+      <p class="pause-sortie" id="free-summary" hidden></p>
+      <nav class="pause-actions" aria-label="飞行结束操作">
+        <button type="button" id="free-flight-retry" autofocus>重新出发 <span aria-hidden="true">▸</span></button>
+        <button type="button" id="free-highlight" hidden>精彩回放 <span id="free-highlight-name"></span></button>
+        <button type="button" id="free-flight-home">返回首页</button>
+      </nav>
+    </section>
+  </dialog>
+  <dialog id="settings-dialog" class="preferences-dialog" aria-labelledby="settings-title">
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <h2 id="settings-title"><span class="home-kicker touch-dialog-kicker" aria-hidden="true">ZHUHAI AIRSHOW <b>2026</b></span>游戏设置</h2>
+        <div class="preferences-heading-actions">
+          <button id="touch-training" class="preferences-action" type="button">起飞训练</button>
+          <form method="dialog"><button class="preferences-return" aria-label="关闭设置"><kbd>ESC</kbd><span>返回</span></button></form>
+        </div>
+      </header>
+      <div class="preferences-layout">
+        <div class="preferences-tabs" role="tablist" aria-label="设置类别">
+          <button id="pref-controls-tab" type="button" role="tab" aria-selected="true" aria-controls="pref-controls">操纵与绘制</button>
+          <button id="pref-environment-tab" type="button" role="tab" aria-selected="false" aria-controls="pref-environment" tabindex="-1">画面与模拟</button>
+          <button id="pref-guide-tab" type="button" role="tab" aria-selected="false" aria-controls="pref-guide" tabindex="-1">操作说明</button>
+        </div>
+        <section class="preferences-pane" id="pref-controls" role="tabpanel" aria-labelledby="pref-controls-tab" tabindex="0">
+          <label class="setting-row">
+            <span>界面布局</span>
+            <select id="ui-layout" aria-description="自动识别会按设备选择界面，也可以手动切换桌面或触控布局。">
+              <option value="auto">自动识别</option><option value="desktop">桌面</option><option value="touch">触控</option>
+            </select>
+          </label>
+          <label class="setting-row touch-mode-option">
+            <span>触控操纵</span>
+            <select id="touch-mode" aria-description="单摇杆控制升降和转向。双摇杆可独立滚转、微调俯仰。">
+              <option value="coordinated">简单 · 单摇杆</option><option value="advanced">高级 · 双摇杆</option>
+            </select>
+          </label>
+          <label class="setting-row mobile-control">
+            <span>摇杆俯仰</span>
+            <select id="touch-pitch" aria-description="选择机头抬起时的摇杆方向。左右摇杆的俯仰方向同步切换，转向、滚转和转头不变。">
+              <option value="pull">下拉抬头</option><option value="push">上推抬头</option>
+            </select>
+          </label>
+          <label class="setting-row desktop-control">
+            <span>桌面飞行操纵</span>
+            <select id="desktop-flight-controls" aria-description="键盘方案用 W 和 S 控制俯仰，A 和 D 转向。鼠标方案用鼠标控制方向，WASD 可以微调。">
+              <option value="keyboard" selected>键盘 · WASD</option><option value="mouse">鼠标 · 方向操纵</option>
+            </select>
+          </label>
+          <div class="setting-row setting-range sensitivity-setting mobile-control">
+            <label for="stick-sensitivity">摇杆灵敏度</label>
+            <input type="range" id="stick-sensitivity" min="50" max="175" value="100" step="5"
+                   aria-description="同时调整左右摇杆。调低方便小幅微调，调高可更快做出大幅动作。推到底始终可用满舵。">
+            <output for="stick-sensitivity">100%</output>
+            <button type="button" aria-label="重置摇杆灵敏度">重置</button>
+          </div>
+          <div class="setting-row setting-range sensitivity-setting desktop-control">
+            <label for="mouse-sensitivity">飞行鼠标灵敏度</label>
+            <input type="range" id="mouse-sensitivity" min="50" max="175" value="100" step="5"
+                   aria-description="选用鼠标操纵时，调高可用更短的鼠标移动距离控制俯仰与转向。">
+            <output id="mouse-sensitivity-readout" for="mouse-sensitivity">100%</output>
+            <button type="button" aria-label="重置飞行鼠标灵敏度">重置</button>
+          </div>
+          <div class="setting-row setting-range sensitivity-setting">
+            <label for="view-sensitivity">视角灵敏度</label>
+            <input type="range" id="view-sensitivity" min="50" max="175" value="100" step="5"
+                   aria-description="调整自由视角环绕和座舱转头速度。在座舱内，触控时滑动画面，桌面开启「鼠标观察视角」后按住右键拖动。">
+            <output for="view-sensitivity">100%</output>
+            <button type="button" aria-label="重置视角灵敏度">重置</button>
+          </div>
+          <label class="setting-row mobile-control">
+            <span>显示触控按键</span>
+            <input type="checkbox" id="touch-enabled" aria-description="在触控布局的手动飞行中显示屏幕摇杆、加力和视角等按键。">
+          </label>
+          <label class="setting-row desktop-control">
+            <span>反转 W/S</span>
+            <input type="checkbox" id="invert-ws" checked
+                   aria-description="开启时 W 压杆低头、S 拉杆抬头。关闭时 W 抬头、S 低头。">
+          </label>
+          <label class="setting-row desktop-control">
+            <span>鼠标观察视角</span>
+            <input type="checkbox" id="mouse-view-enabled" checked
+                   aria-description="开启后，在座舱内按住右键拖动可以转头。选择鼠标操纵时，座舱和追尾镜头也会跟随操纵幅度轻微偏移。">
+          </label>
+          <div class="setting-row setting-range">
+            <label for="depth">绘制平面深度</label>
+            <input type="range" id="depth" min="-22" max="22" value="0"
+                   aria-description="决定手绘航线或在空白处新增航点时的前后位置。0 在中央，滑块向左画得更远，向右画得更近。飞行高度由画在屏幕上的上下位置决定。">
+            <output id="depth-value" for="depth">0</output>
+          </div>
+          <p class="preferences-note setting-help-hint">悬停选项或长按名称查看说明。</p>
+        </section>
+        <section class="preferences-pane" id="pref-environment" role="tabpanel" aria-labelledby="pref-environment-tab" tabindex="0" hidden>
+          <label class="setting-row">
+            <span>天气</span>
+            <select id="settings-weather" aria-description="切换晴间多云、阴天、海雾或夕照，改变天空、海面、雾和光照。">
+              <option value="clear">晴间多云</option><option value="overcast">阴天</option><option value="fog">海雾</option><option value="sunset">夕照</option>
+            </select>
+          </label>
+          <label class="setting-row">
+            <span>画质</span>
+            <select id="quality-level" aria-describedby="quality-note" aria-description="极低档减少三维渲染分辨率和远景细节，并使用烘焙阴影。界面文字和航门提示随屏幕尺寸显示。">
+              <option value="auto">自动</option><option value="ultralow">极低 · 流畅</option><option value="low">低</option><option value="medium">中</option><option value="high">高</option><option value="ultrahigh">极高 · 地图细节</option>
+            </select>
+          </label>
+          <p id="quality-note" class="preferences-note" role="status" hidden></p>
+          <label class="setting-row">
+            <span>演习突发事件</span>
+            <input type="checkbox" id="events-enabled" aria-description="开启后，普通演习中可能遇到侧风扰动等随机状况。">
+          </label>
+          <label class="setting-row">
+            <span>动态模糊</span>
+            <input type="checkbox" id="blur-enabled" checked aria-description="开启飞行速度线。中高画质还在高速或快速转动时加入轻微拖影。遵循系统的减少动态效果设置。">
+          </label>
+          <label class="setting-row">
+            <span>PS2 时代画风</span>
+            <input type="checkbox" id="retro-enabled" checked aria-description="让机身呈现柔和的大块明暗和金属亮面，远景融入海雾。飞行仪表和菜单保持清晰。">
+          </label>
+          <label class="setting-row">
+            <span>展台自动旋转</span>
+            <input type="checkbox" id="rotation-enabled" checked aria-description="让展台上的机型自动旋转，方便从不同角度观察。遵循系统的减少动态效果设置。">
+          </label>
+          <label class="setting-row">
+            <span>按公开数据校准尺寸和速度</span>
+            <input type="checkbox" id="physical-enabled" checked aria-description="按机型可核实的公开数据校准尺寸和航速。加速、过载和损伤采用游戏参数。">
+          </label>
+          <p class="preferences-note setting-help-hint">悬停选项或长按名称查看说明。</p>
+        </section>
+        <section class="preferences-pane preferences-guide" id="pref-guide" role="tabpanel" aria-labelledby="pref-guide-tab" tabindex="0" hidden>
+          <details class="guide-topic">
+            <summary>开始演习与玩法</summary>
+            <dl class="preferences-keys">
+              <div><dt>起飞训练</dt><dd>点设置顶部的「起飞训练」，也可在桌面按 <kbd>Shift</kbd> + <kbd>T</kbd>。从跑道加速，达到仪表提示的抬轮速度后拉杆起飞，依次穿过三道航门。</dd></div>
+              <div><dt>规划演习</dt><dd>从「进入演习」选择机体，再绘制航线。关注作者并领取关注奖励后，可以直接选择预设航线。航线就绪后，点右下角「开始演习」。</dd></div>
+              <div><dt>天空涂鸦</dt><dd>在「飞行选项」选爱心、五角星、笑脸、圆形、螺旋或自由图案。可载入对应预设，也可照着参考线画。演习成绩会参考图案相似度和飞行表现。</dd></div>
+              <div><dt>航展挑战</dt><dd>选择科目后会载入规定机型和航线。可挑战回环、滚转、爱心彩烟、精确飞行、编队、低速通场与旋翼走廊。星级取决于成绩及该科目的条件，开飞前可查看过载、滚转或彩烟要求。</dd></div>
+            </dl>
+          </details>
+          <details class="guide-topic">
+            <summary>绘制与编辑航线</summary>
+            <dl class="preferences-keys">
+              <div><dt>自由绘制</dt><dd>点「绘制航线」后在场景里拖出路线，松手即完成。手机绘制时菜单会让开，松手后恢复。可用撤销或清空重画。</dd></div>
+              <div><dt>编辑航点</dt><dd>桌面可用航点工具。点空白处延长，点现有航线插入，拖动航点微调。选中航点后可删除。</dd></div>
+              <div><dt>绘制深度</dt><dd>「绘制平面深度」控制航线在场景中的前后位置，左滑更远、右滑更近。画在屏幕越高的位置，飞行高度就越高。</dd></div>
+            </dl>
+          </details>
+          <details class="guide-topic">
+            <summary>桌面按键与鼠标</summary>
+            <dl class="preferences-keys">
+              <div><dt>键盘操纵</dt><dd><kbd id="guide-pitch-down">W</kbd> 压杆低头，<kbd id="guide-pitch-up">S</kbd> 拉杆抬头，<kbd>A</kbd><kbd>D</kbd> 左右转向。设置里的「反转 W/S」可交换压杆和拉杆。</dd></div>
+              <div><dt>鼠标操纵</dt><dd>在「桌面飞行操纵」选鼠标后，移动鼠标控制俯仰和方向，<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 微调。开启「鼠标观察视角」后，座舱内按住右键观察。</dd></div>
+              <div><dt>滚转与推力</dt><dd><kbd>Q</kbd><kbd>E</kbd> 左右滚转，按住 <kbd>Shift</kbd> 加力，按住 <kbd>B</kbd> 减速，自由飞行低于巡航速度时松开保速，加力解除，滑跑时可刹停。</dd></div>
+              <div><dt>视角与暂停</dt><dd><kbd>C</kbd> 切换座舱和追尾，<kbd>V</kbd> 回正观察。<kbd>Esc</kbd> 打开暂停菜单，<kbd>空格</kbd> 原地暂停或继续。暂停时会释放鼠标。</dd></div>
+              <div><dt>快捷入口</dt><dd><kbd>D</kbd> 绘制航线，<kbd>T</kbd> 飞行资料，<kbd>F</kbd> 全屏。</dd></div>
+            </dl>
+          </details>
+          <details class="guide-topic">
+            <summary>手机与触控操作</summary>
+            <dl class="preferences-keys">
+              <div><dt>横屏起飞</dt><dd>横持设备，从设置进入起飞训练。点「加力」提速，达到抬轮速度后<span id="guide-stick-lift">下拉</span>左摇杆。再点一次可关闭加力。</dd></div>
+              <div><dt>触控操纵</dt><dd>左摇杆<span data-stick-pitch>下拉抬头、上推低头</span>，左右转向。在「常用设置」的「摇杆俯仰」中可反转上下方向。双摇杆模式下，右杆可独立滚转并同向微调俯仰。</dd></div>
+              <div><dt>按键与视角</dt><dd>用「视角」切换座舱和追尾，用暂停按钮打开菜单。「显示触控按键」可找回屏幕摇杆和按键。</dd></div>
+            </dl>
+          </details>
+          <details class="guide-topic">
+            <summary>导航、着陆与飞行选项</summary>
+            <dl class="preferences-keys">
+              <div><dt>跟飞航门</dt><dd>跟随引导线和下一道航门提示，从正确方向穿过航门范围才计入成绩。错过航门后还可继续飞行，留意已通过数量和航线偏差。</dd></div>
+              <div><dt>自动接管</dt><dd>飞行中可按 <kbd>P</kbd> 或点「自动飞行」切换操纵。想先观察走法，可在起飞前选「自动预演」。</dd></div>
+              <div><dt>着陆与再次起飞</dt><dd>跑道或机坪着陆前按 <kbd>G</kbd> 或点「起落架」，等放轮到位。AG600 在开阔水面降落时须完全收轮，放平机翼、缓慢下降。着陆或着水后可按住减速停稳，再加力拉杆起飞。</dd></div>
+              <div><dt>选择视角</dt><dd>飞行中，规划视角从侧面看航线，上帝视角从高处俯看空域。也可切换跟随、驾驶舱或自由视角。自由视角可拖动环绕，滚轮或双指缩放。</dd></div>
+              <div><dt>仪表与画面</dt><dd>飞到万米可点「自动返航」或按 R 回到大气层。改平后恢复手飞，途中操纵或再按 R 可接管。仪表显示速度、高度、航门和过载。正过载告警时松杆，负过载告警时放缓压杆。<span class="desktop-control">「画面与模拟」可调整画质、天气、特效和随机事件。</span><span class="mobile-control">在「常用设置」可调画质和天气，在「画面与模拟」可开关特效和随机事件。</span></dd></div>
+            </dl>
+          </details>
+          <details class="guide-topic">
+            <summary>成绩、回放与解锁</summary>
+            <dl class="preferences-keys">
+              <div><dt>查看成绩</dt><dd>完成航线或从暂停菜单结束演习后，可查看航门通过数、实际航迹、过载与评级。涂鸦有参考图案时还会显示相似度，挑战会按科目条件给出星级。</dd></div>
+              <div><dt>观看回放</dt><dd>从成绩页进入回放，可拖动进度、前后跳五秒、调倍速并换镜头。桌面在成绩页也可按 <kbd>R</kbd>。</dd></div>
+              <div><dt>选机与解锁</dt><dd>「数字机库」可选机和查看展机，「机型百科」可查公开参数和游戏性能。在 B 站 Toy 内完成关注或视频互动后，返回「互动奖励」点击「领取奖励」，即可解锁相应内容。</dd></div>
+              <div><dt>航展排行榜</dt><dd>关注作者后可查看五条固定航线的玩家榜。每条航线单独排名，所有机型同榜。全程手动飞过全部航门，成绩才符合上榜条件。其他航线和自动预演仍可查看本局成绩。</dd></div>
+            </dl>
+          </details>
+        </section>
+        <div class="preferences-scrollbar" role="scrollbar" aria-label="设置内容滚动条" aria-controls="pref-controls"
+             aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0" hidden><span></span></div>
+      </div>
+    </div>
+    <p id="setting-help" role="tooltip" hidden></p>
+  </dialog>
+  <dialog id="touch-guide-dialog" class="preferences-dialog" aria-labelledby="touch-guide-title">
+    <div class="preferences-shell">
+      <header class="preferences-heading"><h2 id="touch-guide-title"><span class="home-kicker touch-dialog-kicker" aria-hidden="true">ZHUHAI AIRSHOW <b>2026</b></span>手机操作与玩法</h2></header>
+      <div class="touch-guide-content">
+        <dl class="touch-guide-steps">
+          <div><dt>开始演习</dt><dd>从首页点「进入演习」，选飞机后拖动绘制航线。松手后点右下角「开始演习」，沿引导线穿过航门。</dd></div>
+          <div><dt>控制飞机</dt><dd>左摇杆<span data-stick-pitch>下拉抬头、上推低头</span>，左右转向。可在设置里切换「摇杆俯仰」。双摇杆模式的右摇杆可控滚转。</dd></div>
+          <div><dt>飞行按键</dt><dd>点「加力」提速，再点一次关闭。按住「减速」取消加力并减速，自由飞行低于巡航速度时松开保速，加力解除，滑跑时可刹停。「视角」切换镜头，「暂停」打开菜单。</dd></div>
+          <div><dt>画航线与看回放</dt><dd>点「绘制航线」后用手指画，松手后菜单恢复。成绩页可以回放本局。</dd></div>
+        </dl>
+      </div>
+      <footer class="touch-guide-footer">
+        <p>可在设置里打开「操作说明」或「起飞训练」。</p>
+        <form method="dialog"><button id="touch-guide-continue" type="submit" autofocus>继续游玩</button></form>
+      </footer>
+    </div>
+  </dialog>
+  <dialog id="rewards-dialog" class="preferences-dialog community-dialog" aria-labelledby="rewards-title">
+    <div class="preferences-shell">
+      <header class="reward-heading">
+        <div>
+          <h2 id="rewards-title">互动奖励</h2>
+          <p id="rewards-intro">完成互动后，点对应项目上的「领取奖励」。</p>
+        </div>
+        <div class="reward-heading-actions">
+          <div class="reward-progress">
+            <span id="reward-count"></span>
+            <progress id="reward-progress" max="4" value="0" aria-hidden="true"></progress>
+          </div>
+          <form method="dialog"><button id="reward-continue" type="submit" aria-label="关闭互动奖励" autofocus>×</button></form>
+        </div>
+      </header>
+      <div class="community-scroll">
+        <p id="reward-status" class="preferences-feedback" role="status"></p>
+        <ul id="reward-list" class="reward-list"></ul>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="rankings-dialog" class="preferences-dialog community-dialog" aria-labelledby="rankings-title">
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <h2 id="rankings-title">航展排行榜</h2>
+        <form method="dialog"><button class="preferences-return" aria-label="关闭航展排行榜"><kbd>ESC</kbd><span>返回</span></button></form>
+      </header>
+      <div class="community-scroll">
+        <div class="ranking-filters">
+          <label for="ranking-course">固定航线</label>
+          <select id="ranking-course"></select>
+        </div>
+        <p class="preferences-feedback">所有机型同榜。全程手动通过全部航门，即可提交成绩。</p>
+        <section aria-labelledby="player-rank-title">
+          <h3 id="player-rank-title">航线玩家榜</h3>
+          <p class="ranking-note">展示 B 站返回的前 20 条成绩，飞行得分相同则并列。</p>
+          <p id="player-rank-status" role="status"></p>
+          <button id="rank-retry" type="button" class="preferences-action" hidden>重新读取</button>
+          <table id="player-rank-table" class="ranking-list" aria-labelledby="player-rank-title" hidden>
+            <thead><tr><th scope="col">名次</th><th scope="col">玩家</th><th scope="col">使用机型</th><th scope="col">飞行得分</th></tr></thead>
+            <tbody id="player-rank-list"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="formation-picker" class="preferences-dialog" aria-labelledby="formation-title">
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <h2 id="formation-title">编队演习</h2>
+        <p>仅显示已解锁机型</p>
+        <form method="dialog"><button class="preferences-return">返回</button></form>
+      </header>
+      <div id="wing-slots"></div>
+      <template id="wing-card">
+        <div class="wing-card">
+          <strong></strong>
+          <img alt="" hidden>
+          <div>
+            <button type="button">‹</button>
+            <select></select>
+            <button type="button">›</button>
+          </div>
+        </div>
+      </template>
+      <button type="button" id="formation-confirm">确认编队</button>
+    </div>
+  </dialog>
+  <dialog id="solo-picker" class="preferences-dialog" aria-labelledby="solo-title">
+    <svg class="briefing-chart" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#chart-traces"/></svg>
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <h2 id="solo-title">战斗试验</h2>
+        <p id="solo-tip"></p>
+        <form method="dialog"><button type="submit" class="preferences-return">返回</button></form>
+      </header>
+      <div id="solo-maps" role="group" aria-label="选择地图">
+        <button type="button" data-map="airport">滨海机场</button>
+        <button type="button" data-map="canyon">赤岩峡谷</button>
+        <button type="button" data-map="glacier">冰川群岛</button>
+      </div>
+      <div id="solo-options" class="preferences-pane">
+        <button type="button" data-solo="roam"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24 15 3l4 10 10 4-26 7 9-9 M17 24h10m-6 4h6"/></svg><strong>自由探索</strong><span>快速机动，10 秒内接不同特技，最高 ×5</span></button>
+        <button type="button" data-solo="quiet"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 22h28M6 18a10 10 0 0 1 20 0M2 14h7l7 4 7-4h7M12 27h8"/></svg><strong>纯飞行</strong><span>原版操控，关闭演习机和特技计分</span></button>
+        <button type="button" data-solo="escort"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 28 7v9q-2 9-12 14Q6 25 4 16V7zM8 17l7-4 1-6 1 6 7 4-8-1v6"/></svg><strong>紧急护航</strong><span>护送 40 秒，每 8 秒拦截 1 架</span></button>
+        <button type="button" data-solo="survival"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 4h22M5 28h22M8 4v6l16 12v6M24 4v6L8 22v6M12 9h8l-4 3z"/></svg><strong>极限生存</strong><span>存活 60 秒，击落至少 5 架</span></button>
+        <button type="button" data-solo="duel"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5l8 6 5-8 5 8 8-6-4 14H7zM7 23h18M11 27h10"/></svg><strong>王牌遭遇</strong><span>45 秒内单挑击落王牌</span></button>
+        <button type="button" data-solo="combat"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11V4h7m14 0h7v7M2 21v7h7m14 0h7v-7M6 14l7 1 3-7 3 7 7-1-6 5-4 3-4-3z"/></svg><strong>靶机对抗</strong><span>击碎红标或转向闪避，清队修复</span></button>
+        <button type="button" data-solo="chase"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 26 19 9M14 7l14-4-4 14-4-6zM4 16l4-4M12 28l5-5M22 24l5-5"/></svg><strong>空中追逐</strong><span>45 秒内跟随领机共 12 秒</span></button>
+        <button type="button" data-solo="race"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 25V8l9-5 9 5v17m-13-5V11l4-2 4 2v9M2 29l12-8m16 8-12-8"/></svg><strong>低空竞速</strong><span>45 秒内穿过 8 道门中的 6 道</span></button>
+        <button type="button" data-solo="formation"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 13 4-10 4 10-4-2zm-10 12 5-10 5 10-5-2zm18 0 5-10 5 10-5-2zm-4-10v13"/></svg><strong>编队演习</strong><span>45 秒内保持队形共 15 秒</span></button>
+        <button type="button" data-solo="escape"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20l8-8m-5 2 4 4m11-6 8 8m-7-2 4-4M5 27h6l5-7 5 7h6M16 4v11m-4-7 4-4 4 4"/></svg><strong>极限突围</strong><span>甩开追兵 250 米，共 18 秒</span></button>
+        <button type="button" data-solo="ace"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 4 8 9 1-7 6 2 10-8-5-8 5 2-10-7-6 9-1z"/></svg><strong>王牌挑战</strong><span>55 秒内近距跟随共 16 秒</span></button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="free-flight-picker" class="preferences-dialog" aria-labelledby="free-flight-title">
+    <svg class="briefing-chart" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#chart-traces"/></svg>
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <div class="free-flight-page-heading">
+          <h2 id="free-flight-title">选择机体</h2>
+          <span id="aircraft-picker-mode">自由飞行</span>
+        </div>
+        <button id="free-solo" type="button" aria-haspopup="dialog" aria-controls="solo-picker" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8 12 4l9 4 8-4v20l-8 4-9-4-9 4ZM12 4v20m9-16v20M6 19l4-6 7 4 9-6"/></svg>
+          战斗试验 · 地图 <strong id="free-solo-name">自由探索</strong><span aria-hidden="true">›</span>
+        </button>
+        <form method="dialog"><button class="preferences-return" aria-label="关闭选机"><kbd>ESC</kbd><span>返回</span></button></form>
+      </header>
+      <div class="free-flight-layout">
+        <div class="free-flight-roster">
+          <div class="free-flight-roster-heading">
+            <h3 id="free-flight-roster-title">机型列表</h3>
+            <span id="free-flight-count"></span>
+          </div>
+          <div id="free-flight-aircraft" class="encyclopedia-scroll" role="group" aria-labelledby="free-flight-roster-title"></div>
+        </div>
+        <section class="free-flight-dossier" aria-labelledby="free-flight-aircraft-name">
+          <div class="free-flight-stage">
+            <header class="free-flight-aircraft-heading">
+              <div>
+                <h3 id="free-flight-aircraft-name"></h3>
+                <p id="free-flight-aircraft-type"></p>
+              </div>
+              <div id="picker-livery" class="livery-choice" role="group" aria-label="机体涂装" hidden></div>
+              <span id="free-flight-code" class="free-flight-code" hidden></span>
+            </header>
+            <div class="free-flight-preview">
+              <img id="free-flight-image" width="684" height="360" alt="" hidden>
+              <span id="free-flight-preview-status" role="status"></span>
+            </div>
+            <p id="free-flight-handling"></p>
+            <div id="free-flight-kit" aria-live="polite" hidden>
+              <span>模拟装备</span>
+              <strong><span data-icon="burst"></span><span id="free-kit-primary"></span></strong>
+              <strong><span data-icon="comet"></span><span id="free-kit-special"></span></strong>
+              <span id="free-kit-reason"></span>
+            </div>
+          </div>
+          <footer class="free-flight-data">
+            <div class="free-flight-performance">
+              <h4>性能</h4>
+              <div id="free-flight-stats"></div>
+            </div>
+            <div class="free-flight-actions">
+              <p id="free-flight-access" role="status"></p>
+              <button id="free-flight-start" class="preferences-action" type="button">开始自由飞行</button>
+            </div>
+          </footer>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="encyclopedia-dialog" class="preferences-dialog" aria-labelledby="encyclopedia-title">
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <h2 id="encyclopedia-title">机型百科</h2>
+        <form method="dialog"><button class="preferences-return" aria-label="关闭机型百科"><kbd>ESC</kbd><span>返回</span></button></form>
+      </header>
+      <div class="encyclopedia-layout">
+        <nav id="encyclopedia-index" class="encyclopedia-scroll" aria-label="展机名录"></nav>
+        <article id="encyclopedia-details" class="encyclopedia-scroll" aria-labelledby="encyclopedia-name" tabindex="0">
+          <header class="encyclopedia-heading">
+            <div>
+              <p id="encyclopedia-code"></p>
+              <h3 id="encyclopedia-name"></h3>
+              <p id="encyclopedia-type"></p>
+            </div>
+            <div id="encyclopedia-preview" hidden>
+              <span id="encyclopedia-loading" class="load-card load-card-compact" role="status" hidden>
+                正在载入机体…<span class="load-track" aria-hidden="true"></span>
+              </span>
+              <img id="encyclopedia-image" width="684" height="360" alt="" hidden>
+            </div>
+          </header>
+          <p id="encyclopedia-intro"></p>
+          <dl class="encyclopedia-facts">
+            <div><dt>所属</dt><dd id="encyclopedia-affiliation"></dd></div>
+            <div><dt>展出形式</dt><dd id="encyclopedia-status"></dd></div>
+            <div><dt>游戏内体验</dt><dd id="encyclopedia-playable"></dd></div>
+            <div><dt>手动飞行手感</dt><dd id="encyclopedia-handling"></dd></div>
+            <div id="encyclopedia-moves-row" hidden><dt>推荐演习</dt><dd id="encyclopedia-moves"></dd></div>
+          </dl>
+          <p id="encyclopedia-status-note" hidden></p>
+          <section class="encyclopedia-section">
+            <h4>公开参数</h4>
+            <dl id="encyclopedia-physical" class="encyclopedia-facts" hidden></dl>
+            <p id="encyclopedia-physical-note"></p>
+          </section>
+          <section class="encyclopedia-section">
+            <h4>游戏平衡参数</h4>
+            <div id="encyclopedia-specs"></div>
+          </section>
+          <section class="encyclopedia-section">
+            <h4>资料来源</h4>
+            <ul id="encyclopedia-sources"></ul>
+          </section>
+        </article>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="file-dialog" class="preferences-dialog" aria-labelledby="file-title">
+    <div class="preferences-shell">
+      <header class="preferences-heading">
+        <h2 id="file-title">航线档案</h2>
+        <form method="dialog"><button class="preferences-return" aria-label="关闭航线档案"><kbd>ESC</kbd><span>返回</span></button></form>
+      </header>
+      <div class="preferences-archive">
+        <button type="button" class="preferences-action" id="load-route"><span>载入航线</span><small>本机 JSON</small></button>
+        <button type="button" class="preferences-action" id="save-route"><span>导出航线</span><small>保存 JSON</small></button>
+        <button type="button" class="preferences-action" id="share-route"><span>复制分享链接</span></button>
+        <input type="file" id="route-input" accept=".json,application/json" hidden>
+        <p id="file-notice" class="preferences-feedback" role="status"></p>
+        <p class="preferences-feedback preferences-archive-help">载入或规划航线后即可导出和分享。</p>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="report-dialog" aria-labelledby="report-title">
+    <article id="report-content">
+      <header class="debrief-header">
+        <h2 id="report-title">航展演习报告</h2>
+        <form method="dialog"><button type="submit" class="debrief-close" aria-label="关闭报告">×</button></form>
+      </header>
+      <div class="debrief-result">
+        <div class="debrief-rank">
+          <span>演习评级</span>
+          <strong id="report-grade"></strong>
+        </div>
+        <div class="debrief-summary">
+          <p id="report-stars"></p>
+          <h3 id="report-name"></h3>
+          <dl class="debrief-metrics">
+            <div><dt>飞行得分</dt><dd><span id="debrief-points"></span><small>/ 10000</small></dd></div>
+            <div><dt>航线完成度</dt><dd id="debrief-completion"></dd></div>
+            <div><dt>飞行时间</dt><dd id="debrief-time"></dd></div>
+          </dl>
+        </div>
+      </div>
+      <nav class="debrief-actions" aria-label="演习后续">
+        <button type="button" class="debrief-primary" id="retry" autofocus>再次演习</button>
+        <button type="button" id="touch-replay">回放本局</button>
+        <button type="button" id="report-home">返回主菜单</button>
+      </nav>
+      <div class="debrief-tools score-feedback">
+        <p id="score-status" role="status"></p>
+        <button id="score-retry" type="button" hidden>重试提交成绩</button>
+      </div>
+      <details id="report-details" class="debrief-details">
+        <summary>航迹与完整报告</summary>
+        <p id="report-comment"></p>
+        <figure id="report-plot" aria-label="计划航线与实际轨迹"></figure>
+        <div id="report-data"></div>
+        <nav class="debrief-tools" aria-label="报告与演习选项">
+          <button type="button" id="edit-report-route">修改航线</button>
+          <button type="button" id="change-report-plane">更换飞机</button>
+          <button type="button" id="return-sandbox">返回自由飞行</button>
+          <button type="button" id="capture-report">保存报告截图</button>
+        </nav>
+        <p class="report-note">珠海航展 2026 · 游戏演习记录</p>
+      </details>
+    </article>
+  </dialog>
+  <noscript>请启用 JavaScript 以运行飞行模拟器。</noscript>
+</body>
+</html>
+
+

@@ -1,0 +1,881 @@
+/* Hallmark 审查 · P5 H5 E4 S5 R5 V4 · 保留视野中心，统一信息层级、触控档和荧光绿仪表。 */
+#flight-deck {
+  --hud-ink: var(--color-console-focus);
+  --hud-secondary: var(--color-console-text);
+  --hud-line: color-mix(in srgb,var(--color-console-focus) 62%,transparent);
+  --hud-dark: var(--color-console-deep);
+  --hud-glass: color-mix(in srgb,var(--color-home-curtain) 72%,transparent);
+  --hud-tag: var(--color-home-curtain);
+}
+#pilot-hud {
+  --hud-gutter: clamp(13px,3.25%,58px);
+  --hud-tape-offset: max(104px,18.5%);
+  --hud-tape-width: clamp(128px,12.8%,195px);
+  --hud-tape-height: clamp(130px,28%,268px);
+  --hud-tape-center: 44%;
+  --hud-tape-right: calc(var(--hud-tape-offset) - var(--hud-tape-width) * .5);
+  --hud-label-font: clamp(.62rem,.85vw,.76rem);
+  --hud-tick-font: clamp(.68rem,1vw,.93rem);
+  --hud-primary-font: clamp(1.48rem,2.46vw,2.42rem);
+  --hud-scope-width: clamp(110px,12.2vw,178px);
+  --hud-scope-bottom: calc(var(--edge) + var(--play-bottom,0px) + 41px);
+  --hud-guide-width: clamp(106px,9.48vw,154px);
+  --hud-guide-right: clamp(8px,1.2%,20px);
+  color: var(--hud-ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 3px var(--hud-dark), 0 0 2px var(--hud-dark);
+}
+#flight-deck[data-view="cockpit"] #pilot-hud {
+  --hud-tape-offset: max(104px,20%);
+  --hud-tape-center: 35%;
+}
+#pilot-hud :is(.hud-sortie,.hud-navigation,.hud-compass) {
+  position: absolute;
+  color: inherit;
+  font: 500 var(--hud-label-font) var(--font-mono);
+}
+#pilot-hud .hud-sortie {
+  inset: calc(var(--edge) + var(--play-top,0px)) auto auto calc(var(--hud-gutter) + var(--play-left,0px));
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  gap: 3px 10px;
+  max-width: 26%;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--hud-line);
+}
+#pilot-hud .hud-sortie > :first-child,
+#pilot-hud #osd-flight-state { grid-column: 1 / -1; }
+#pilot-hud .hud-sortie #osd-sortie-mode { font-weight: 600; }
+#pilot-hud .sortie-title { display: flex; gap: .42em; align-items: center; white-space: nowrap; }
+#pilot-hud .sortie-title [data-icon] { display: none; }
+#pilot-hud .sortie-title svg { width: 1.55em; height: 1.55em; stroke-width: 1.8; }
+#flight-deck:not(.combat-active) .sortie-title [data-icon="plane"] { display: block; transform: rotate(35deg); }
+#flight-deck.combat-active:not(.alien-active) .sortie-title [data-icon="scope"] { display: block; }
+#flight-deck.alien-active .sortie-title [data-icon="saucer"] { display: block; color: #ffda86; }
+#pilot-hud .hud-sortie small { color: var(--hud-secondary); font: inherit; }
+#pilot-hud .hud-sortie #osd-time { justify-self: start; color: var(--hud-ink); }
+/* 有 HUD 时由飞行状态行显示暂停提示，避免两处文字叠在一起。 */
+#flight-deck[data-phase="paused"]:has(#pilot-hud:not([hidden])) .flight-phase-label { clip-path: inset(50%); }
+#pilot-hud .hud-navigation {
+  inset: calc(71px + var(--play-top,0px)) auto auto 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  max-width: 46%;
+  padding: 2px 6px 3px;
+  border-block-end: 1px solid var(--hud-line);
+  background: linear-gradient(90deg,transparent,var(--hud-glass) 18% 82%,transparent);
+  white-space: nowrap;
+}
+#pilot-hud .hud-navigation :is(small,output) { color: inherit; font: inherit; }
+#pilot-hud .hud-navigation small { color: var(--hud-secondary); }
+/* 抬头显示里的即时指令条：座舱和第三人称共用，直接写在 HUD 上而不是角落浮窗。 */
+#pilot-hud .hud-alert {
+  position: absolute;
+  z-index: 4;
+  inset: calc(99px + var(--play-top,0px)) auto auto 50%;
+  transform: translateX(-50%);
+  max-width: min(62%,36rem);
+  padding: 4px 22px 5px;
+  color: var(--color-warn);
+  font: 700 clamp(.8rem,1.1vw,1rem)/1.35 var(--font-mono);
+  letter-spacing: .12em;
+  text-align: center;
+  white-space: nowrap;
+  border-block: 1px solid color-mix(in srgb,var(--color-warn) 50%,transparent);
+  border-inline-start: 2px solid var(--color-warn);
+  background: rgba(8, 26, 27, .94);
+  text-shadow: 0 1px 4px var(--color-shade);
+}
+#pilot-hud .hud-alert[hidden] { display: none; }
+#pilot-hud .hud-alert::before { content: "▸"; margin-inline-end: .5em; opacity: .75; }
+/* 指令里的按键单独做成键帽，一眼能看出要按哪个键。 */
+#pilot-hud .hud-alert kbd {
+  display: inline-block;
+  margin-inline: 3px;
+  padding: 1px 8px 2px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: color-mix(in srgb,var(--color-warn) 16%,var(--color-home-mist));
+  font: inherit;
+  letter-spacing: .08em;
+}
+#pilot-hud .hud-alert.is-attention { animation: hud-alert-pulse 1.6s ease-in-out infinite; }
+@keyframes hud-alert-pulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+/* HUD 已经在显示指令时，隐藏原来右上角的浮窗，避免同一句提示出现两次。 */
+#flight-deck:has(#pilot-hud:not([hidden])) #viewport #flight-alert { display: none; }
+#pilot-hud .hud-navigation #osd-nav-gate { font-weight: 600; }
+#pilot-hud .hud-navigation[data-outside="true"] { color: var(--color-warn); }
+#pilot-hud .hud-cockpit-only { display: none; }
+#flight-deck[data-view="cockpit"] #pilot-hud .hud-cockpit-only:not([hidden]) { display: block; }
+#pilot-hud #osd-nav-eta {
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--hud-line);
+  color: var(--hud-secondary);
+}
+#pilot-hud :is(.hud-cockpit-status,.hud-cockpit-airdata) {
+  position: absolute;
+  color: var(--hud-ink);
+  font: 500 var(--hud-label-font)/1.35 var(--font-mono);
+}
+#pilot-hud .hud-cockpit-status {
+  inset: calc(var(--edge) + var(--play-top,0px)) calc(var(--hud-gutter) + var(--play-right,0px)) auto auto;
+  width: max(78px,6.8vw);
+  padding-inline-end: 7px;
+  border-inline-end: 1px solid var(--hud-line);
+}
+#pilot-hud .hud-cockpit-airdata { inset: calc(100% + 27px) 34% auto 0; }
+#pilot-hud :is(.hud-cockpit-status,.hud-cockpit-airdata) > div:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+}
+#pilot-hud :is(.hud-cockpit-status,.hud-cockpit-airdata) small { color: var(--hud-secondary); font: inherit; }
+#flight-deck #pilot-hud .hud-tape .hud-cockpit-airdata output {
+  font: 500 var(--hud-label-font)/1.35 var(--font-mono);
+  letter-spacing: 0;
+}
+#pilot-hud #osd-cockpit-gear[data-transit="true"] { color: var(--color-warn); }
+#pilot-hud .hud-rotation-mark {
+  position: absolute;
+  top: var(--hud-rotation-position);
+  left: 60%;
+  z-index: 2;
+  width: 0;
+  border: 4px solid transparent;
+  border-left-color: var(--color-warn);
+  transform: translateY(-50%);
+}
+
+#flight-deck #pilot-hud .hud-compass {
+  inset: calc(14px + var(--play-top,0px)) auto auto 50%;
+  width: min(40%,465px);
+  display: grid;
+  grid-template-rows: 26px 24px;
+  gap: 1px;
+}
+#pilot-hud .hud-heading-reading { display: flex; align-items: center; position: relative; }
+#pilot-hud .hud-heading-reading small {
+  position: absolute;
+  right: calc(100% + 6px);
+  color: inherit;
+  font: 600 var(--hud-label-font)/1 var(--font-mono);
+}
+#pilot-hud .hud-heading-reading output {
+  align-self: start;
+  min-width: 4.8ch;
+  padding: 1px 5px 2px;
+  color: inherit;
+  border: 1px solid currentColor;
+  background: #021f1780;
+  text-align: center;
+  font: 600 clamp(1rem,1.58vw,1.44rem)/1 var(--font-mono);
+  letter-spacing: .045em;
+}
+#pilot-hud .hud-heading-band {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hud-line);
+  mask-image: linear-gradient(90deg,transparent,currentColor 12% 88%,transparent);
+}
+#pilot-hud .hud-heading-band span {
+  position: absolute;
+  bottom: 1px;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  font: 600 var(--hud-tick-font)/1 var(--font-mono);
+}
+/* 地球导航与返航在同一操作位，给双杆、弹药和准星留出空间。 */
+#flight-deck #space-return {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--edge) + var(--play-left,0px));
+  bottom: calc(9px + var(--play-bottom,0px));
+  height: 48px;
+  padding: 0 12px 0 5px;
+  gap: 6px;
+  color: var(--hud-ink);
+  background: linear-gradient(110deg,#061c21ee,#0b2828d9);
+  border: 1px solid #83ebba80;
+  clip-path: polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px);
+  touch-action: manipulation;
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  #flight-deck[data-device="desktop"] #space-return { bottom: calc(var(--flight-hud-bottom,68px) + var(--play-bottom,0px)); }
+}
+#space-return svg { width: 37px; height: 37px; color: #a6edff; }
+#space-return #earth-pointer { color: var(--hud-ink); }
+#space-return span { display: grid; gap: 2px; text-align: left; }
+#space-return small { color: #bfe5e9; font: 550 11px/1.2 var(--font-body); }
+#space-return strong { font: 750 14px/1.2 var(--font-body); letter-spacing: .08em; }
+#flight-deck #space-return:is(:focus-visible,:hover,[aria-pressed="true"]) { border-color: currentColor; background: #0c3e30f2; }
+#flight-deck[data-device="mobile"] #space-return {
+  bottom: calc(6px + var(--play-bottom,0px));
+  height: 44px;
+  padding-inline: 4px 7px;
+  gap: 3px;
+}
+#flight-deck[data-device="mobile"] #space-return kbd { display: none; }
+#flight-deck[data-device="mobile"] #space-return strong { font-size: 13px; }
+@media (orientation: landscape) and (max-height: 340px), (orientation: portrait) and (max-width: 340px) {
+  #flight-deck[data-device="mobile"] #space-return {
+    bottom: calc(2px + var(--play-bottom,0px));
+    left: calc(32% + var(--play-left,0px));
+    min-width: 0;
+    padding-inline: 3px;
+  }
+  #flight-deck[data-device="mobile"] #space-return svg { width: 26px; }
+}
+
+#pilot-hud .hud-heading-band span:empty::after { height: 3px; opacity: .8; }
+#pilot-hud .hud-heading-band span::after {
+  content: "";
+  display: block;
+  height: 5px;
+  width: 1px;
+  margin: 2px auto 0;
+  background: currentColor;
+}
+#pilot-hud .hud-heading-band::after {
+  content: "";
+  position: absolute;
+  inset: auto auto 0 calc(50% - 4px);
+  border-inline: 4px solid transparent;
+  border-bottom: 5px solid currentColor;
+}
+
+#flight-deck #pilot-hud .hud-tape {
+  position: absolute;
+  top: var(--hud-tape-center);
+  display: block;
+  width: var(--hud-tape-width);
+  height: var(--hud-tape-height);
+  transform: translateY(-50%);
+}
+#flight-deck #pilot-hud .hud-tape-speed {
+  left: calc(var(--hud-tape-offset) - var(--hud-tape-width) * .5 + var(--play-left,0px));
+}
+#flight-deck #pilot-hud .hud-tape-alt {
+  left: auto;
+  right: calc(var(--hud-tape-right) + var(--play-right,0px));
+}
+#pilot-hud .hud-scale {
+  position: absolute;
+  inset-block: 0;
+  width: 40%;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent,currentColor 15% 85%,transparent);
+}
+#pilot-hud .hud-tape-speed .hud-scale { right: 0; border-left: 1px solid var(--hud-line); }
+#pilot-hud .hud-tape-alt .hud-scale { left: 0; border-right: 1px solid var(--hud-line); }
+#pilot-hud .hud-scale span {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transform: translateY(-50%);
+  color: inherit;
+  font: 500 var(--hud-tick-font)/1 var(--font-mono);
+}
+#pilot-hud .hud-scale span::before {
+  content: "";
+  flex: 0 0 9px;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 1px 1px var(--hud-dark);
+}
+#pilot-hud .hud-scale span[data-major="false"] { font-size: 0; }
+#pilot-hud .hud-scale span[data-major="false"]::before { flex-basis: 3px; opacity: .64; }
+#pilot-hud .hud-tape-alt .hud-scale span { flex-direction: row-reverse; }
+#pilot-hud .hud-scale:is([data-trend="up"],[data-trend="down"])::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 2px;
+  height: max(3px,var(--hud-trend-length));
+  background: currentColor;
+}
+#pilot-hud .hud-tape-speed .hud-scale::before { left: 0; }
+#pilot-hud .hud-tape-alt .hud-scale::before { right: 0; }
+#pilot-hud .hud-scale[data-trend="up"]::before { bottom: 50%; }
+#pilot-hud .hud-scale[data-trend="down"]::before { top: 50%; }
+#pilot-hud #osd-speed-scale[data-limit="true"]::after {
+  content: "";
+  position: absolute;
+  top: var(--hud-limit-position);
+  inset-inline: 0;
+  border-top: 2px dashed var(--color-danger);
+}
+
+#pilot-hud .hud-tape-reading {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  width: 60%;
+  padding: 3px 5px 4px;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-content: center;
+  gap: 0;
+  border: 1.5px solid currentColor;
+  background: #021f1761;
+  box-shadow: 0 0 2px #03190e, inset 0 0 2px #03190e;
+}
+#pilot-hud .hud-tape-speed .hud-tape-reading {
+  left: 0;
+  text-align: right;
+}
+#pilot-hud .hud-tape-alt .hud-tape-reading {
+  right: 0;
+  text-align: left;
+}
+#pilot-hud .hud-tape-reading::after {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(50% - 5px);
+  border: 5px solid transparent;
+  border-left: 7px solid currentColor;
+}
+#pilot-hud .hud-tape-speed .hud-tape-reading::after { right: -12px; }
+#pilot-hud .hud-tape-alt .hud-tape-reading::after { left: -12px; transform: rotate(180deg); }
+#pilot-hud .hud-tape .hud-tape-reading small {
+  display: flex;
+  justify-content: space-between;
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#pilot-hud .hud-tape-reading small span { opacity: .88; font-weight: 500; }
+#pilot-hud .hud-tape small {
+  color: var(--hud-secondary);
+  font: 550 var(--hud-label-font) var(--font-mono);
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+#flight-deck #pilot-hud .hud-tape output {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 600 var(--hud-primary-font)/1 var(--font-mono);
+  letter-spacing: -.035em;
+  text-shadow: 0 1px 3px var(--hud-dark),0 0 2px var(--hud-dark);
+}
+#flight-deck #pilot-hud .hud-tape .hud-ground {
+  position: absolute;
+  right: 0;
+  bottom: calc(50% + var(--hud-primary-font) * .7 + var(--hud-label-font));
+  width: 60%;
+  font: 600 var(--hud-label-font)/1.2 var(--font-mono);
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+#flight-deck #pilot-hud .hud-tape .hud-ground[hidden] { display: none; }
+#flight-deck #pilot-hud .hud-tape output[data-warning="true"] { color: var(--color-danger); }
+#flight-deck #pilot-hud .hud-tape #osd-alt.long-value { font-size: calc(var(--hud-primary-font) * .83); }
+#flight-deck #pilot-hud .hud-tape .hud-trend {
+  position: absolute;
+  inset: calc(50% + var(--hud-primary-font) * .65 + var(--hud-label-font)) auto auto 0;
+  width: 60%;
+  padding-inline: 4px;
+  text-align: right;
+  white-space: nowrap;
+  font: 500 var(--hud-label-font) var(--font-mono);
+  letter-spacing: 0;
+  opacity: .9;
+}
+#flight-deck #pilot-hud .hud-tape-alt .hud-trend { left: auto; right: 0; text-align: left; }
+#flight-deck #pilot-hud .hud-trend[data-direction="level"] { color: var(--hud-secondary); }
+#flight-deck #pilot-hud .hud-tape .hud-power output { font: 600 var(--hud-label-font)/1 var(--font-mono); letter-spacing: 0; }
+
+#pilot-hud .hud-power { position: absolute; inset: calc(100% + 3px) 40% auto 0; }
+#pilot-hud .hud-power > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+#pilot-hud .hud-power[data-power="afterburner"],
+#pilot-hud .hud-power[data-power="afterburner"] small { color: var(--color-orange); }
+#pilot-hud .hud-power-rail { position: relative; height: 3px; margin-top: 3px; border-bottom: 1px solid var(--hud-line); }
+#pilot-hud .hud-power-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--hud-power-fill,0%);
+  background: currentColor;
+}
+#pilot-hud .hud-power-rail::after {
+  content: "";
+  position: absolute;
+  left: 84.75%;
+  inset-block: 0;
+  border-left: 1px solid var(--hud-dark);
+}
+
+#flight-deck #pilot-hud .hud-ladder {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  display: block;
+  width: min(47%,1120px);
+  max-height: 47%;
+  color: inherit;
+  opacity: 1;
+  filter: drop-shadow(0 1px 1px #001a11) drop-shadow(0 0 1px #082c1b);
+}
+/* 水滴通场时降低中央刻度的亮度，保留两侧飞行数据与返航提示。 */
+#flight-deck.droplet-pass #pilot-hud .hud-ladder,
+#flight-deck.droplet-pass #hud-flight-path { opacity: .12; }
+#flight-deck[data-view="cockpit"] #pilot-hud .hud-ladder {
+  left: var(--boresight-x,50%);
+  top: var(--boresight-y,43%);
+  width: min(40%,840px);
+  max-height: 39%;
+}
+/* 俯仰梯线在机背上方淡出，准星与数字保持清晰，侧读数不随地平线旋转。 */
+#pilot-hud .ladder-marks { opacity: .97; }
+#pilot-hud .hud-ladder path { stroke-width: 1.35; stroke-linejoin: miter; }
+#pilot-hud .hud-ladder text {
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #041c18c9;
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  text-shadow: none;
+}
+#pilot-hud .hud-ladder .boresight, #pilot-hud .hud-ladder .hud-sight-cross { stroke-width: 2.1; }
+#pilot-hud .hud-ladder .hud-horizon { stroke-width: 1.8; }
+#pilot-hud .hud-ladder #osd-bank-pointer { fill: currentColor; }
+#pilot-hud .hud-ladder #hud-boost-bars { fill: currentColor; stroke: none; }
+#flight-deck[data-view="cockpit"][data-flight-path="visible"] .hud-sight-cross { display: none; }
+.hud-boost-lit { color: var(--color-orange); }
+#pilot-hud .hud-pitch-negative { stroke-dasharray: 5 2.8; }
+#pilot-hud .hud-bank-scale > path:first-child { stroke-width: .9; opacity: .7; }
+#pilot-hud .hud-bank-scale text { font-size: 9px; }
+#pilot-hud .hud-attitude-values text { font-size: 9px; letter-spacing: 1px; }
+#pilot-hud .hud-attitude-values text[id] { font-size: 14px; letter-spacing: 0; }
+#hud-flight-path {
+  position: absolute;
+  left: var(--flight-path-x,50%);
+  top: var(--flight-path-y,50%);
+  width: clamp(28px,3.3%,76px);
+  transform: translate(-50%,-57%);
+  visibility: hidden;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  filter: drop-shadow(0 1px 1.5px #001a11);
+}
+#flight-deck[data-flight-path="visible"] #hud-flight-path { visibility: visible; }
+
+#flight-deck #pilot-hud .hud-vitals {
+  top: calc(var(--hud-tape-center) + var(--hud-tape-height) * .5 + 3px);
+  right: calc(var(--hud-tape-right) + var(--play-right,0px));
+  bottom: auto;
+  width: max(5.6rem,calc(var(--hud-tape-width) * .60));
+  display: grid;
+  gap: 2px;
+}
+#pilot-hud .hud-vitals :is(small,output) { font: 500 var(--hud-label-font)/1.15 var(--font-mono); letter-spacing: 0; white-space: nowrap; }
+#pilot-hud .hud-vitals small { color: var(--hud-secondary); }
+#pilot-hud .hud-vitals output[data-warning="true"] { color: var(--color-warn); }
+#pilot-hud .hud-vitals progress { margin-top: 1px; height: 2px; }
+.g-readings {
+  display: grid;
+  gap: 4px;
+  margin-block-start: var(--space-sm);
+  padding-block-start: var(--space-xs);
+  border-block-start: 1px solid var(--color-console-line);
+}
+.g-readings output { margin-inline-start: auto; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+#flight-deck #pilot-hud .hud-scope {
+  inset: auto calc(var(--hud-gutter) + var(--play-right,0px)) var(--hud-scope-bottom) auto;
+  width: var(--hud-scope-width);
+  display: grid;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--hud-line);
+  background: radial-gradient(ellipse at 60% 75%,transparent,var(--hud-glass));
+}
+#flight-deck #pilot-hud .hud-scope svg {
+  width: 100%;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#pilot-hud .hud-scope small { color: var(--hud-secondary); font: 500 var(--hud-label-font) var(--font-mono); letter-spacing: .05em; }
+#pilot-hud .scope-grid { stroke: var(--hud-ink); opacity: .38; }
+#pilot-hud #osd-route { stroke: currentColor; stroke-width: 1.25; }
+#pilot-hud #osd-player { fill: currentColor; }
+#pilot-hud #osd-gate { stroke: var(--color-warn); }
+
+/* 右侧键位与高度仪保持间距，下沿留出航线示意图的空间。 */
+#pilot-hud .hud-control-guide {
+  --hud-guide-bottom: calc(var(--hud-scope-bottom) + var(--hud-scope-width) * 101 / 146 + 28px);
+  --hud-guide-room: 288px;
+  position: absolute;
+  inset-block-start: max(calc(var(--edge) + var(--play-top,0px) + 51px),min(25%,calc(100% - var(--hud-guide-bottom) - var(--hud-guide-room))));
+  inset-block-end: var(--hud-guide-bottom);
+  inset-inline-end: calc(var(--hud-guide-right) + var(--play-right,0px));
+  width: var(--hud-guide-width);
+  display: none;
+  align-content: safe center;
+  pointer-events: none;
+  font: 500 clamp(.64rem,.85vw,.79rem)/1.15 var(--font-mono);
+}
+#pilot-hud .hud-control-guide h2 {
+  padding: 5px 7px;
+  border-inline-start: 3px solid var(--hud-ink);
+  background: linear-gradient(110deg,var(--hud-glass) 76%,transparent 77%);
+  font: 650 1em/1.2 var(--font-mono);
+  font-style: italic;
+  letter-spacing: .12em;
+}
+#pilot-hud .hud-control-guide dl {
+  margin: 0;
+  background: linear-gradient(90deg,#081d21ad,#081d2180 90%,transparent);
+}
+#pilot-hud .hud-control-guide dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+#pilot-hud .hud-control-guide dt { display: flex; gap: 3px; }
+#pilot-hud .hud-control-guide dd { margin: 0; color: var(--hud-secondary); }
+#pilot-hud .hud-control-guide kbd {
+  min-width: 1.4em;
+  padding: 1px 3px;
+  border: 0;
+  border-bottom: 1px solid var(--hud-line);
+  background: #0a2a2496;
+  font: inherit;
+  text-align: center;
+}
+@media (min-width: 780px) and (min-height: 540px) {
+  #flight-deck:has(#flight-panel[hidden]) #pilot-hud .hud-control-guide:not([hidden]) { display: grid; }
+  #flight-deck:has(#flight-panel[hidden]) #pilot-hud:has(.hud-control-guide:not([hidden])) {
+    --hud-tape-right: max(calc(var(--hud-tape-offset) - var(--hud-tape-width) * .5),calc(var(--hud-guide-width) + var(--hud-guide-right) + 12px));
+  }
+}
+@media (max-height: 680px) {
+  #pilot-hud .hud-control-guide { --hud-guide-room: 198px; font-size: .64rem; }
+  #pilot-hud .hud-control-guide h2 { padding-block: 3px; }
+  #pilot-hud .hud-control-guide dl > div { padding-block: 1px; }
+  #pilot-hud .hud-control-guide kbd { padding-block: 0; }
+  #pilot-hud .hud-control-guide .hud-control-extra { display: none; }
+}
+@media (max-height: 575px) {
+  #pilot-hud .hud-control-guide { --hud-guide-room: 164px; }
+  #pilot-hud .hud-control-guide dl > div { padding-block: 0; }
+}
+
+#gate-pass-sweep {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  inset: 3% 6%;
+  border: 3px solid transparent;
+  border-inline-color: var(--hud-ink);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 6px var(--hud-ink));
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #flight-deck:is([data-view="cockpit"],[data-view="follow"]):is([data-phase="flying"],[data-phase="ending"]) #gate-pass-sweep { display: block; }
+}
+
+/* 撞地后沿用飞行平显的字色和刻线，保留最后一帧作为断联背景。 */
+#signal-loss:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  touch-action: none;
+  background: repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 4px),
+    radial-gradient(ellipse,rgba(3,13,20,.22),rgba(2,9,14,.84));
+}
+#signal-loss:not([hidden]) ~ #deck-controls,
+#signal-loss:not([hidden]) ~ #viewport .flight-alert { visibility: hidden; }
+#signal-loss[data-transit] { background: transparent; }
+#signal-loss[data-transit] > * { display: none; }
+#signal-loss:not([hidden]):not([data-transit]) ~ #viewport #world { filter: grayscale(.92) contrast(1.1) brightness(.72); }
+#signal-loss canvas { position: absolute; width: 125%; height: 125%; opacity: .11; image-rendering: pixelated; }
+#signal-loss > div {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 2px 13px;
+  padding: 10px 18px;
+  background: var(--color-home-curtain);
+  border-inline: 2px solid var(--color-warn);
+}
+#signal-loss svg { grid-row: span 2; width: 28px; fill: none; stroke: var(--color-warn); stroke-width: 2; }
+#signal-loss strong { color: var(--hud-secondary); font: 600 1.1rem/1.4 var(--font-body); letter-spacing: .17em; }
+#signal-loss span { color: var(--color-warn); font: 500 .65rem/1.4 var(--font-mono); letter-spacing: .15em; }
+@media (prefers-reduced-motion: no-preference) {
+  #signal-loss:not([hidden]):not([data-transit]) ~ #viewport #world { animation: signal-slip .32s steps(1) both; }
+  #signal-loss canvas { animation: signal-static .26s steps(4) 4, signal-fade 1.6s both; }
+  #signal-loss > div { animation: signal-caption .18s .24s both; }
+  @keyframes signal-slip {
+    0% { transform: scale(1.04) translateX(-1.7%); }
+    28% { transform: scale(1.04) translateX(1%); }
+    57% { transform: scale(1.01) translateX(-.4%); }
+    84%,100% { transform: none; }
+  }
+  @keyframes signal-static {
+    0% { transform: translate(-8%,-4%); }
+    50% { transform: translate(8%,8%); }
+    100% { transform: translate(-2%,-8%); }
+  }
+  @keyframes signal-fade {
+    0% { opacity: .62; }
+    24% { opacity: .2; }
+    56%,100% { opacity: .09; }
+  }
+  @keyframes signal-caption { from { opacity: 0; } to { opacity: 1; } }
+}
+
+#gate-feedback {
+  position: absolute;
+  z-index: 2;
+  inset: calc(69px + var(--play-top,0px)) auto auto 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  padding: 4px 12px;
+  border-inline-start: 2px solid currentColor;
+  background: var(--hud-dark);
+  color: var(--hud-ink);
+  font: 650 clamp(.73rem,.9vw,.9rem)/1.25 var(--font-mono);
+  text-shadow: 0 1px 3px var(--hud-dark);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#gate-feedback::before { content: '✓'; }
+#gate-feedback[data-result="miss"] { color: var(--color-warn); }
+#gate-feedback[data-result="miss"]::before { content: '×'; }
+#flight-deck:has(#gate-feedback:not([hidden])) #pilot-hud .hud-navigation { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  #gate-feedback:not([hidden]) { animation: gate-feedback-appear 180ms var(--ease-out) both; }
+  @keyframes gate-feedback-appear { from { opacity: .5; } to { opacity: 1; } }
+}
+
+#flight-deck #gate-guide {
+  color: var(--hud-ink);
+  filter: drop-shadow(0 1px 2px var(--color-desk-black));
+}
+#flight-deck #gate-guide[data-near="true"] { color: var(--hud-secondary); }
+#flight-deck #gate-guide[data-outside="true"] { color: var(--color-warn); }
+#gate-guide .gate-guide-ticks { stroke-width: 1.9; opacity: .96; }
+#gate-guide .gate-guide-axis { stroke-width: 1.3; opacity: .72; }
+#gate-guide .gate-guide-tag {
+  padding: 3px 7px;
+  gap: 5px;
+  border: 0;
+  border-inline-start: 1px solid currentColor;
+  background: var(--hud-tag);
+  color: inherit;
+  letter-spacing: .025em;
+  font-size: clamp(.66rem,.9vw,.82rem);
+}
+#gate-guide .gate-guide-tag strong { color: inherit; font-size: 1.05em; letter-spacing: 0; }
+
+#flight-deck .manual-readout > div {
+  min-width: 0;
+  padding: 2px var(--space-sm);
+  border: 0;
+  border-inline-end: 1px solid var(--color-console-line);
+  background: transparent;
+  text-align: left;
+  text-shadow: 0 1px 3px var(--color-desk-black);
+}
+#flight-deck .manual-readout > div:last-child { border: 0; }
+#flight-deck #pilot-hud:not([hidden]) ~ .manual-readout {
+  inset: auto calc(clamp(13px,3.25%,58px) + var(--play-right,0px)) calc(var(--edge) + var(--play-bottom,0px)) auto;
+  transform: none;
+  visibility: visible;
+}
+#pilot-hud:not([hidden]) ~ .manual-readout > div:last-child { display: none; }
+#pilot-hud:not([hidden]) ~ .manual-readout span { color: var(--hud-secondary); }
+#pilot-hud:not([hidden]) ~ .manual-readout strong { color: var(--hud-ink); font-weight: 600; }
+
+#flight-deck:has(#pilot-hud:not([hidden])) .airspace-status { display: none; }
+#flight-deck:has(#pilot-hud:not([hidden])) #viewport #flight-alert {
+  inset: calc(67px + var(--play-top,0px)) calc(var(--deck-gutter,16px) + var(--header-clear-right,0px)) auto auto;
+  max-width: min(31%,21rem);
+  transform: none;
+  z-index: 3;
+  border: 0;
+  border-inline-end: 2px solid currentColor;
+  background: linear-gradient(90deg,transparent,var(--color-console-deep));
+}
+.flight-hud-option {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-sm);
+  gap: var(--space-xs);
+  min-height: 36px;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.flight-hud-option input { margin: 0; accent-color: var(--color-console-focus); }
+
+/* 触控布局保留两侧标尺与航向，路线移到右手快捷键上方。 */
+#flight-deck[data-device="mobile"] #pilot-hud {
+  --hud-tape-offset: clamp(66px,15%,200px);
+  --hud-tape-width: clamp(91px,13.5%,142px);
+  --hud-tape-height: clamp(78px,20%,147px);
+  --hud-tape-center: 36%;
+  --hud-label-font: .61rem;
+  --hud-tick-font: .64rem;
+  --hud-primary-font: clamp(1.15rem,3.4vh,1.72rem);
+  --hud-scope-width: clamp(70px,10.5%,102px);
+  --hud-scope-bottom: calc(var(--play-bottom,0px) + clamp(132px,35%,248px));
+  --hud-touch-radar-right: calc(8px + var(--play-right,0px));
+}
+#flight-deck[data-device="mobile"][data-touch-mode="coordinated"] #pilot-hud {
+  --hud-touch-radar-right: calc(clamp(116px,15.5%,149px) + var(--play-right,0px));
+}
+#flight-deck[data-device="mobile"] #pilot-hud .hud-compass {
+  inset-block-start: calc(5px + var(--play-top,0px));
+  width: min(35%,286px);
+  grid-template-rows: 20px 17px;
+}
+#flight-deck[data-device="mobile"] #pilot-hud .hud-heading-band span::after { height: 3px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-heading-band span:empty::after { height: 2px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-heading-reading output { font-size: 1rem; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-tape-reading { padding: 2px 3px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-scale span { gap: 2px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-scale span[data-major="true"]::before { flex-basis: 6px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-bank-scale text { font-size: 12px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-navigation,
+#flight-deck[data-device="mobile"] #gate-feedback { inset-block-start: calc(45px + var(--play-top,0px)); }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-sortie { inset-block-start: calc(10px + var(--play-top,0px)); }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-cockpit-status { inset-block-start: calc(10px + var(--play-top,0px)); }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-ladder { width: 53%; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-ladder text { stroke-width: 2.8px; }
+#flight-deck[data-device="mobile"] #pilot-hud .ladder-marks text { font-size: 13.5px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-attitude-values text { font-size: 12px; letter-spacing: .5px; }
+#flight-deck[data-device="mobile"] #pilot-hud .hud-attitude-values text[id] { font-size: 16px; }
+/* 小屏双杆的视角键靠近右翼，读数上移，保持原有操作位置。 */
+@media (orientation: landscape) and (max-width: 740px), (orientation: portrait) and (max-height: 740px) {
+  #flight-deck[data-touch-mode="advanced"] #pilot-hud .hud-attitude-values {
+    transform: translateY(-60px) scaleX(.9);
+    transform-origin: 215px 124px;
+  }
+}
+@media (orientation: landscape) and (max-width: 580px), (orientation: portrait) and (max-height: 580px) {
+  #flight-deck[data-touch-mode="advanced"] #pilot-hud .hud-sight-wings {
+    transform: scaleX(.88);
+    transform-origin: 215px 124px;
+  }
+}
+#flight-deck[data-device="mobile"] #pilot-hud .hud-scope { inset-inline-end: var(--hud-touch-radar-right); }
+#flight-deck[data-device="mobile"] #pilot-hud:not([hidden]) ~ .manual-readout {
+  inset: auto calc(8px + var(--play-right,0px)) calc(var(--play-bottom,0px) + clamp(98px,27%,198px)) auto;
+}
+#flight-deck[data-device="mobile"][data-touch-mode="coordinated"] #pilot-hud:not([hidden]) ~ .manual-readout {
+  inset-inline-end: calc(clamp(116px,15.5%,149px) + var(--play-right,0px));
+}
+#flight-deck[data-device="mobile"][data-touch-mode="advanced"] #pilot-hud {
+  --hud-scope-bottom: calc(var(--play-bottom,0px) + clamp(165px,42%,263px));
+}
+#flight-deck[data-device="mobile"][data-touch-mode="advanced"] #pilot-hud:not([hidden]) ~ .manual-readout {
+  inset-block-end: calc(var(--play-bottom,0px) + clamp(134px,35%,225px));
+}
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud {
+  --hud-tape-width: clamp(88px,13.5%,116px);
+  --hud-tape-height: clamp(69px,22%,106px);
+  --hud-tape-center: 33%;
+  --hud-gutter: 12px;
+}
+/* 短屏把合成载荷放在高度读数下方，避开右侧摇杆。 */
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-scope,
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-trend,
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-vitals > :not(.hud-load-total),
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud:not([hidden]) ~ .manual-readout { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-vitals {
+  top: calc(var(--hud-tape-center) + 22px);
+  right: calc(max(8px,var(--hud-tape-right) - 12px) + var(--play-right,0px));
+  width: auto;
+  padding: 2px 5px;
+  border-inline-start: 1px solid var(--hud-line);
+  background: var(--hud-tag);
+}
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-ground {
+  bottom: auto;
+  top: calc(50% + 22px);
+  font-size: .62rem;
+}
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud.has-clearance .hud-vitals {
+  top: calc(var(--hud-tape-center) + 35px);
+}
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-load-total small { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"] #osd-g { font-size: .76rem; }
+#flight-deck[data-device="mobile"][data-short="true"]:has(#flight-replay:not([hidden])) #pilot-hud .hud-sortie { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-tape small { font-size: .52rem; }
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-power { inset-block-start: calc(100% - 7px); }
+#flight-deck[data-device="mobile"][data-short="true"] #pilot-hud .hud-cockpit-airdata { inset-block-start: calc(100% + 15px); }
+#flight-deck[data-device="mobile"][data-short="true"][data-view="cockpit"] #pilot-hud #osd-nav-eta { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"]:has(#pilot-hud:not([hidden])) #viewport #flight-alert {
+  inset-block-start: calc(48px + var(--play-top,0px));
+  max-width: min(25%,12rem);
+  padding: 3px 5px;
+  font-size: .68rem;
+}
+
+@media (max-width: 740px) {
+  #pilot-hud .hud-alert {
+    /* 手机上用左右内缩定宽，避免 shrink-to-fit 把文字挤成一列。 */
+    inset: calc(96px + var(--play-top,0px)) 7% auto 7%;
+    transform: none;
+    max-width: none;
+    padding: 4px 12px 5px;
+    font-size: .72rem;
+    letter-spacing: .06em;
+    white-space: normal;
+  }
+  #flight-deck:not([data-device="mobile"]) #pilot-hud {
+    --hud-primary-font: clamp(1rem,3vw,1.38rem);
+    --hud-tape-offset: clamp(62px,15%,112px);
+    --hud-tape-width: clamp(87px,14%,115px);
+    --hud-tape-height: clamp(104px,23%,156px);
+    --hud-scope-width: clamp(76px,14vw,103px);
+  }
+  #flight-deck:not([data-device="mobile"]) #pilot-hud .hud-compass { width: min(45%,322px); }
+  #flight-deck:not([data-device="mobile"]) #pilot-hud .hud-sortie { font-size: .58rem; }
+  #flight-deck:not([data-device="mobile"]) #pilot-hud .hud-ladder { width: 53%; }
+  #flight-deck:not([data-device="mobile"]):has(#pilot-hud:not([hidden])) #viewport #flight-alert {
+    max-width: min(30%,11rem);
+    padding: 3px 5px;
+    font-size: .67rem;
+  }
+}
+#flight-deck.free-flight-active .hud-navigation,
+#flight-deck.free-flight-active #route-display,
+#flight-deck.free-flight-active .progress-row {
+  display: none;
+}

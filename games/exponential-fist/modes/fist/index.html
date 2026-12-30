@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN" data-toy-landscape data-toy-author-mid="44952612">
+  <head><script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=57019197295616;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>指数之拳</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="../../vendor/fonts/fonts.css" />
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="stylesheet" href="./toy/landscape.css" />
+  </head>
+  <body>
+    <div id="toyLandscapeNotice" role="status" hidden>
+      <span class="toyNoticeText">推荐横屏游玩，视野更佳</span>
+      <div class="toyNoticeActions">
+        <button id="toyTryLandscape" type="button">尝试横屏</button>
+        <button id="toyDismissLandscape" type="button">继续竖屏</button>
+      </div>
+    </div>
+    <canvas id="scene"></canvas>
+    <div id="hurt"></div>
+    <div id="floaters"></div>
+
+    <div id="hud" hidden>
+      <div id="sysCard" class="holo">
+        <div class="sysHeadRow">
+          <div class="sysName" id="sysName">指数之拳</div>
+          <span class="powerBadge" id="powerBadge" hidden></span>
+          <div class="sysHost" id="sysHost" hidden></div>
+        </div>
+        <div class="sysStat" id="sysStat"></div>
+        <div class="sysSub" id="sysSub"></div>
+        <div class="benchProgress" id="benchProgress">
+          <div class="benchProgressMeta">
+            <span id="benchLabel"></span>
+            <em id="benchTarget"></em>
+          </div>
+          <div class="benchProgressTrack"><i id="benchFill"></i></div>
+        </div>
+      </div>
+      <div id="taskCard" class="holo" hidden>
+        <div class="taskHead">CURRENT TARGET · 当前目标</div>
+        <div class="taskTitle" id="taskTitle"></div>
+        <div class="taskDesc" id="taskDesc"></div>
+        <div class="taskBar"><i id="taskFill"></i></div>
+        <div class="taskMeta" id="taskMeta"></div>
+      </div>
+      <div id="reticle">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" class="ring"></circle>
+          <circle cx="50" cy="50" r="40" class="charge" id="chargeRing"></circle>
+          <circle cx="50" cy="50" r="3.2" class="dot"></circle>
+        </svg>
+      </div>
+      <div id="output"></div>
+      <div id="hp">
+        <div class="hpMeta"><span>VITALITY</span><em id="hpPct">100%</em></div>
+        <div class="hpTrack"><i id="hpFill"></i></div>
+      </div>
+      <div id="marker"><span class="markerPin"></span><b id="markerDist"></b></div>
+      <div id="keys">
+        <span><kbd>WASD</kbd>移动</span>
+        <span><kbd>Shift</kbd>冲刺</span>
+        <span><kbd>Space</kbd>跳跃</span>
+        <span><kbd>右键</kbd>超级跳</span>
+        <span><kbd>Q</kbd>快速下坠</span>
+        <span><kbd>左键</kbd>蓄力出拳</span>
+        <span><kbd>滚轮</kbd>收力</span>
+        <span><kbd>V</kbd>视角</span>
+        <span><kbd>Tab</kbd>系统</span>
+      </div>
+      <div id="touchControls">
+        <div id="touchMove" aria-hidden="true" hidden><i></i></div>
+        <div class="touchTopBar">
+          <button id="touchPause" class="touchButton" type="button" aria-label="暂停并打开系统面板">系统</button>
+          <button id="touchView" class="touchButton" type="button" aria-label="切换第一人称与第三人称视角" aria-pressed="false">切1P</button>
+          <div class="touchPower" role="group" aria-label="调节出力">
+            <button class="touchButton" data-touch="power-down" type="button" aria-label="降低出力">−</button>
+            <span class="touchPowerTag" aria-hidden="true">出力</span>
+            <button class="touchButton" data-touch="power-up" type="button" aria-label="提高出力">+</button>
+          </div>
+        </div>
+        <div class="touchActions">
+          <button class="touchButton" data-touch="leap" type="button" aria-label="按住蓄力，松开超级跳">蓄跳</button>
+          <button class="touchButton" data-touch="dive" type="button" aria-label="快速下坠">下坠</button>
+          <button id="touchSprint" class="touchButton" data-touch="sprint" type="button" aria-pressed="false">冲刺</button>
+          <button class="touchButton" data-touch="jump" type="button">跳跃</button>
+          <button class="touchButton" data-touch="punch" type="button" aria-label="按住蓄力，松开出拳">出拳</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toasts"></div>
+    <div id="banner">
+      <div class="bTop" id="bannerTop"></div>
+      <div class="bMain" id="bannerMain"></div>
+      <div class="bSub" id="bannerSub"></div>
+    </div>
+
+    <div id="panel" class="holo big" hidden>
+      <div class="pHead">
+        <div class="pHeadTitle">
+          <div class="pEyebrow">SYSTEM CONSOLE</div>
+          <span class="pTitle">指 数 之 拳</span>
+        </div>
+        <div class="pTabs" id="panelTabs" role="tablist">
+          <button type="button" class="pTab is-active" data-tab="overview" role="tab" aria-selected="true">系统总览</button>
+          <button type="button" class="pTab" data-tab="rank" role="tab" aria-selected="false">全服排行</button>
+        </div>
+        <span class="pHint">已暂停 · 按 <kbd>Tab</kbd> 或 <kbd>Esc</kbd> 返回</span>
+        <button id="touchResume" class="touchButton" type="button">继续游戏</button>
+      </div>
+      <div class="pBody" id="pBody"></div>
+    </div>
+
+    <div id="finale" class="holo big" hidden>
+      <div class="fTag">烈阳陨落 · 永夜降临</div>
+      <h2 class="fTitle" id="fTitle">碎日永夜</h2>
+      <div id="fHost" class="fHost" hidden></div>
+      <p class="fSub" id="fSub"></p>
+      <div class="fStats" id="fStats"></div>
+      <div class="pCard" id="finaleEndless" hidden></div>
+      <div class="fActions">
+        <button id="btnContinue" type="button">留在永夜都市 · 自由破坏</button>
+        <button id="btnReplay" type="button" class="danger">重开一局 · 拂晓二周目</button>
+      </div>
+    </div>
+
+    <div id="unlockModal" class="holo big" hidden>
+      <div class="uTag" id="uTag">关注解锁</div>
+      <h2 class="uTitle" id="uTitle">解锁第一人称视角</h2>
+      <p class="uSub" id="uSub"></p>
+      <div class="pCard unlockCard" id="unlockModalCard"></div>
+      <div class="fActions">
+        <button id="btnUnlockClose" type="button">暂不关注，返回游戏</button>
+      </div>
+    </div>
+
+    <div id="title">
+      <div class="tStage">
+        <header class="tHead">
+          <h1 class="tTitle"><span>指</span><span>数</span><span>之</span><span>拳</span></h1>
+          <div class="tSubLine">
+            <i class="tLine"></i>
+            <span class="tSubText">EXPONENTIAL FIST</span>
+            <i class="tLine"></i>
+          </div>
+        </header>
+
+        <nav class="tMenu" id="titleMenu" aria-label="主菜单">
+          <button id="startBtn" type="button" class="mItem is-active" disabled>
+            <span class="tLabel" id="startLabel">开始游戏</span>
+            <span id="saveBadge" class="mBadge" hidden></span>
+          </button>
+          <button id="resetBtn" type="button" class="mItem mItemReset" hidden>
+            <span class="tLabel">重新开始</span>
+          </button>
+          <button id="titleMuteBtn" type="button" class="mItem">
+            <span class="tLabel" id="titleMuteLabel">声音：开启</span>
+          </button>
+          <button id="titlePerfBtn" type="button" class="mItem">
+            <span class="tLabel" id="titlePerfLabel">画质：质量档</span>
+          </button>
+          <button id="titleFsBtn" type="button" class="mItem">
+            <span class="tLabel" id="titleFsLabel">全屏显示</span>
+          </button>
+          <button id="titleLobbyBtn" type="button" class="mItem">
+            <span class="tLabel">返回指数世界</span>
+          </button>
+        </nav>
+
+        <div class="tLoad" id="loadTip">
+          <progress id="startupProgress" max="1" aria-label="加载进度"></progress>
+          <span id="startupMessage" role="status">载入中…</span>
+          <a id="startupRetry" href="" style="color: inherit" hidden>重试</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+(function () {
+  var message = document.getElementById('startupMessage');
+  var retry = document.getElementById('startupRetry');
+  var progressBar = document.getElementById('startupProgress');
+  var status = message.parentNode;
+  var ready = false;
+  var failed = false;
+  var timer;
+  var currentPhase = 'scripts';
+  var receivedBytes = -1;
+  var totalBytes = null;
+  var lobby = document.getElementById('btnFist') !== null;
+  var noWebGL2 = typeof WebGL2RenderingContext === 'undefined';
+  var unsupported = noWebGL2 || typeof WebAssembly === 'undefined' ||
+    (document.querySelector('script[type="importmap"]') &&
+      typeof HTMLScriptElement.supports === 'function' && !HTMLScriptElement.supports('importmap'));
+  var versionedToy = location.hostname === 'www.bilibilitoy.com' &&
+    /^\/toy\/([a-z0-9-]+)\/\d+-v\d+\//.exec(location.pathname);
+
+  if (versionedToy) {
+    retry.href = 'https://www.bilibili.com/toy/' + versionedToy[1] + '/index.html';
+    retry.target = '_top';
+    retry.textContent = '重新打开';
+  } else {
+    retry.addEventListener('click', function (event) {
+      event.preventDefault();
+      location.reload();
+    });
+  }
+
+  function showFailure(text) {
+    if (ready) return;
+    failed = true;
+    clearTimeout(timer);
+    message.textContent = text;
+    status.classList.add('error');
+    progressBar.hidden = true;
+    retry.hidden = false;
+  }
+
+  var phases = {
+    scripts: [lobby ? '正在加载大厅背景…' : '正在加载游戏脚本…', lobby ? '大厅背景加载较慢。' : '游戏脚本仍在加载…'],
+    physics: ['正在加载物理引擎…', '物理引擎加载长时间无进展。'],
+    scene: ['正在初始化场景…', '场景仍在初始化…'],
+  };
+
+  function watchForInactivity() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (document.hidden) return;
+      message.textContent = phases[currentPhase][1];
+      retry.hidden = false;
+    }, currentPhase === 'physics' ? 120000 : 15000);
+  }
+
+  function watch(phase) {
+    if (ready || unsupported) return;
+    currentPhase = phase;
+    failed = false;
+    receivedBytes = -1;
+    totalBytes = null;
+    status.classList.remove('error');
+    message.textContent = phases[phase][0];
+    progressBar.removeAttribute('value');
+    progressBar.hidden = false;
+    retry.hidden = true;
+    watchForInactivity();
+  }
+
+  function showProgress(received, total) {
+    if (ready || failed || currentPhase !== 'physics' ||
+        (received === receivedBytes && total === totalBytes)) return;
+    receivedBytes = received;
+    totalBytes = total;
+    var text = '正在下载物理引擎…';
+    if (total > 0 && received < total) {
+      progressBar.value = received / total;
+      text += ' ' + Math.floor(received / total * 100) + '%';
+    } else {
+      progressBar.removeAttribute('value');
+      if (total > 0) text = '正在准备物理引擎…';
+    }
+    if (message.textContent !== text) message.textContent = text;
+    retry.hidden = true;
+    watchForInactivity();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !ready && !failed && !unsupported) watchForInactivity();
+  });
+
+  window.addEventListener('error', function (event) {
+    if (!unsupported && event.target && event.target.id === 'gameEntry') {
+      showFailure(lobby ? '大厅背景加载失败。' : '游戏脚本加载失败。');
+    }
+  }, true);
+
+  window.gameStartup = {
+    phase: watch,
+    progress: showProgress,
+    ready: function () {
+      ready = true;
+      clearTimeout(timer);
+      status.classList.remove('error');
+      status.classList.add('ready');
+      message.textContent = '';
+      progressBar.hidden = true;
+      retry.hidden = true;
+    },
+    fail: function (error) {
+      if (unsupported) return;
+      var detail = error && error.message || '';
+      if (/WebGL/i.test(detail)) showFailure('当前设备未开启 WebGL2 3D 渲染，请开启硬件加速或更换 Chrome / Edge / B站客户端打开。');
+      else if (currentPhase === 'physics') showFailure('物理引擎加载失败。');
+      else showFailure('游戏启动失败。');
+    }
+  };
+
+  if (noWebGL2) showFailure('当前浏览器不支持 WebGL2 3D 渲染，请升级系统/B站客户端或更换 Chrome / Edge 打开。');
+  else if (unsupported) showFailure('当前浏览器不支持游戏所需的网页功能。');
+  else watch('scripts');
+}());
+    </script>
+    <script id="gameEntry" type="module" src="../../vendor/rapier/fist-ZIYPYMFP.js"></script>
+  <script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o){return Promise.resolve({score:(o&&typeof o.score==='number')?o.score:0,rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script></body>
+</html>

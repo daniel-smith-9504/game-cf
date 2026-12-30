@@ -1,0 +1,175 @@
+/* 全游戏沿用首页菜单的深色薄幕、左侧亮条与选中辉光。 */
+
+body:has(#flight-deck[data-startup]),
+#flight-deck[data-startup] { background: var(--color-console-deep); }
+#startup-status {
+  background: var(--console-veil),var(--color-console-deep);
+}
+.load-card {
+  border-color: var(--color-console-line);
+  border-left-color: var(--color-console-focus);
+  color: var(--color-console-text);
+  font-family: var(--font-body);
+}
+.load-track::after { background: var(--color-console-focus); }
+
+/* 操作行在各个界面共用边框、文字和交互状态，边框宽度始终一致。 */
+button:is(.debrief-primary,[aria-pressed="true"],[aria-expanded="true"],[aria-selected="true"],
+  #start,#pick,#pause-resume,#load-route,#touch-training,#replay-play):not(:disabled),
+select:is(:open):not(:disabled),
+[role="option"][aria-selected="true"],
+details[open] > summary {
+  --console-row-stroke: var(--color-console-line);
+  --console-row-accent: var(--color-console-focus);
+  --console-row-ink: var(--color-console-focus);
+  --console-row-glow: var(--console-selection-glow);
+  --console-row-fill: var(--console-selection-marked);
+}
+:is(button,select,summary,[role="option"]):focus-visible:not(:disabled),
+.setting-row:focus-within {
+  --console-row-stroke: var(--color-console-line);
+  --console-row-accent: var(--color-console-focus);
+  --console-row-ink: var(--color-console-focus);
+  --console-row-glow: var(--console-selection-glow);
+  --console-row-tint: var(--console-selection);
+}
+@media (hover: hover) {
+  :is(button,select,summary,[role="option"],.setting-row):hover:not(:disabled) {
+    --console-row-stroke: var(--color-console-line);
+    --console-row-accent: var(--color-console-focus);
+    --console-row-ink: var(--color-console-focus);
+    --console-row-glow: var(--console-selection-glow);
+    --console-row-tint: var(--console-selection);
+  }
+}
+button:active:not(:disabled) { --console-row-tint: var(--color-console-selected); }
+
+:is(
+  #flight-deck #hangar .aircraft-card,
+  #flight-deck :is(#preset-list,#category-list) [role="option"],
+  #flight-deck .hud-layer :is(.hangar-launch,.utilities,.flight-commands,.look-controls,.exhibit-actions,
+    .route-picker,.route-tools,.action-group,.route-editor-modes,.prep-mode-choices,.prep-route-extras,
+    .route-point-selection,.console-options-grid) > :is(button,#settings),
+  #flight-deck .hud-layer :is(#category,#category-trigger,#objective),
+  #flight-deck .hud-layer #flight-options .console-option select,
+  #flight-deck .hud-layer #flight-options .flight-hud-option,
+  #flight-deck .flight-replay .replay-controls > :is(button,select),
+  #flight-deck :is(.station-disclosure,.dossier-depth) > summary,
+  #report-dialog .debrief-details > summary,
+  #settings-dialog .preferences-tabs > button,
+  #settings-dialog .setting-row,
+  :is(#settings-dialog,#file-dialog,#encyclopedia-dialog,.community-dialog) .preferences-action,
+  #pause-dialog .pause-actions button,
+  #report-dialog :is(.debrief-actions,.debrief-tools) > button
+) {
+  border: 1px solid var(--console-row-stroke,transparent);
+  border-inline-start: 2px solid var(--console-row-accent,var(--color-overlay-line));
+  border-radius: 0;
+  background: var(--console-row-fill,var(--console-row-tint,transparent));
+  color: var(--console-row-ink,var(--color-console-text));
+  box-shadow: var(--console-row-glow,none);
+}
+
+:is(#flight-deck,#settings-dialog,#file-dialog,#encyclopedia-dialog,.community-dialog,#pause-dialog,#report-dialog)
+  :is(button,select,input,summary,a,[role="option"]):focus-visible {
+  outline: 1px solid var(--color-console-focus);
+  outline-offset: -2px;
+}
+
+/* 功能面板用同一种半透明底色，同时保留画面和航迹的可读空间。 */
+#flight-deck .hud-layer #flight-panel,
+#flight-deck .hud-layer .director #preset-list,
+#flight-deck .hud-layer .route-workbench,
+#settings-dialog #setting-help {
+  border-inline-start: 1px solid var(--color-overlay-line);
+  border-radius: 0;
+  background: var(--console-surface);
+  box-shadow: none;
+}
+#settings-dialog #setting-help {
+  border-inline-start: 2px solid var(--color-console-focus);
+  background: var(--color-dialog);
+}
+#flight-deck #hangar .aircraft-card[aria-pressed="true"] { padding-inline-end: var(--space-xl); }
+#flight-deck .hud-layer #flight-options .console-option select,
+#settings-dialog .setting-row select,
+#flight-deck .flight-replay .replay-controls > select {
+  color: var(--console-row-ink,var(--color-console-cyan));
+}
+#settings-dialog .setting-row select { border: 0; }
+
+/* 展开项和主页按钮使用相同的边线，右侧箭头反映展开状态。 */
+:is(#flight-deck :is(.station-disclosure,.dossier-depth),#report-dialog .debrief-details) > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  list-style: none;
+  cursor: pointer;
+}
+:is(#flight-deck :is(.station-disclosure,.dossier-depth),#report-dialog .debrief-details) > summary::-webkit-details-marker {
+  display: none;
+}
+:is(#flight-deck :is(.station-disclosure,.dossier-depth),#report-dialog .debrief-details) > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+:is(#flight-deck :is(.station-disclosure,.dossier-depth),#report-dialog .debrief-details)[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+/* 设置、档案、暂停和报告共用深色遮罩、左边线和标题字样。 */
+dialog:is(#settings-dialog,#file-dialog,#encyclopedia-dialog,#pause-dialog) { background: var(--console-veil); }
+dialog:is(#settings-dialog,#file-dialog,#encyclopedia-dialog,#pause-dialog)::backdrop { background: var(--color-home-mist); }
+#settings-dialog .preferences-pane:not(.preferences-guide) {
+  padding-inline: var(--space-sm);
+  border-inline-start: 1px solid var(--color-console-line);
+  background: var(--console-surface);
+}
+:is(.preferences-heading,.pause-menu) h2,
+#flight-deck .route-brief h2 {
+  font-family: var(--font-body);
+  letter-spacing: .055em;
+}
+#report-dialog::backdrop {
+  background: var(--console-veil),var(--color-scrim);
+  backdrop-filter: none;
+}
+#report-dialog #report-content {
+  border-inline-start: 1px solid var(--color-overlay-line);
+  background: var(--console-surface);
+}
+#report-dialog #report-title {
+  color: var(--color-console-text);
+  font: 640 clamp(1.22rem,2.4vw,1.8rem)/1.15 var(--font-body);
+  letter-spacing: .055em;
+}
+#flight-deck :is(.pfd,.graphics-message,.flight-alert) {
+  border-radius: 0;
+  box-shadow: none;
+}
+#flight-deck .pfd { border-color: var(--color-console-line); }
+#flight-deck .view-frame { inset: 10px; }
+#flight-deck .view-frame i { width: 18px; height: 18px; }
+
+.progress-row strong, .route-metrics strong, .manual-readout strong, .spec b, .card-spec,
+.hud-vitals output, .hud-tape output, .hud-compass output, .tape output, .g-details strong {
+  font-variant-numeric: tabular-nums;
+}
+
+kbd {
+  padding: 2px 5px;
+  border: 1px solid var(--color-console-line);
+  border-radius: 0;
+  background: var(--color-home-mist);
+  color: var(--color-console-focus);
+  font: 500 .68rem var(--font-mono);
+}

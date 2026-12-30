@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script>
+<script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));return Promise.resolve({score:(typeof v==='number'?v:0),rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script>
+<script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=69947682197504;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101918">
+  <link rel="icon" href="data:,">
+  <title>极境骑行</title>
+  <script type="module" crossorigin src="./assets/index-DXlNrcUW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D-RUwv67.css">
+<!--
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+-->
+<style>#accessNote,.mapRule{display:none!important}</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 49 30"><path d="M0 28 18 1h8L8 28Zm13 0L31 1h8L21 28Zm14 0 10-15 10 15Z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="i-ride" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></symbol>
+    <symbol id="i-dunes" viewBox="0 0 24 24"><path d="M1 17c4.5 0 4.5-10 9-10s4.5 10 9 10h4M13.7 10.8C17 9 17 5 21 5M2 20.5h20"/></symbol>
+    <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 1v22M2.5 6.5l19 11m0-11-19 11M9 3l3 3 3-3m0 18-3-3-3 3M3 10l4-1-1-4m15 9-4 1 1 4M6 19l1-4-4-1m15-9-1 4 4 1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="M15.5 8.5q3.5 3.5 0 7M18.5 5.5q6.5 6.5 0 13"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M8.9 9a3.2 3.2 0 1 1 4.5 2.4c-1.1.5-1.4 1.1-1.4 2.1M12 17v-.25" /></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M5.4 14.8A4 4 0 0 1 6 7a6.5 6.5 0 0 1 12.3.7 3.8 3.8 0 0 1 .4 7.3M10 12l-2 5m6-4-3 8m6-5-1 3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.3 6.1v11.8m7.4-11.8v11.8" stroke-width="4"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v5h5M4.4 10a8 8 0 1 1 .2 5"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M2 11 12 3l10 8m-17-2v11h5v-6h4v6h5V9"/></symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24"><path d="M3 7q9-3 18 0l1 7q0 3-3 3h-3l-3-3q-1-1-2 0l-3 3H5q-3 0-3-3Zm3 5 1-2"/></symbol>
+    <symbol id="i-chase" viewBox="0 0 24 24"><path d="M7 4H3v4m14-4h4v4M3 16v4h4m14-4v4h-4"/><circle cx="12" cy="9" r="2.8"/><path d="M6.7 17q.5-3.2 5.3-3.2t5.3 3.2"/></symbol>
+    <symbol id="i-lift" viewBox="0 0 40 36"><g transform="rotate(-27 20 19)"><circle cx="9" cy="23" r="6.8"/><circle cx="31" cy="23" r="6.8"/><path d="m9 23 6-10 5 10H9m11 0 6-9H16m-4-4h5m-3 0 1 3m16 10-7-15h-3"/></g></symbol>
+    <symbol id="i-trick" viewBox="0 0 36 36"><circle cx="21" cy="6" r="2.6"/><path d="m6 20 4-4m5-4 4-2 5 4 6-2m-11-2-6 7 8 2-3 6m-5-8-4 6M3 32l10-3 8-2M26 24l6-2M24 17l3 6"/><ellipse cx="10" cy="26" rx="7" ry="4" transform="rotate(-16 10 26)"/><ellipse cx="28" cy="22" rx="6" ry="3.5" transform="rotate(-16 28 22)"/></symbol>
+    <symbol id="i-rank" viewBox="0 0 24 24"><path d="M8.5 20H3v-9h5.5m7 9H21v-6h-5.5m-7 6h7V5h-7Z"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6l11-2v11.5M9 10l11-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></symbol>
+  </svg>
+  <main id="game" tabindex="-1">
+    <canvas id="view" aria-label="第一人称山地骑行"></canvas>
+    <div id="boot" role="status">
+      <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>极境骑行</div>
+      <div class="loading">
+        <progress id="progress" aria-label="游戏加载进度" max="100" value="0"></progress>
+        <div><span id="stage">正在准备林道</span><span id="percent">0%</span></div>
+      </div>
+    </div>
+
+    <section id="welcome" hidden aria-label="极境骑行">
+      <div class="weather"><svg><use href="#i-rain"/></svg>雨林 · 暴雨</div>
+      <div class="choose">
+        <p id="routeError" role="alert" hidden></p>
+        <p id="accessNote" hidden>雨林前 10 秒可试玩，关注后继续骑行</p>
+        <button class="primary" id="start">开始骑行<small>1.8 km</small><i><svg><use href="#i-ride"/></svg></i></button>
+      </div>
+      <nav class="tools">
+        <button class="round glass" id="introRanks" aria-label="积分榜" title="积分榜"><svg><use href="#i-rank"/></svg></button>
+        <button class="round glass" id="introSound" aria-label="声音" aria-pressed="true"><svg><use class="on" href="#i-sound"/><use class="off" href="#i-mute"/></svg></button>
+        <button class="round glass" id="introHelp" aria-label="操作说明"><svg><use href="#i-help"/></svg></button>
+      </nav>
+      <header class="title">
+        <div class="brand" aria-hidden="true"><svg><use href="#mark"/></svg></div>
+        <h1>极境骑行</h1>
+        <div class="itinerary">松林<span class="routeLine"></span>风暴观景台</div>
+      </header>
+      <div class="mapLinks">
+        <button class="mapPhoto snowPhoto" id="snowMap">
+          <svg><use href="#i-snow"/></svg><strong>雪山</strong><small class="mapRule">三连 + 关注</small>
+        </button>
+        <button class="mapPhoto gobiPhoto" id="gobiMap">
+          <svg><use href="#i-sun"/></svg><strong>戈壁</strong><small class="mapRule">三连 + 关注</small>
+        </button>
+      </div>
+    </section>
+
+    <section id="hud" hidden aria-label="骑行">
+      <div id="route">
+        <div class="routeLabel"><strong id="landmark">松林</strong><span id="remaining">1.8 km</span></div>
+        <svg id="map" viewBox="0 0 180 52" aria-label="路线进度">
+          <path id="outline" d=""/>
+          <path id="track" d=""/>
+          <path id="covered" d="" pathLength="1" stroke-dasharray="0 1"/>
+          <circle id="end" r="3.3"/>
+          <g id="cursor"><circle r="7.4"/><path d="m-3-3 7 3-7 3 1-3Z"/></g>
+        </svg>
+        <div class="scoreLine"><svg><use href="#mark"/></svg><strong id="points">0</strong>分</div>
+        <div id="descent" hidden><svg><use href="#i-snow"/></svg>已下降 <strong id="dropMetres">0</strong> m</div>
+        <div id="rollers" hidden><svg><use href="#i-dunes"/></svg>已越坡 <strong id="crestCount">0</strong><span id="crestTotal"></span></div>
+        <div id="move" hidden><span id="moveName"></span><b id="bonus"></b><div id="load" hidden><i></i></div></div>
+      </div>
+      <button class="round glass" id="pause" title="暂停和设置 (Esc)" aria-label="暂停和设置"><svg><use href="#i-pause"/></svg></button>
+      <div class="guide desktop"><span><kbd>W</kbd> 骑行</span><span><kbd>A</kbd> <kbd>D</kbd> 转向</span><span><kbd>S</kbd> 刹车</span><span><kbd>F</kbd> 特技</span><span><kbd>E</kbd> 翘头</span></div>
+      <div class="guide touch">上推骑行 · 下拉刹车</div>
+      <div id="stick" class="touch" aria-label="上推骑行，左右转向，下拉停车" role="group">
+        <svg viewBox="0 0 100 100"><path d="m44 15 6-6 6 6m-12 6 6-6 6 6M15 45l-5 5 5 5m70-10 5 5-5 5M45 85l5 5 5-5"/></svg>
+        <div></div>
+      </div>
+      <button id="trick" class="touch stunt" aria-label="轻点特技"><svg><use href="#i-trick"/></svg>特技</button>
+      <button id="lift" class="touch stunt" aria-label="按住翘头，松开放下前轮"><svg><use href="#i-lift"/></svg>翘头</button>
+      <span id="fall" role="status"></span>
+    </section>
+    <div id="shade" hidden>
+      <section id="videoGate" class="panel glass" role="dialog" aria-labelledby="videoTitle" aria-describedby="videoMessage" aria-modal="true" hidden>
+        <div id="videoPhoto"><h2 id="videoTitle"></h2></div>
+        <div class="mapChecks">
+          <div class="mapCheck"><strong>视频三连</strong><span id="tripleState"></span><button id="visitVideo" class="primary">去三连</button></div>
+          <div class="mapCheck"><strong>关注 UP 主</strong><span id="followState"></span><button id="videoFollow" class="primary">去关注</button></div>
+          <p id="videoMessage" role="status"></p>
+          <div class="links">
+            <button id="videoBack"><svg><use href="#i-home"/></svg>返回主页</button>
+            <button id="checkVideo" class="glass">重新检测</button>
+          </div>
+        </div>
+      </section>
+      <section id="settings" class="panel glass" role="dialog" aria-labelledby="settingsTitle" aria-modal="true" hidden>
+        <h2 id="settingsTitle">骑行暂停</h2>
+        <p id="where">松林</p>
+        <div class="switches">
+          <button id="sound" aria-pressed="true"><svg><use class="on" href="#i-sound"/><use class="off" href="#i-mute"/></svg>声音<i></i></button>
+          <button id="music" aria-pressed="true"><svg><use href="#i-music"/></svg>音乐<small>给你呀</small><i></i></button>
+          <button id="chase" aria-pressed="false"><svg><use href="#i-chase"/></svg>跟车视角<i></i></button>
+          <button id="lens" aria-pressed="true"><svg><use href="#i-lens"/></svg>头盔镜片<small>仅第一人称</small><i></i></button>
+        </div>
+        <button id="resume" class="primary">继续骑行</button>
+        <div class="links">
+          <button id="helpOpen"><svg><use href="#i-help"/></svg>操作</button>
+          <button id="trailRanks"><svg><use href="#i-rank"/></svg>积分榜</button>
+          <button id="reset"><svg><use href="#i-reset"/></svg>重来</button>
+          <button id="home"><svg><use href="#i-home"/></svg>主页</button>
+        </div>
+      </section>
+      <section id="help" class="panel glass" role="dialog" aria-labelledby="helpTitle" aria-modal="true" hidden>
+        <h2 id="helpTitle">怎么骑</h2>
+        <dl id="rainHelp">
+          <dt>骑行</dt><dd class="touch">上推加速，左右转向，下拉刹车。</dd><dd class="desktop">W 加速，A / D 转向，S 或空格刹车。</dd>
+          <dt>特技</dt><dd class="touch">轻点出招，空中三倍分。地面招落地冷却 2 秒。</dd><dd class="desktop">按 F 出招，空中三倍分。地面招落地冷却 2 秒。</dd>
+          <dt>水坑</dt><dd>压水时出招会滑倒，扣 500 分，最低 0 分，就近重生。</dd>
+          <dt>翘头</dt><dd class="touch">按住翘头，每米加 50 分。颠簸时及时松手，平稳落轮得分。</dd><dd class="desktop">按住 E 翘头，每米加 50 分。颠簸时及时松手，平稳落轮得分。</dd>
+          <dt>积分</dt><dd>每前进 1 米得 10 分。其他摔倒清零回起点。仅完赛上榜。</dd>
+          <dt>视角</dt><dd class="touch">暂停后切换跟车视角看完整动作。</dd><dd class="desktop">按 C 切换跟车视角看完整动作。</dd>
+        </dl>
+        <dl id="snowHelp" hidden>
+          <dt>骑行</dt><dd class="touch">上推踩踏，左右转向。松手减速，下拉刹车。</dd><dd class="desktop">按住 W 骑行，松开减速。A / D 转向，S 刹车。</dd>
+          <dt>雪岭</dt><dd>下坡提前减速，过弯向弯内压，防止冲出雪道。</dd>
+          <dt>特技</dt><dd class="touch">轻点出招，空中三倍分。地面招落地冷却 2 秒。</dd><dd class="desktop">按 F 出招，空中三倍分。地面招落地冷却 2 秒。</dd>
+          <dt>翘头</dt><dd class="touch">按住翘头，平稳落轮每米加 50 分。</dd><dd class="desktop">按住 E 翘头，平稳落轮每米加 50 分。</dd>
+          <dt>积分</dt><dd>每米 10 分。摔倒清零回起点，完赛计入雪岭榜。</dd>
+          <dt>视角</dt><dd class="touch">暂停后可切换跟车视角或关闭镜片效果。</dd><dd class="desktop">按 C 切换跟车视角，按 L 切换头盔镜片。</dd>
+        </dl>
+        <dl id="gobiHelp" hidden>
+          <dt>骑行</dt><dd class="touch">上推踩踏，左右转向。松手减速，下拉刹车。</dd><dd class="desktop">按住 W 骑行，松开减速。A / D 转向，S 刹车。</dd>
+          <dt>戈壁</dt><dd>借下坡惯性冲顶，腾空前对准落点，提早转弯。</dd>
+          <dt>特技</dt><dd class="touch">轻点出招，空中三倍分。地面招落地冷却 2 秒。</dd><dd class="desktop">按 F 出招，空中三倍分。地面招落地冷却 2 秒。</dd>
+          <dt>翘头</dt><dd class="touch">按住翘头，平稳落轮每米加 50 分。</dd><dd class="desktop">按住 E 翘头，平稳落轮每米加 50 分。</dd>
+          <dt>积分</dt><dd>每米 10 分。摔倒清零回起点，完赛计入戈壁榜。</dd>
+          <dt>视角</dt><dd class="touch">暂停后可切换跟车视角或关闭镜片效果。</dd><dd class="desktop">按 C 切换跟车视角，按 L 切换头盔镜片。</dd>
+        </dl>
+        <button class="primary" id="helpClose">知道了</button>
+      </section>
+      <section id="gate" class="panel glass" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden>
+        <div class="brand"><svg aria-hidden="true"><use href="#mark"/></svg>极境骑行</div>
+        <h2 id="gateTitle">继续穿越山脊</h2>
+        <p id="gateMessage" aria-live="polite">关注 UP 主后，可从这里继续骑到风暴观景台。</p>
+        <button id="follow" class="primary" hidden>去关注 UP 主</button>
+        <button id="recheck" class="minor">已关注，继续骑行</button>
+        <div class="links">
+          <button id="gateHome">返回主页</button>
+        </div>
+      </section>
+      <section id="finish" class="panel glass" role="dialog" aria-modal="true" aria-labelledby="finishTitle" hidden>
+        <h2 id="finishTitle">抵达风暴观景台</h2>
+        <div class="finishScore"><strong id="finalPoints">0</strong> 分</div>
+        <div id="recap"></div>
+        <div class="results">
+          <div><small>骑行距离</small><strong id="trip">0.00</strong> km</div>
+          <div><small>用时</small><strong id="clock">0:00</strong></div>
+          <div><small>最高时速</small><strong id="peak">0</strong> km/h</div>
+        </div>
+        <p id="submission" role="status"></p>
+        <div class="finishActions">
+          <button class="primary" id="again">再来一把</button>
+          <button class="primary" id="enterSnow" hidden><svg><use href="#i-snow"/></svg>进入雪岭骑行</button>
+        </div>
+        <div class="links">
+          <button id="finishRanks"><svg><use href="#i-rank"/></svg>积分榜</button>
+          <button id="finishHome"><svg><use href="#i-home"/></svg>返回主页</button>
+        </div>
+      </section>
+      <section id="snowEnd" class="panel glass trailEnd" role="dialog" aria-modal="true" aria-labelledby="snowEndTitle" hidden>
+        <div class="brand"><svg><use href="#i-snow"/></svg>雪岭骑行</div>
+        <h2 id="snowEndTitle">抵达山麓营地</h2>
+        <div class="finishScore"><strong id="snowPoints">0</strong> 分</div>
+        <div class="trailRecap" id="snowRecap"></div>
+        <div class="results">
+          <div><small>垂直落差</small><strong id="snowDrop"></strong> m</div>
+          <div><small>用时</small><strong id="snowClock"></strong></div>
+          <div><small>最高时速</small><strong id="snowPeak"></strong> km/h</div>
+        </div>
+        <p id="snowSubmission" class="trailSubmission" role="status"></p>
+        <div class="finishActions">
+          <button class="primary" id="snowAgain">再来一把</button>
+          <button class="primary" id="enterGobi" hidden><svg><use href="#i-sun"/></svg>进入戈壁骑行</button>
+        </div>
+        <div class="links">
+          <button id="snowRanks"><svg><use href="#i-rank"/></svg>积分榜</button>
+          <button id="snowHome"><svg><use href="#i-home"/></svg>主页</button>
+        </div>
+      </section>
+      <section id="gobiEnd" class="panel glass trailEnd" role="dialog" aria-modal="true" aria-labelledby="gobiEndTitle" hidden>
+        <div class="brand"><svg><use href="#i-sun"/></svg>戈壁骑行</div>
+        <h2 id="gobiEndTitle">抵达拉力营地</h2>
+        <div class="finishScore"><strong id="gobiPoints">0</strong> 分</div>
+        <div class="trailRecap" id="gobiRecap"></div>
+        <div class="results">
+          <div><small>累计爬升</small><strong id="gobiRise"></strong> m</div>
+          <div><small>用时</small><strong id="gobiClock"></strong></div>
+          <div><small>最高时速</small><strong id="gobiPeak"></strong> km/h</div>
+        </div>
+        <p id="gobiSubmission" class="trailSubmission" role="status"></p>
+        <button class="primary" id="gobiAgain">再来一把</button>
+        <div class="links">
+          <button id="gobiRanks"><svg><use href="#i-rank"/></svg>积分榜</button>
+          <button id="gobiHome"><svg><use href="#i-home"/></svg>主页</button>
+        </div>
+      </section>
+      <section id="ranks" class="panel glass" role="dialog" aria-modal="true" aria-labelledby="rankTitle" hidden>
+        <header>
+          <h2 id="rankTitle">雨林积分榜</h2>
+          <div id="rankCourses" role="group" aria-label="赛道积分榜">
+            <button id="rankRain" aria-pressed="true"><svg aria-hidden="true"><use href="#i-rain"/></svg>雨林</button>
+            <button id="rankSnow" aria-pressed="false"><svg aria-hidden="true"><use href="#i-snow"/></svg>雪岭</button>
+            <button id="rankGobi" aria-pressed="false"><svg aria-hidden="true"><use href="#i-sun"/></svg>戈壁</button>
+          </div>
+          <button id="rankClose" aria-label="关闭积分榜"><svg><use href="#i-close"/></svg></button>
+        </header>
+        <div id="rankTabs" role="group" aria-label="时间范围与本机成绩" hidden>
+          <button id="rankAll" aria-pressed="true">总榜</button><button id="rankWeek" aria-pressed="false">本周</button><button id="rankDay" aria-pressed="false">今日</button><button id="rankLocal" aria-pressed="false">本机</button>
+        </div>
+        <div id="rankCaption">全程 1.80 km · 本机最佳</div>
+        <div id="rankScroll" tabindex="0">
+          <ol id="rankList"></ol>
+          <p id="rankNotice" role="status"></p>
+          <button class="minor" id="rankRetry" hidden>重新加载</button>
+        </div>
+        <div id="myRank" hidden></div>
+      </section>
+    </div>
+  </main>
+
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));return Promise.resolve({score:(typeof v==='number'?v:0),rank:1});});
+    set('getRankList',function(){return Promise.resolve([]);});
+    set('getMyRank',function(){return Promise.resolve({ranked:false});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({unlocked:true});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({orientation:'landscape',immersive:false});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
+

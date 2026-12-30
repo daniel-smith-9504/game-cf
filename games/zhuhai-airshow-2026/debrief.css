@@ -1,0 +1,202 @@
+/* 演习结束时保留空域背景，让评级和主要读数占据中央。 */
+body:has(#report-dialog[open]) #flight-deck :is(#deck-controls,#flight-alert) { visibility: hidden; }
+
+#report-dialog {
+  --debrief-height: var(--airshow-stage-height,100dvh);
+  --console-veil: linear-gradient(110deg,#071317ed,#102d30da 62%,#0a1b21aa);
+  --console-surface: transparent;
+  --color-overlay-line: transparent;
+  width: min(880px,calc(100% - 48px));
+  padding: var(--space-lg) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-console-text);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-console-line) transparent;
+  overscroll-behavior: contain;
+  overflow-x: clip;
+}
+
+html[data-airshow-rotated="true"] #report-dialog {
+  width: min(880px,calc(var(--airshow-stage-width) - 48px - 2 * max(var(--play-left),var(--play-right))));
+}
+
+#report-dialog::backdrop {
+  background: linear-gradient(98deg,var(--color-page),var(--color-scrim));
+  backdrop-filter: saturate(.62);
+}
+
+#report-content { padding-inline: var(--space-sm); }
+.debrief-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: 1px solid var(--color-console-line);
+}
+
+dialog#report-dialog #report-title {
+  color: var(--color-console-text);
+  font: italic 800 clamp(1.25rem,2.6vw,2.5rem)/1.25 var(--font-body);
+  letter-spacing: .07em;
+}
+
+#report-dialog .debrief-close {
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-console-cyan);
+  font: 400 1.3rem var(--font-mono);
+}
+
+.debrief-result {
+  display: grid;
+  grid-template-columns: clamp(96px,20vw,230px) minmax(0,1fr);
+  align-items: center;
+  gap: clamp(18px,5vw,76px);
+  padding-block: clamp(28px,calc(var(--debrief-height) * .068),82px);
+}
+
+.debrief-rank {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-self: stretch;
+  align-content: center;
+  gap: var(--space-md);
+}
+.debrief-rank::before {
+  content: "";
+  position: absolute;
+  inset: -8% 0;
+  z-index: -1;
+  background: linear-gradient(165deg,transparent 10%,#8af3aa47 91%,#8efba999);
+  clip-path: polygon(0 0,100% 0,93% 75%,50% 100%,7% 75%);
+}
+
+.debrief-rank > span {
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+  letter-spacing: .24em;
+}
+
+#report-dialog #report-grade {
+  display: block;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-console-focus);
+  text-shadow: 0 .035em #218858,0 .07em #133e35;
+  font: italic 850 clamp(4rem,calc(var(--debrief-height) * .17),10rem)/.9 var(--font-title);
+}
+
+#report-dialog #report-grade:is([data-grade="D"],[data-grade="F"]) { color: var(--color-warn); }
+
+#report-dialog #report-stars {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+}
+
+#report-name {
+  color: var(--color-console-text);
+  font: italic 740 clamp(1.35rem,3.1vw,2.65rem)/1.2 var(--font-body);
+}
+
+.debrief-metrics {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 0 var(--space-lg);
+  margin: var(--space-xl) 0 0;
+}
+
+.debrief-metrics > div { border-top: 1px solid var(--color-console-line); padding-top: var(--space-md); min-width: 0; }
+.debrief-metrics dt { color: var(--color-console-dim); font-size: var(--text-xs); white-space: nowrap; }
+.debrief-metrics dd {
+  margin: var(--space-xs) 0 0;
+  font: 500 clamp(1.15rem,2.9vw,2.2rem)/1.1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.debrief-metrics small { color: var(--color-console-dim); font-size: .58em; margin-inline-start: var(--space-xs); white-space: nowrap; }
+
+.debrief-actions,.debrief-tools { display: flex; flex-wrap: wrap; gap: var(--space-xs); }
+#report-dialog :is(.debrief-actions,.debrief-tools) button {
+  min-height: 44px;
+  border-color: transparent;
+  border-inline-start-color: var(--color-console-line);
+  background: transparent;
+  color: var(--color-console-text);
+  text-align: start;
+}
+#report-dialog .debrief-actions button {
+  min-width: 132px;
+  font-style: italic;
+  font-weight: 650;
+  letter-spacing: .08em;
+}
+#report-dialog #retry {
+  --console-row-stroke: transparent;
+  --console-row-accent: transparent;
+  --console-row-glow: none;
+  --console-row-fill: var(--sortie-active);
+  --console-row-ink: var(--sortie-ink);
+  clip-path: var(--sortie-cut);
+  text-align: center;
+}
+#report-dialog :is(.debrief-actions,.debrief-tools) button:hover:not(:disabled),
+#report-dialog :is(.debrief-actions,.debrief-tools) button:focus-visible {
+  color: var(--color-console-focus);
+  border-inline-start-color: var(--color-console-focus);
+  background: linear-gradient(90deg,var(--color-console-selected),transparent);
+}
+
+.debrief-details { margin-top: var(--space-sm); }
+.debrief-details summary {
+  width: fit-content;
+  min-height: 44px;
+  padding: 12px var(--space-md);
+  color: var(--color-console-cyan);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+.debrief-details summary:focus-visible { outline: 1px solid var(--color-console-focus); outline-offset: -2px; }
+.debrief-details[open] { border-top: 1px solid var(--color-console-line); }
+#report-dialog #report-comment { color: var(--color-console-dim); }
+#report-plot { margin: var(--space-md) 0; }
+#report-dialog #report-plot canvas { border: 0; }
+#report-dialog #report-data {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,134px),1fr));
+  gap: 0 var(--space-lg);
+  margin-bottom: var(--space-lg);
+}
+#report-dialog .report-cell { border-bottom-color: var(--color-console-line); }
+#report-dialog .report-cell span { color: var(--color-console-dim); }
+#report-dialog .report-note { color: var(--color-console-dim); }
+
+html[data-airshow-mobile="true"] #report-dialog {
+  width: min(880px,calc(var(--airshow-stage-width) - 28px - 2 * max(var(--play-left),var(--play-right))));
+  padding-block: var(--space-xs);
+}
+html[data-airshow-mobile="true"] .debrief-result {
+  grid-template-columns: clamp(90px,18%,170px) minmax(0,1fr);
+  gap: var(--space-lg);
+  padding-block: clamp(var(--space-lg),calc(var(--debrief-height) * .06),var(--space-xl));
+}
+html[data-airshow-mobile="true"] #report-name { font-size: clamp(1.15rem,calc(var(--debrief-height) * .054),2.5rem); }
+html[data-airshow-mobile="true"] .debrief-metrics { margin-top: var(--space-sm); gap: 0 var(--space-sm); }
+html[data-airshow-mobile="true"] .debrief-metrics dd { font-size: clamp(1.05rem,calc(var(--debrief-height) * .049),1.85rem); }
+
+@media (max-width: 540px) {
+  html:not([data-airshow-mobile="true"]) #report-dialog { width: calc(100% - 28px); }
+  html:not([data-airshow-mobile="true"]) .debrief-result { grid-template-columns: 1fr; gap: var(--space-xl); }
+  html:not([data-airshow-mobile="true"]) .debrief-rank { border: 0; }
+  html:not([data-airshow-mobile="true"]) .debrief-metrics { gap: 0 var(--space-sm); }
+  html:not([data-airshow-mobile="true"]) .debrief-actions button { flex: 1; min-width: 0; }
+}

@@ -1,0 +1,1262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script>
+<script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',isFollowing:true,isAuthor:false,data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false,hasFanMedal:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    var userProf={status:'ok',uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true,data:{uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true}};set('getUserProfile',function(){return Promise.resolve(userProf);});set('getUserInfo',function(){return Promise.resolve(userProf);});
+    var authorProf={status:'ok',mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:'',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:''}};set('getAuthorProfile',function(){return Promise.resolve(authorProf);});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));v=(typeof v==='number'?v:0);return Promise.resolve({status:'ok',score:v,rank:1,data:{score:v,rank:1}});});
+    set('getRankList',function(){var a=[];a.items=[];a.list=[];a.status='ok';a.data={items:[],list:[]};return Promise.resolve(a);});
+    set('getMyRank',function(){return Promise.resolve({status:'ok',ranked:false,rank:0,data:{ranked:false,rank:0}});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({status:'ok',orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0},data:{orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0}}});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script>
+
+
+
+<script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=65943283956736;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>阿比斯</title>
+<link rel="stylesheet" href="./style-020684f78b42.css">
+</head>
+<body>
+<main id="game" aria-label="阿比斯">
+<canvas id="world" aria-label="立体像素地牢"></canvas>
+<div class="shade"></div>
+<canvas id="hud" width="640" height="360" aria-label="选择角色后开始冒险，WASD 移动，鼠标左键攻击，J 自动瞄准攻击，Q 切换武器，空格翻滚，Esc 暂停"></canvas>
+<div id="hud-labels" aria-hidden="true"></div>
+<canvas id="transition" hidden aria-hidden="true"></canvas>
+<button id="duel-skip" hidden>跳过演出  ▸</button>
+<div id="actions"><button class="icon" id="audio" title="声音 M"><canvas width="15" height="15"></canvas></button><button class="icon" id="pause" aria-label="暂停" title="暂停 Esc"><canvas width="15" height="15"></canvas></button></div>
+<button id="bomb" class="button" hidden title="放置炸弹 C · 翻滚可踢开" aria-label="放置炸弹"><svg viewBox="0 0 16 16" width="31" height="31" shape-rendering="crispEdges"><path fill="#ffba43" d="M9 1h4v2H9v2H7V3h2zM14 0h2v2h-2zM13 3h2v2h-2z"/><path fill="#cfbdff" d="M5 4h5v2h2v2h2v5h-2v2H3v-2H1V8h2V6h2z"/><path fill="#695190" d="M5 6h5v1h2v2h1v3h-2v2H4v-2H2V9h1V7h2z"/><path fill="#342749" d="M11 8h1v4h-2v1H5v-1H4v-1h5V9h2z"/><path fill="#fff4ce" d="M4 8h3v2H4z"/></svg><span>2</span></button>
+<button id="reload" hidden class="button" title="换弹 R">换弹</button>
+<button id="chart" hidden aria-label="章节地图" title="地图 Tab"></button>
+<button id="training-exit" hidden class="icon">返回大厅</button>
+<button id="codex" hidden class="icon" title="查看冒险背包 B">冒险背包 B</button>
+<button id="truck" hidden class="icon" title="大运货车 · 无敌 15 秒，急转漂移，撞碎障碍"><img alt=""><b></b><span></span></button>
+<button id="transform" hidden class="icon" title="高达变身器 · 无敌 10 秒，切换步枪与军刀"><img alt=""><b></b><span></span></button>
+<div id="touch">
+  <div id="move" class="stick" role="group" aria-label="移动摇杆"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0l5 5h-3v5h5V7l5 5-5 5v-3h-5v5h3l-5 5-5-5h3v-5H5v3l-5-5 5-5v3h5V5H7z"/></svg></i><b></b><b></b><b></b><b></b></div>
+  <div id="shoot" class="stick" role="group" aria-label="攻击摇杆，按住自动瞄准，拖动指定方向"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle fill="none" stroke="currentColor" stroke-width="2" cx="12" cy="12" r="8"/><path d="M11 0h2v7h-2zM11 17h2v7h-2zM0 11h7v2H0zM17 11h7v2h-7zM12 8l4 4-4 4-4-4z"/></svg></i><b></b><b></b><b></b><b></b></div>
+  <button id="roll" class="roll">翻滚</button>
+  <button id="swap" class="roll" aria-label="切换武器" hidden><canvas width="48" height="48"></canvas><span>切换</span></button>
+  <button id="skill" class="roll" hidden></button>
+</div>
+<div id="interaction">
+  <button id="proceed" class="button primary" hidden></button>
+  <button id="gamble" class="button" hidden>机遇拾取</button>
+  <button id="salvage" class="button" hidden>分解</button>
+</div>
+<div id="panel" hidden></div>
+<div id="home"></div>
+<section id="hall" hidden aria-label="圆桌厅堂"></section>
+<section id="title" aria-label="阿比斯 · 星晶远征">
+  <div class="vault-trim" aria-hidden="true"></div>
+  <div class="gate" aria-hidden="true"><i></i><i></i></div>
+  <nav aria-label="主菜单">
+    <button id="journey" class="button cta" data-go="continue" hidden>继续旅途</button>
+    <button id="splash" class="button cta" data-go="home">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#522030" d="M2 1h3v1h2v1h2v2h2v1h2v1h2v2h-2v1h-2v1H9v2H7v1H5v1H2z"/><path fill="#9e3f27" d="M4 4h2v1h2v1h2v1h2v2h-2v1H8v1H6v1H4z"/></svg><span id="start-label">进入大厅</span>
+    </button>
+    <button class="button" data-go="armory">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#408aca" d="M1 1h4v2h2v2h2v2h2v2l-2 2H7V9H5V7H3V5H1z"/><path fill="#c4f3ff" d="M1 1h3v2h2v2h2v2H6V6H4V4H2z"/><path fill="#74e6fa" d="M11 1h4v4h-2v2h-2v2H9v2H6V8h1V6h2V4h2z"/><path fill="#fff" d="M13 1h2v1h-1v2h-2v2h-2v2H8V6h2V4h2V2h1z"/><path fill="#e79147" d="M1 13h2v-2h2v2H3v2H1zm10-2h2v2h2v2h-2v-2h-2z"/><path fill="#ffdc6a" d="M2 8h3v2h2v2h1v2H6v-2H4v-2H2zm9 2h1V8h2v2h-2v2h-2v2H8v-2h2v-2z"/></svg>锻造图鉴
+    </button>
+    <button class="button" data-go="shop">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#fa902d" d="M6 1h4v2h2v2h2v5h-3v5H5v-5H2V5h2V3h2z"/><path fill="#ffdd63" d="M6 1h4v2h2v2h2v3h-3V6H9v7H6V6H5v2H2V5h2V3h2z"/><path fill="#fffaaf" d="M7 1h2v2H7v2H5v2H3V5h1V3h3zM6 8h1v4H6z"/><path fill="#fff4ad" d="M1 10h1v1h1v1H2v1H1v-1H0v-1h1zm12-9h1v1h1v1h-1v1h-1V3h-1V2h1z"/></svg>永久强化
+    </button>
+    <button class="button" data-go="help">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#824b3d" d="M2 2h12v13H2z"/><path fill="#fff2bf" d="M3 11h11v3H3z"/><path fill="#a978ed" d="M2 1h12v10H2z"/><path fill="#5a42ab" d="M3 1h2v10H3zm3 2h6v6H6z"/><path fill="#ffdc77" d="M8 3h2v2h2v2h-2v2H8V7H6V5h2z"/><path fill="#fff" d="M8 5h2v2H8z"/><path fill="#ff697b" d="M6 12h2v4H6z"/></svg>远征手册
+    </button>
+    <button class="button" data-go="settings">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#95ddd7" fill-rule="evenodd" d="M6 0h4v2h2V1h2v1h1v2h-1v2h2v4h-2v2h1v2h-1v1h-2v-1h-2v2H6v-2H4v1H2v-1H1v-2h1v-2H0V6h2V4H1V2h1V1h2v1h2zM6 5v1H5v4h1v1h4v-1h1V6h-1V5z"/><path fill="#effffa" d="M6 0h4v2H6zM2 2h2v2H2zM0 6h2v3H0zM5 4h6v1H5z"/><path fill="#5890b7" d="M6 14h4v2H6zm6-2h2v2h-2zm2-6h2v4h-2z"/></svg>游戏设置
+    </button>
+  </nav>
+  <div class="title-tools">
+    <button class="button toy-reward-entry" data-go="toy-rewards">B 站奖励</button>
+    <div class="wallet"><span id="wallet" title="星晶"></span><b id="wins"></b></div>
+    <button id="title-sound" class="icon" title="声音 M"><canvas width="15" height="15"></canvas></button>
+    <button id="full" class="icon" title="全屏" aria-label="全屏"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#fff4d5" d="M1 1h6v2H3v4H1zm8 0h6v6h-2V3H9zm4 8h2v6H9v-2h4zM1 9h2v4h4v2H1z"/></svg></button>
+  </div>
+  <button id="daily" data-go="daily" hidden>
+    <span id="daily-icon" aria-hidden="true"></span>
+    <span class="daily-label">每日签到<small>星晶 +100</small></span>
+    <span id="daily-action" aria-live="polite">领取</span>
+  </button>
+  <div class="title-note"><kbd>WASD</kbd> 选择　空格确认　Esc 返回</div>
+</section>
+</main>
+<script id="toy-sdk" src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js" async></script>
+<script type="module" src="./game-KL6XIP3K.js"></script>
+<!--
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Copyright (c) 2022, TakWolf (https://takwolf.com),
+with Reserved Font Name 'Fusion Pixel'.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+Copyright (c) 2019-2023 Minseo Lee (itoupluk427@gmail.com)
+
+
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+
+http://scripts.sil.org/OFL
+
+
+
+
+
+-----------------------------------------------------------
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+-----------------------------------------------------------
+
+
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimulate worldwide
+
+development of collaborative font projects, to support the font creation
+
+efforts of academic and linguistic communities, and to provide a free and
+
+open framework in which fonts may be shared and improved in partnership
+
+with others.
+
+
+
+The OFL allows the licensed fonts to be used, studied, modified and
+
+redistributed freely as long as they are not sold by themselves. The
+
+fonts, including any derivative works, can be bundled, embedded, 
+
+redistributed and/or sold with any software provided that any reserved
+
+names are not used by derivative works. The fonts and derivatives,
+
+however, cannot be released under any other type of license. The
+
+requirement for fonts to remain under this license does not apply
+
+to any document created using the fonts or their derivatives.
+
+
+
+DEFINITIONS
+
+"Font Software" refers to the set of files released by the Copyright
+
+Holder(s) under this license and clearly marked as such. This may
+
+include source files, build scripts and documentation.
+
+
+
+"Reserved Font Name" refers to any names specified as such after the
+
+copyright statement(s).
+
+
+
+"Original Version" refers to the collection of Font Software components as
+
+distributed by the Copyright Holder(s).
+
+
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+
+or substituting -- in part or in whole -- any of the components of the
+
+Original Version, by changing formats or by porting the Font Software to a
+
+new environment.
+
+
+
+"Author" refers to any designer, engineer, programmer, technical
+
+writer or other person who contributed to the Font Software.
+
+
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge, to any person obtaining
+
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+
+redistribute, and sell modified and unmodified copies of the Font
+
+Software, subject to the following conditions:
+
+
+
+1) Neither the Font Software nor any of its individual components,
+
+in Original or Modified Versions, may be sold by itself.
+
+
+
+2) Original or Modified Versions of the Font Software may be bundled,
+
+redistributed and/or sold with any software, provided that each copy
+
+contains the above copyright notice and this license. These can be
+
+included either as stand-alone text files, human-readable headers or
+
+in the appropriate machine-readable metadata fields within text or
+
+binary files as long as those fields can be easily viewed by the user.
+
+
+
+3) No Modified Version of the Font Software may use the Reserved Font
+
+Name(s) unless explicit written permission is granted by the corresponding
+
+Copyright Holder. This restriction only applies to the primary font name as
+
+presented to the users.
+
+
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+
+Software shall not be used to promote, endorse or advertise any
+
+Modified Version, except to acknowledge the contribution(s) of the
+
+Copyright Holder(s) and the Author(s) or with their explicit written
+
+permission.
+
+
+
+5) The Font Software, modified or unmodified, in part or in whole,
+
+must be distributed entirely under this license, and must not be
+
+distributed under any other license. The requirement for fonts to
+
+remain under this license does not apply to any document created
+
+using the Font Software.
+
+
+
+TERMINATION
+
+This license becomes null and void if any of the above conditions are
+
+not met.
+
+
+
+DISCLAIMER
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+[Cubic 11]
+
+These fonts are free software.
+
+Unlimited permission is granted to use, copy, and distribute them, with or without modification, either commercially or noncommercially.
+
+THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
+
+此字型是免費的。
+
+無論您是否進行對本字型進行商業或非商業性修改，均可無限制地使用，複製和分發它們。
+
+本字型的衍生品之授權必須與此字型相同，且不作任何擔保。
+
+[JF Dot M+H 12]
+
+Copyright(c) 2005 M+ FONTS PROJECT
+
+[M+ BITMAP FONTS]
+
+Copyright (C) 2002-2004 COZ
+
+These fonts are free software.
+
+Unlimited permission is granted to use, copy, and distribute it, with or without modification, either commercially and noncommercially.
+
+THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
+
+これらのフォントはフリー（自由な）ソフトウエアです。
+
+あらゆる改変の有無に関わらず、また商業的な利用であっても、自由にご利用、複製、再配布することができますが、全て無保証とさせていただきます。
+
+
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+
+https://scripts.sil.org/OFL
+
+
+
+
+
+-----------------------------------------------------------
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+-----------------------------------------------------------
+
+
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimulate worldwide
+
+development of collaborative font projects, to support the font creation
+
+efforts of academic and linguistic communities, and to provide a free and
+
+open framework in which fonts may be shared and improved in partnership
+
+with others.
+
+
+
+The OFL allows the licensed fonts to be used, studied, modified and
+
+redistributed freely as long as they are not sold by themselves. The
+
+fonts, including any derivative works, can be bundled, embedded, 
+
+redistributed and/or sold with any software provided that any reserved
+
+names are not used by derivative works. The fonts and derivatives,
+
+however, cannot be released under any other type of license. The
+
+requirement for fonts to remain under this license does not apply
+
+to any document created using the fonts or their derivatives.
+
+
+
+DEFINITIONS
+
+"Font Software" refers to the set of files released by the Copyright
+
+Holder(s) under this license and clearly marked as such. This may
+
+include source files, build scripts and documentation.
+
+
+
+"Reserved Font Name" refers to any names specified as such after the
+
+copyright statement(s).
+
+
+
+"Original Version" refers to the collection of Font Software components as
+
+distributed by the Copyright Holder(s).
+
+
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+
+or substituting -- in part or in whole -- any of the components of the
+
+Original Version, by changing formats or by porting the Font Software to a
+
+new environment.
+
+
+
+"Author" refers to any designer, engineer, programmer, technical
+
+writer or other person who contributed to the Font Software.
+
+
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge, to any person obtaining
+
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+
+redistribute, and sell modified and unmodified copies of the Font
+
+Software, subject to the following conditions:
+
+
+
+1) Neither the Font Software nor any of its individual components,
+
+in Original or Modified Versions, may be sold by itself.
+
+
+
+2) Original or Modified Versions of the Font Software may be bundled,
+
+redistributed and/or sold with any software, provided that each copy
+
+contains the above copyright notice and this license. These can be
+
+included either as stand-alone text files, human-readable headers or
+
+in the appropriate machine-readable metadata fields within text or
+
+binary files as long as those fields can be easily viewed by the user.
+
+
+
+3) No Modified Version of the Font Software may use the Reserved Font
+
+Name(s) unless explicit written permission is granted by the corresponding
+
+Copyright Holder. This restriction only applies to the primary font name as
+
+presented to the users.
+
+
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+
+Software shall not be used to promote, endorse or advertise any
+
+Modified Version, except to acknowledge the contribution(s) of the
+
+Copyright Holder(s) and the Author(s) or with their explicit written
+
+permission.
+
+
+
+5) The Font Software, modified or unmodified, in part or in whole,
+
+must be distributed entirely under this license, and must not be
+
+distributed under any other license. The requirement for fonts to
+
+remain under this license does not apply to any document created
+
+using the Font Software.
+
+
+
+TERMINATION
+
+This license becomes null and void if any of the above conditions are
+
+not met.
+
+
+
+DISCLAIMER
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright (c) 2021, TakWolf (https://takwolf.com),
+
+with Reserved Font Name 'Ark Pixel'.
+
+
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+
+https://openfontlicense.org
+
+
+
+
+
+-----------------------------------------------------------
+
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+
+-----------------------------------------------------------
+
+
+
+PREAMBLE
+
+The goals of the Open Font License (OFL) are to stimulate worldwide
+
+development of collaborative font projects, to support the font creation
+
+efforts of academic and linguistic communities, and to provide a free and
+
+open framework in which fonts may be shared and improved in partnership
+
+with others.
+
+
+
+The OFL allows the licensed fonts to be used, studied, modified and
+
+redistributed freely as long as they are not sold by themselves. The
+
+fonts, including any derivative works, can be bundled, embedded,
+
+redistributed and/or sold with any software provided that any reserved
+
+names are not used by derivative works. The fonts and derivatives,
+
+however, cannot be released under any other type of license. The
+
+requirement for fonts to remain under this license does not apply
+
+to any document created using the fonts or their derivatives.
+
+
+
+DEFINITIONS
+
+"Font Software" refers to the set of files released by the Copyright
+
+Holder(s) under this license and clearly marked as such. This may
+
+include source files, build scripts and documentation.
+
+
+
+"Reserved Font Name" refers to any names specified as such after the
+
+copyright statement(s).
+
+
+
+"Original Version" refers to the collection of Font Software components as
+
+distributed by the Copyright Holder(s).
+
+
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+
+or substituting -- in part or in whole -- any of the components of the
+
+Original Version, by changing formats or by porting the Font Software to a
+
+new environment.
+
+
+
+"Author" refers to any designer, engineer, programmer, technical
+
+writer or other person who contributed to the Font Software.
+
+
+
+PERMISSION & CONDITIONS
+
+Permission is hereby granted, free of charge, to any person obtaining
+
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+
+redistribute, and sell modified and unmodified copies of the Font
+
+Software, subject to the following conditions:
+
+
+
+1) Neither the Font Software nor any of its individual components,
+
+in Original or Modified Versions, may be sold by itself.
+
+
+
+2) Original or Modified Versions of the Font Software may be bundled,
+
+redistributed and/or sold with any software, provided that each copy
+
+contains the above copyright notice and this license. These can be
+
+included either as stand-alone text files, human-readable headers or
+
+in the appropriate machine-readable metadata fields within text or
+
+binary files as long as those fields can be easily viewed by the user.
+
+
+
+3) No Modified Version of the Font Software may use the Reserved Font
+
+Name(s) unless explicit written permission is granted by the corresponding
+
+Copyright Holder. This restriction only applies to the primary font name as
+
+presented to the users.
+
+
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+
+Software shall not be used to promote, endorse or advertise any
+
+Modified Version, except to acknowledge the contribution(s) of the
+
+Copyright Holder(s) and the Author(s) or with their explicit written
+
+permission.
+
+
+
+5) The Font Software, modified or unmodified, in part or in whole,
+
+must be distributed entirely under this license, and must not be
+
+distributed under any other license. The requirement for fonts to
+
+remain under this license does not apply to any document created
+
+using the Font Software.
+
+
+
+TERMINATION
+
+This license becomes null and void if any of the above conditions are
+
+not met.
+
+
+
+DISCLAIMER
+
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+阿比斯 · 声音素材
+以下素材包标注为 CC0 1.0，原作者及来源如下。
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Kenney
+Impact Sounds      https://kenney.nl/assets/impact-sounds
+RPG Audio          https://kenney.nl/assets/rpg-audio
+Digital Audio      https://kenney.nl/assets/digital-audio
+Interface Sounds   https://kenney.nl/assets/interface-sounds
+Casino Audio       https://kenney.nl/assets/casino-audio
+以上五组经 CC0 Sounds 镜像取得 https://cc0-sounds.exi.software/
+Sci-Fi Sounds      https://opengameart.org/content/sci-fi-sounds
+
+artisticdude
+RPG Sound Pack     https://opengameart.org/content/rpg-sound-pack
+Swishes Sound Pack https://opengameart.org/content/swishes-sound-pack
+
+StarNinjas         https://opengameart.org/users/starninjas
+20 Sword Sound Effects (Attacks and Clashes)
+https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+
+游戏使用部分音效片段，经剪辑、重采样、均衡、变调和分层混音。所有素材随 HTML 内嵌，游戏无需联网。
+
+
+附加像素特效与合成音（MIT）
+https://github.com/888wing/pixel-vfx-codex/tree/7636ee640563ecdb018e3afb6e8a92f260e4f4bc
+energy-burst, healing-field, ice-shatter, revival-bloom
+MIT License
+
+Copyright (c) 2026 Pixel VFX Codex contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Third-party notices
+-------------------------------------------------------------------------------
+
+1. 00GameDevs effects (https://00gamedevs.com/)
+   The 64 effects in fx/ are pixel-art reinterpretations of the 00GameDevs VFX
+   library; effect names, descriptions, colours and timings in data/ come from
+   its catalogue. The original exported effect code is licensed:
+
+   The MIT License
+   Copyright (c) 2026 00GameDevs (@00vchannel)
+   (full text identical to the MIT text above)
+
+   The 00GameDevs website UI, branding, avatars and promotional images are not
+   covered by that license and are not used here.
+
+2. pixel-plays (https://github.com/amirmushichge/pixel-plays)
+   engine/pxfx.js adapts techniques from pixel-plays engine.js: the 4x4 Bayer
+   matrix, the hue-shifted ramp rule, the hash/value-noise functions, sphere
+   shading, cast shadows and depth-buffer edges.
+
+   MIT License
+   Copyright (c) 2026 Amir Mushich
+   (full text identical to the MIT text above)
+
+   pixel-plays music is not MIT and is not used here.
+
+https://github.com/winkidney/pixelfx-godot/tree/88eeaaf3033987843265eb81f6061510c0dd664d/godot-particle/addons/pixelfx_particles/sfx
+ice/frost-nova, holy/heal-aoe, spawn/shatter-death, impacts/ground-slam, impacts/shield-block, ui/health-bar-hit, moves/lightning-call, arcane/blink-in
+MIT License
+
+Copyright (c) 2026 Patch
+Copyright (c) 2026 Hugo Duprez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+clipload1.wav — Brian MacIntosh (BMacZero), CC0
+https://opengameart.org/content/gun-reload-sound-effects
+
+技能语音节选（用户指定参考，原音频版权归原作者）
+奶蛙 https://www.bilibili.com/video/BV1auFZzaE4W/
+咕咕嘎嘎 https://www.bilibili.com/video/BV1ewwxesEu4/
+菲比啾比 https://www.bilibili.com/video/BV1Vfau6iEmB/
+Doro https://www.bilibili.com/video/BV1gkXKBYENz/
+
+-->
+
+
+
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',isFollowing:true,isAuthor:false,data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false,hasFanMedal:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    var userProf={status:'ok',uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true,data:{uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true}};set('getUserProfile',function(){return Promise.resolve(userProf);});set('getUserInfo',function(){return Promise.resolve(userProf);});
+    var authorProf={status:'ok',mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:'',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:''}};set('getAuthorProfile',function(){return Promise.resolve(authorProf);});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));v=(typeof v==='number'?v:0);return Promise.resolve({status:'ok',score:v,rank:1,data:{score:v,rank:1}});});
+    set('getRankList',function(){var a=[];a.items=[];a.list=[];a.status='ok';a.data={items:[],list:[]};return Promise.resolve(a);});
+    set('getMyRank',function(){return Promise.resolve({status:'ok',ranked:false,rank:0,data:{ranked:false,rank:0}});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({status:'ok',orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0},data:{orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0}}});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

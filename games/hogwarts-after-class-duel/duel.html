@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=63147859779584;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script><script>if(window.self===window.top){window.location.replace("https://www.bilibili.com/toy/hogwarts-after-class-duel/63147859779584-v89106/duel.html");}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080c16">
+  <link rel="icon" href="data:,">
+  <title>霍格沃茨·课后决斗</title>
+  <script type="module" crossorigin src="./assets/duel-BtaYqSIy.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="stylesheet" crossorigin href="./assets/duel-CRSyKZsV.css">
+</head>
+<body>
+  <audio id="duel-music" preload="none" loop></audio>
+  <canvas id="arena" aria-label="决斗大厅"></canvas>
+  <div id="fiendfyre-cutin" class="ultimate-cutin" hidden aria-hidden="true"></div>
+  <div id="fiendfyre-impact" hidden aria-hidden="true"></div>
+
+  <!-- KOF Arcade Combat HUD -->
+  <header id="fight-hud" aria-label="对阵比分" hidden>
+    <div class="side player">
+      <div class="hud-portrait-wrap">
+        <span class="hud-tag">1P</span>
+        <img id="hud-player-art" class="hud-portrait" alt="">
+      </div>
+      <div class="hud-fighter">
+        <div class="fighter-name"><strong id="player-name">哈利</strong><span id="player-state"></span></div>
+        <div class="meter-shell"><span id="mine-trail" class="hp-trail" aria-hidden="true"></span><meter id="mine" min="0" max="100" value="100" aria-label="我方生命"></meter></div>
+        <div class="vitals"><b id="mine-hp">100 / 100</b><span id="mine-wins" aria-label="我方回合胜场">○○</span></div>
+      </div>
+    </div>
+
+    <div class="round">
+      <span class="round-label">ROUND <b id="round-number">01</b></span>
+      <strong id="round-clock" aria-label="回合剩余秒数">60</strong>
+      <span id="fight-format" class="round-sub">三局两胜</span>
+    </div>
+
+    <div class="side enemy">
+      <div class="hud-portrait-wrap">
+        <span class="hud-tag">CPU</span>
+        <img id="hud-rival-art" class="hud-portrait" alt="">
+      </div>
+      <div class="hud-fighter">
+        <div class="fighter-name"><strong id="enemy-name">德拉科</strong><span id="enemy-power" hidden>双重</span><span id="enemy-state"></span></div>
+        <div class="meter-shell"><span id="theirs-trail" class="hp-trail" aria-hidden="true"></span><meter id="theirs" min="0" max="100" value="100" aria-label="对手生命"></meter></div>
+        <div class="vitals"><b id="theirs-hp">100 / 100</b><span id="theirs-wins" aria-label="对手回合胜场">○○</span></div>
+      </div>
+    </div>
+
+    <div class="hud-tools">
+      <button id="pause" aria-label="暂停对战" title="暂停（Esc）">Ⅱ</button>
+      <button id="emote-btn" class="hud-emote-btn" type="button" aria-label="发表情挑衅" title="发表情挑衅（T）">💬<small>T</small></button>
+    </div>
+  </header>
+
+  <p id="notice" role="status"></p>
+  <p id="combat-detail" aria-live="polite"></p>
+  <div id="duel-lesson" hidden>
+    <p id="duel-lesson-text" role="status"></p>
+    <button id="duel-lesson-skip" type="button">跳过</button>
+  </div>
+  <div id="round-stamp" aria-hidden="true" hidden></div>
+  <div id="battle-bubbles" class="battle-bubbles" aria-hidden="true">
+    <div class="battle-emote-lane is-left">
+      <img id="battle-emote-0" class="battle-side-emote is-left" alt="" hidden>
+      <div id="battle-bubble-0" class="battle-bubble" hidden><span class="bubble-badge">✨</span><span class="bubble-text"></span><i class="bubble-tail"></i></div>
+    </div>
+    <div class="battle-emote-lane is-right">
+      <img id="battle-emote-1" class="battle-side-emote is-right" alt="" hidden>
+      <div id="battle-bubble-1" class="battle-bubble" hidden><span class="bubble-badge">✨</span><span class="bubble-text"></span><i class="bubble-tail"></i></div>
+    </div>
+  </div>
+
+  <!-- KOF Arcade Control Deck -->
+  <footer hidden aria-label="决斗动作">
+    <div class="movement" role="group" aria-label="移动与跳跃">
+      <div id="movement-zone" role="group" aria-label="浮动摇杆。按住左侧向左右拖动，向上跳跃，向下防御普攻">
+        <div id="movement-stick" aria-hidden="true">
+          <span class="stick-up">跳</span>
+          <span class="stick-left">‹</span>
+          <span class="stick-right">›</span>
+          <span class="stick-down">防御</span>
+          <span class="stick-knob"></span>
+        </div>
+      </div>
+      <button data-direction="-1" aria-label="向左移动"><span aria-hidden="true">◂</span><small>A</small></button>
+      <button data-direction="1" aria-label="向右移动"><span aria-hidden="true">▸</span><small>D</small></button>
+      <button id="jump" data-key="空格"><span>跳跃</span><small>空格</small></button>
+      <button id="descend" data-key="X" hidden><span>下石台</span><small>X</small></button>
+    </div>
+    <div id="mana" aria-label="大招魔力">
+      <div><span class="mana-caption">MAX POWER · 大招魔力</span><strong id="energy">30%</strong></div>
+      <progress id="power" max="100" value="30" aria-label="大招魔力"></progress>
+    </div>
+    <div class="actions" role="group" aria-label="施法和防御">
+      <button id="stun" data-key="U" data-touch-label="控制"><span id="control-name">昏昏倒地</span> <small>U</small></button>
+      <button id="fire" data-key="I" data-touch-label="重击"><span id="finisher-name">除你武器</span> <small>I</small></button>
+      <button id="ultimate" data-key="O" data-touch-label="奥义"><span id="ultimate-name">厉火</span> <small>O</small></button>
+      <button id="basic" data-key="J" data-touch-label="普攻"><span id="basic-name">基础咒</span> <small>J</small></button>
+      <button id="guard" data-key="K" data-touch-label="护盾"><span>铁甲护身</span> <small>K</small></button>
+      <button id="dash" data-key="L" data-touch-label="闪避" title="配合朝向对手的方向可前滚换边"><span>闪避</span> <small>L</small></button>
+    </div>
+  </footer>
+
+  <!-- KOF Layered Menu System -->
+  <main id="duel-menu" class="duel-menu" data-screen="home">
+    <!-- Multi-Layer Visual Backdrop -->
+    <div class="menu-bg-layer" aria-hidden="true">
+      <div class="bg-slide bg-home"></div>
+      <div class="bg-slide bg-roster"></div>
+      <div class="bg-slide bg-setup"></div>
+      <div class="bg-slide bg-versus"></div>
+      <div class="menu-fx-embers"></div>
+      <div class="menu-scanlines"></div>
+      <div class="menu-vignette"></div>
+    </div>
+
+    <div class="menu-frame">
+      <div class="menu-bar">
+        <span class="menu-brand">决斗俱乐部 <em>WIZARD FIGHTER</em></span>
+        <nav class="step-track" aria-label="对战流程">
+          <span data-step="home"><b>01</b> 标题</span>
+          <span data-step="roster"><b>02</b> 选人</span>
+          <span data-step="setup"><b>03</b><em id="setup-step-name">难度</em></span>
+          <span data-step="versus"><b>04</b> 决斗</span>
+        </nav>
+        <span id="load-status" role="status">正在准备决斗场</span>
+      </div>
+
+      <!-- 1. TITLE / ATTRACT SCREEN -->
+      <section class="menu-screen home-screen" data-view="home" aria-labelledby="home-title">
+        <div class="home-content">
+          <h1 id="home-title">霍格沃茨·<span>课后决斗</span></h1>
+          <p class="home-sub">横版魔法格斗</p>
+          <button id="continue-campaign" class="primary home-continue" type="button" hidden></button>
+          <div class="home-cta-wrap">
+            <button id="begin-campaign" class="primary kof-cta" type="button" disabled>
+              <span class="cta-main">闯关挑战</span>
+              <span class="cta-arrow" aria-hidden="true">▶</span>
+            </button>
+            <button id="begin" class="quiet" type="button" disabled>自由决斗</button>
+            <button id="show-board" class="quiet" type="button">闯关排行</button>
+          </div>
+          <div class="home-tools">
+            <button id="show-controls" class="quiet" type="button">操作说明</button>
+            <label class="toggle-pill"><input id="impact-audio" type="checkbox" checked>命中音效</label>
+            <label class="toggle-pill"><input id="music-home" type="checkbox" checked>背景音乐</label>
+            <label class="toggle-pill graphics-setting">
+              <select id="duel-graphics" aria-label="画质">
+                <option value="high">最高画质</option>
+                <option value="smooth">流畅画质</option>
+              </select>
+            </label>
+          </div>
+          <button id="show-stickers" class="quiet home-sticker-btn" type="button">✦ 巫师表情包 <em>60</em></button>
+          <p id="controls-help" class="controls-help" hidden>A/D 移动 · 空格跳跃 · 按住 S 或 ↓ 防普攻，技能命中会破防击倒 · X 下石台 · J 普攻 · K 铁甲护身 · L 闪避 · U 控制 / I 重击 / O 奥义。手机按住左下区域唤出摇杆，左右移动，向上跳跃，向下防御。</p>
+        </div>
+        <div class="home-art" aria-hidden="true">
+          <span class="home-slash"></span>
+          <span class="home-ring"></span>
+          <img class="home-rival" src="./fx/ultimate-draco-portrait.webp" alt="">
+          <img class="home-fighter" src="./fx/fiendfyre-portrait.webp" alt="">
+          <figure class="home-action-stage home-clash-stage" title="点击触发法术对轰冲击波">
+            <img class="home-clash-art" src="./ui/portraits/home-clash.webp" alt="">
+            <span class="home-clash-aura-left" aria-hidden="true"></span>
+            <span class="home-clash-aura-right" aria-hidden="true"></span>
+            <canvas id="home-clash-canvas" class="home-clash-canvas" aria-hidden="true"></canvas>
+          </figure>
+          <span class="home-vs-badge">VS</span>
+        </div>
+        <a id="home-author" class="home-author" href="https://space.bilibili.com/3706971379206933" target="_blank" rel="noopener noreferrer">
+          <span>游戏作者</span>
+          <strong>B站AI编程大狮子</strong>
+          <span class="home-author-link">B站主页 ↗</span>
+        </a>
+      </section>
+
+      <!-- 2. KOF CHARACTER SELECT SCREEN (WITH HEX RADAR + 4-SKILL SHOWCASE) -->
+      <section class="menu-screen roster-screen" data-view="roster" aria-labelledby="roster-title" hidden>
+        <div class="screen-head roster-head">
+          <div>
+            <div class="head-kicker">CHARACTER SELECT · STEP 02</div>
+            <h2 id="roster-title">选择参战巫师</h2>
+          </div>
+          <div class="roster-faction-badge" id="selected-faction">GRYFFINDOR · 格兰芬多</div>
+        </div>
+
+        <div class="lineup">
+          <!-- Left: Hero Spotlight + Dedicated Hexagonal Radar Chart -->
+          <div class="roster-preview">
+            <div class="preview-stage">
+              <span class="p1-corner">1P SELECT</span>
+              <span class="hero-power-rank" id="selected-rank">A+</span>
+              <span class="preview-aura" aria-hidden="true"></span>
+              <img id="selected-art" alt="">
+              <figure id="selected-illustration" class="portrait-sheet" hidden><img id="selected-illustration-art" alt=""></figure>
+              <div id="preview-chibi" class="preview-chibi" hidden title="点击让Q版哈利再庆祝一次">
+                <canvas id="preview-chibi-canvas" aria-hidden="true"></canvas>
+              </div>
+              <div class="preview-identity">
+                <p id="selected-role" class="field-label"></p>
+                <h3 id="selected-name"></h3>
+                <p id="selected-stats"></p>
+              </div>
+            </div>
+
+            <!-- Dedicated 6-Axis Hexagonal Radar Panel -->
+            <div class="radar-panel" aria-label="角色六边形能力图">
+              <div class="radar-head">
+                <span>六维战力雷达</span>
+                <em id="radar-total">综合 84</em>
+              </div>
+              <div class="radar-wrap">
+                <svg id="hero-radar" viewBox="0 0 240 216" role="img" aria-label="六边形属性雷达图">
+                  <defs>
+                    <linearGradient id="radarFillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop id="radar-stop-1" offset="0%" stop-color="#ffd875" stop-opacity="0.72"/>
+                      <stop id="radar-stop-2" offset="100%" stop-color="#ff5a36" stop-opacity="0.34"/>
+                    </linearGradient>
+                  </defs>
+                  <g id="radar-grid"></g>
+                  <polygon id="radar-poly" fill="url(#radarFillGrad)" stroke="#ffd875" stroke-width="2.4" stroke-linejoin="round"/>
+                  <g id="radar-dots"></g>
+                  <g id="radar-labels"></g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 5x2 Fighter Grid + 4-Skill Cards -->
+          <div class="roster-list">
+            <div id="roster" role="group" aria-label="选择巫师"></div>
+
+            <div class="skills-showcase" aria-label="角色技能介绍">
+              <div class="skills-head">
+                <span>✦ 专属招式与奥义技能</span>
+                <p id="kit-hint" aria-live="polite"></p>
+              </div>
+              <div id="skill-cards" class="skill-cards"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button type="button" class="quiet" data-back="home">◀ 返回标题</button>
+          <button type="button" id="pick-difficulty" class="primary">选择难度与场地 ▶</button>
+        </div>
+      </section>
+
+      <!-- 3. KOF DIFFICULTY & ARENA SETUP SCREEN -->
+      <section class="menu-screen setup-screen" data-view="setup" aria-labelledby="setup-title" hidden>
+        <div class="screen-head setup-head">
+          <div>
+            <div class="head-kicker">DIFFICULTY &amp; STAGE · STEP 03</div>
+            <h2 id="setup-title">选择难度与对阵</h2>
+          </div>
+          <div class="matchup-chip" aria-hidden="true">
+            <div class="chip-side p1"><img id="setup-p1-art" alt=""><div><em>1P</em><span id="setup-p1-name">哈利</span></div></div>
+            <strong>VS</strong>
+            <div class="chip-side cpu"><img id="setup-cpu-art" alt=""><div><em>CPU</em><span id="setup-cpu-name">德拉科</span></div></div>
+          </div>
+        </div>
+
+        <div class="setup-body">
+          <div id="difficulty-presets" role="group" aria-label="难度预设">
+            <button type="button" data-difficulty="1" data-tier="novice">
+              <span class="tier-rank">C</span>
+              <em class="tier-stars">★☆☆☆</em>
+              <span class="tier-name">入门</span>
+              <small>LV.01 · 熟悉招式</small>
+              <div class="tier-meter"><i style="width:24%"></i></div>
+            </button>
+            <button type="button" data-difficulty="5" data-tier="standard">
+              <span class="tier-rank">B</span>
+              <em class="tier-stars">★★☆☆</em>
+              <span class="tier-name">标准</span>
+              <small>LV.05 · 经典攻防</small>
+              <div class="tier-meter"><i style="width:52%"></i></div>
+            </button>
+            <button type="button" data-difficulty="9" data-tier="expert">
+              <span class="tier-rank">A</span>
+              <em class="tier-stars">★★★☆</em>
+              <span class="tier-name">专家</span>
+              <small>LV.09 · 精准反制</small>
+              <div class="tier-meter"><i style="width:82%"></i></div>
+            </button>
+            <button type="button" data-difficulty="11" data-tier="god">
+              <span class="tier-rank">S+</span>
+              <em class="tier-stars">★★★★</em>
+              <span class="tier-name">神级</span>
+              <small>LV.11 · 极限压迫</small>
+              <div class="tier-meter"><i style="width:100%"></i></div>
+            </button>
+          </div>
+
+          <p id="difficulty-description" aria-live="polite"></p>
+          <p id="enemy-bonuses" class="enemy-bonuses"></p>
+
+          <div id="match-setup">
+            <label><span>AI 精细等级</span><select id="ai-level">
+              <option value="1">1 级</option><option value="2">2 级</option><option value="3">3 级</option>
+              <option value="4">4 级</option><option value="5" selected>5 级</option><option value="6">6 级</option>
+              <option value="7">7 级</option><option value="8">8 级</option><option value="9">9 级</option>
+              <option value="10">10 级</option><option value="11">11 级</option>
+            </select></label>
+            <label><span>电脑对手</span><select id="rival-select"><option value="">自动匹配</option></select></label>
+            <label><span>决斗场地</span><select id="stage-select">
+              <option value="great_hall">霍格沃茨大礼堂（四院旗帜 · 悬浮烛火）</option>
+              <option value="quidditch">魁地奇球场（绿茵球门 · 金色飞贼）</option>
+              <option value="forbidden_forest">午夜禁林（月夜雾林 · 荧光孢子）</option>
+              <option value="chamber">斯莱特林密室（翡翠水渠 · 毒蛇火盆）</option>
+              <option value="astronomy_tower">天文塔星空场（星轨天台 · 旋转浑天仪）</option>
+            </select></label>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button type="button" class="quiet" data-back="roster">◀ 返回选人</button>
+          <button id="go" class="primary kof-go" type="button">进入格斗 · FIGHT! <span aria-hidden="true">▶</span></button>
+        </div>
+      </section>
+
+      <!-- 4. KOF EXPLOSIVE VS FACE-OFF SCREEN -->
+      <section class="menu-screen challenge-screen" data-view="campaign" aria-labelledby="campaign-title" hidden>
+        <div><h2 id="campaign-title">闯关挑战</h2><p>过关后自动解锁下一关，战败可重试当前关。</p></div>
+        <div class="campaign-settings">
+          <div id="campaign-difficulties" class="difficulty-tabs" role="group" aria-label="闯关难度"></div>
+          <p id="campaign-bonuses" aria-live="polite"></p>
+          <ol id="campaign-stages" class="campaign-stages"></ol>
+        </div>
+        <div class="menu-actions">
+          <button type="button" class="quiet" data-back="roster">返回选人</button>
+          <button id="campaign-friend-mode" class="quiet" type="button" aria-pressed="false" hidden>好友单关</button>
+          <button id="campaign-go" class="primary" type="button">挑战第一关 ▶</button>
+        </div>
+      </section>
+
+      <section class="menu-screen challenge-screen" data-view="board" aria-labelledby="board-title" hidden>
+        <div class="board-head-row">
+          <div>
+            <h2 id="board-title">B站全服排行榜</h2>
+            <p>接入哔哩哔哩 Toy 云端排行 · 按通关数与战功积分实时排名</p>
+          </div>
+          <div class="board-head-tools">
+            <span id="board-my-rank" class="board-my-rank" hidden></span>
+            <button type="button" id="board-refresh" class="quiet">刷新榜单</button>
+          </div>
+        </div>
+        <div class="board-wrap">
+          <p id="board-empty" role="status">正在连接 B站全服排行榜…</p>
+          <table id="board-table" hidden><thead><tr><th>排名</th><th>B站玩家</th><th>角色</th><th>通关</th><th>战功积分</th></tr></thead><tbody id="board-rows"></tbody></table>
+        </div>
+        <div class="menu-actions board-actions"><button type="button" id="board-back" class="quiet">返回</button><div id="board-difficulties" class="difficulty-tabs" role="group" aria-label="排行榜难度"></div></div>
+      </section>
+
+      <section class="menu-screen stickers-screen" data-view="stickers" aria-labelledby="sticker-pack-title" hidden>
+        <div class="screen-head stickers-head">
+          <div>
+            <div class="head-kicker">WIZARD EMOTE GALLERY · 60 张全收录</div>
+            <h2 id="sticker-pack-title">伏地魔 · Q版6连表情</h2>
+            <p id="sticker-pack-faction" class="stickers-faction">DARK LORD · 黑魔王</p>
+          </div>
+          <div class="stickers-head-actions">
+            <span class="stickers-tip">点击任意表情放大 · 一键保存 PNG</span>
+            <button type="button" id="stickers-back" class="quiet" data-back="home">◀ 返回标题</button>
+          </div>
+        </div>
+        <div id="sticker-hero-tabs" class="sticker-hero-tabs" role="tablist" aria-label="选择巫师角色"></div>
+        <div id="sticker-grid" class="sticker-grid"></div>
+        <div id="sticker-lightbox" class="sticker-lightbox" hidden>
+          <div class="sticker-lb-card" role="dialog" aria-modal="true" aria-label="表情预览">
+            <button type="button" id="sticker-lb-close" class="sticker-lb-close" aria-label="关闭">✕</button>
+            <span id="sticker-lb-mood" class="sticker-lb-mood"></span>
+            <div class="sticker-lb-stage">
+              <img id="sticker-lb-img" alt="">
+            </div>
+            <p id="sticker-lb-text" class="sticker-lb-text"></p>
+            <div class="sticker-lb-actions">
+              <button type="button" id="sticker-lb-copy" class="quiet">复制台词</button>
+              <button type="button" id="sticker-lb-save" class="primary">保存单张表情 PNG</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="menu-screen versus-screen" data-view="versus" aria-label="即将对阵" hidden>
+        <div class="versus-fighter">
+          <span class="vs-corner p1">1P PLAYER</span>
+          <img id="versus-player-art" alt="">
+          <div class="vs-nameplate"><small id="versus-player-role">玩家参战</small><h2 id="versus-player"></h2></div>
+        </div>
+        <div class="versus-divider">
+          <strong aria-hidden="true">VS</strong>
+          <p id="versus-meta"></p>
+          <p id="versus-loading" role="status" hidden>正在准备本场对手与法术…</p>
+          <button id="versus-cancel" type="button" class="quiet" hidden>返回</button>
+        </div>
+        <div class="versus-fighter rival">
+          <span class="vs-corner cpu">CPU RIVAL</span>
+          <img id="versus-rival-art" alt="">
+          <div class="vs-nameplate"><small id="versus-rival-role">电脑对手</small><h2 id="versus-rival"></h2></div>
+        </div>
+      </section>
+
+      <!-- 5. ORIGINAL HOGWARTS WAX-SEAL & ARCADE DUEL REPORT SCREEN -->
+      <section class="menu-screen result-screen" data-view="result" aria-labelledby="result-title" hidden>
+        <div class="result-banner-head">
+          <span class="result-banner-line" aria-hidden="true"></span>
+          <p id="result-heading" class="result-top-heading">DUEL CHRONICLE · 决斗战功令</p>
+          <span class="result-banner-line" aria-hidden="true"></span>
+        </div>
+
+        <article id="result-card" class="result-card" title="点击战功令全屏放大，方便截屏保存">
+          <img id="result-bg" class="result-card-bg" alt="">
+          <span class="result-card-scrim" aria-hidden="true"></span>
+          <span class="result-card-frame" aria-hidden="true"></span>
+          <span class="result-card-shimmer" aria-hidden="true"></span>
+
+          <!-- Embossed Hogwarts Wax Seal Rank Stamp -->
+          <div id="result-rank-hex" class="result-wax-seal tier-s" aria-label="决斗评级">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <path class="wax-outer" d="M60 4 L68 11 L79 7 L84 17 L96 17 L97 29 L108 33 L105 44 L115 52 L109 62 L115 73 L105 80 L107 92 L95 95 L93 107 L81 105 L75 115 L64 110 L55 117 L47 109 L36 113 L31 102 L19 101 L19 89 L8 84 L12 73 L4 64 L11 54 L5 43 L16 37 L15 25 L27 23 L31 12 L42 15 L49 5 Z"/>
+              <circle class="wax-ring" cx="60" cy="60" r="41"/>
+              <circle class="wax-inner" cx="60" cy="60" r="35"/>
+            </svg>
+            <span class="wax-top">RANK</span>
+            <b id="result-rank-letter">S</b>
+          </div>
+
+          <div class="result-card-body">
+            <div class="result-ribbon-row">
+              <span id="result-kicker" class="result-house-ribbon">HOGWARTS DUEL · 决斗俱乐部</span>
+              <span id="result-date" class="result-date-stamp">2026.12.06</span>
+            </div>
+
+            <div class="result-hero-block">
+              <div class="result-title-line">
+                <h2 id="result-title">哈利</h2>
+                <span id="result-label" class="result-verdict-stamp">VICTORY · 胜出</span>
+              </div>
+              <div class="result-tags">
+                <span id="result-tag-match">对手 · 德拉科</span>
+                <span id="result-tag-diff">标准 · 5 级</span>
+                <span id="result-tag-stage" hidden>第 1 / 5 关</span>
+              </div>
+              <p id="result-quote" class="result-quote">「除你武器！霍格沃茨的课后决斗可没那么容易赢。」</p>
+              <p id="result-boss-tip" hidden></p>
+            </div>
+
+            <div id="result-campaign-strip" class="result-campaign-strip" role="list" aria-label="闯关进度" hidden></div>
+
+            <!-- Arcane Score Meter -->
+            <div class="result-score-panel">
+              <div class="result-score-head">
+                <span id="result-score-caption">决斗战功积分</span>
+                <strong id="result-score-num">880</strong>
+              </div>
+              <div class="result-score-track" aria-hidden="true"><i id="result-score-fill"></i></div>
+            </div>
+
+            <!-- 2x2 Skewed Arcade Combat Ledger -->
+            <div class="result-metrics" aria-label="本场战斗数据">
+              <div class="metric-tile"><span>决斗耗时</span><b id="result-m-time">00:34</b></div>
+              <div class="metric-tile"><span>造成伤害</span><b id="result-m-dealt">214</b></div>
+              <div class="metric-tile"><span>受到伤害</span><b id="result-m-taken">82</b></div>
+              <div class="metric-tile"><span id="result-m-fourth-label">最终比分</span><b id="result-m-fourth">2 : 0</b></div>
+            </div>
+
+            <div class="result-card-foot">
+              <span id="result-author">作者 · B站AI编程大狮子</span>
+              <span id="run-score" class="result-run-badge" aria-live="polite" hidden></span>
+            </div>
+          </div>
+
+          <!-- Live 3D Q-Version Wizard on Pedestal -->
+          <div id="result-chibi" class="result-chibi" aria-hidden="true">
+            <canvas id="result-chibi-canvas"></canvas>
+            <span class="result-chibi-plate">1P DUELIST</span>
+          </div>
+
+          <img id="result-art" class="result-fallback-art" alt="" hidden>
+          <p id="result-summary" hidden></p>
+          <p id="result-score" hidden></p>
+          <span class="result-fs-hint" aria-hidden="true">轻触任意处退出全屏</span>
+        </article>
+
+        <div class="result-actions" id="result-actions">
+          <button id="rematch" class="result-btn is-primary" type="button">再来一场 ▶</button>
+          <button id="result-friend" class="result-btn is-gold" type="button" hidden>发起好友挑战</button>
+          <button id="result-more" class="result-btn" type="button" aria-expanded="false" aria-controls="result-more-panel" hidden>战功令与更多</button>
+          <div id="result-more-panel" class="result-more-panel">
+            <button id="result-fullscreen" class="result-btn is-gold" type="button">全屏展卡</button>
+            <button id="result-save-png" class="result-btn" type="button">导出战功令</button>
+            <button id="result-switch-bg" class="result-btn" type="button">切换画卷</button>
+            <button id="result-board" class="result-btn" type="button" hidden>荣誉榜单</button>
+            <button type="button" class="result-btn" data-back="roster">更换巫师</button>
+          </div>
+          <button type="button" class="result-btn" data-back="home">返回大厅</button>
+        </div>
+      </section>
+
+      <section class="menu-screen friend-screen" data-view="friend" aria-labelledby="friend-title" hidden>
+        <article class="friend-card">
+          <header class="friend-heading">
+            <h2 id="friend-title" tabindex="-1">好友挑战</h2>
+          </header>
+          <p id="friend-meta"></p>
+          <ol id="friend-route" class="friend-route" aria-label="挑战路线"></ol>
+          <section id="friend-invitation" class="friend-matchup friend-invitation" aria-label="挑战详情" hidden>
+            <figure id="friend-invite-hero" class="friend-duelist friend-host"></figure>
+            <div class="friend-target">
+              <div id="friend-scores"></div>
+              <p id="friend-loading" role="status" hidden></p>
+            </div>
+            <figure id="friend-invite-rival" class="friend-duelist friend-guest"></figure>
+          </section>
+          <section id="friend-matchup" class="friend-matchup" aria-label="双方战绩对比" hidden>
+            <figure id="friend-host" class="friend-duelist friend-host"></figure>
+            <div class="friend-matchup-center">
+              <p id="friend-verdict"></p>
+              <table id="friend-comparison" class="friend-comparison" aria-label="双方战绩数据"></table>
+            </div>
+            <figure id="friend-guest" class="friend-duelist friend-guest"></figure>
+          </section>
+          <p id="friend-rule"></p>
+          <p id="friend-status" role="status" hidden></p>
+          <code id="friend-link" tabindex="0" hidden></code>
+          <div class="friend-actions">
+            <button id="friend-primary" class="result-btn is-primary" type="button" hidden></button>
+            <button id="friend-share" class="result-btn is-gold" type="button" hidden></button>
+            <button id="friend-back" class="result-btn" type="button">返回大厅</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- 6. PAUSE OVERLAY -->
+      <section class="menu-screen pause-screen" data-view="pause" aria-labelledby="pause-title" hidden>
+        <div class="pause-card">
+          <div class="head-kicker">MATCH PAUSED</div>
+          <h2 id="pause-title">决斗暂停</h2>
+          <p class="pause-keys">A/D 移动 · 空格跳跃 · 按住 S 或 ↓ 防普攻 · X 下石台 · J 普攻 · K 铁甲护身 · L 闪避 · U/I/O 施法</p>
+          <button id="resume" class="primary" type="button">继续决斗 ▶</button>
+          <button type="button" class="quiet" data-back="roster">重新选人</button>
+          <button type="button" class="quiet" data-back="home">返回标题</button>
+          <label class="toggle-pill pause-music"><input id="music-pause" type="checkbox" checked>背景音乐</label>
+        </div>
+      </section>
+      <dialog id="hero-unlock" class="hero-unlock" aria-labelledby="hero-unlock-title">
+        <h2 id="hero-unlock-title"></h2>
+        <p>关注作者 B站AI编程大狮子，并为本作投稿点赞、投币、收藏，即可解锁这 6 名巫师。</p>
+        <ul>
+          <li id="unlock-follow-status">关注作者 · 待检查</li>
+          <li id="unlock-triple-status">投稿三连 · 待检查</li>
+        </ul>
+        <p id="unlock-message" role="status"></p>
+        <div class="hero-unlock-actions">
+          <button type="button" class="quiet" id="unlock-follow">去关注</button>
+          <button type="button" class="quiet" id="unlock-video" hidden>去投稿三连</button>
+          <button type="button" class="primary" id="unlock-check">检查解锁</button>
+          <button type="button" class="quiet" id="unlock-close">返回选人</button>
+        </div>
+      </dialog>
+    </div>
+  </main>
+  <aside>请横屏进入决斗大厅</aside>
+</body>
+</html>

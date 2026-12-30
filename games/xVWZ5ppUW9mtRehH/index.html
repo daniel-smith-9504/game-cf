@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<script>(function(){var ok=false;try{ok=localStorage.getItem('toyAuth')==='1'}catch(e){}if(!ok){location.replace('../../index.html')}})();</script>
+<script>
+(function(){
+  try{
+  var W=window;
+  if(W.__toyUnlockInstalled){return;} W.__toyUnlockInstalled=1;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',isFollowing:true,isAuthor:false,data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false,hasFanMedal:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    var userProf={status:'ok',uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true,data:{uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true}};set('getUserProfile',function(){return Promise.resolve(userProf);});set('getUserInfo',function(){return Promise.resolve(userProf);});
+    var authorProf={status:'ok',mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:'',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:''}};set('getAuthorProfile',function(){return Promise.resolve(authorProf);});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));v=(typeof v==='number'?v:0);return Promise.resolve({status:'ok',score:v,rank:1,data:{score:v,rank:1}});});
+    set('getRankList',function(){var a=[];a.items=[];a.list=[];a.status='ok';a.data={items:[],list:[]};return Promise.resolve(a);});
+    set('getMyRank',function(){return Promise.resolve({status:'ok',ranked:false,rank:0,data:{ranked:false,rank:0}});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({status:'ok',orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0},data:{orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0}}});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{}; install(W.toy);
+  var n=0,iv=setInterval(function(){install(W.toy);if(++n>120)clearInterval(iv);},200);
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  var CLICK=/检查|验证|核验|检测/;
+  var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+  setInterval(function(){
+    var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+    for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+      if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+      var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+      try{el.click();}catch(e){}}
+  },700);
+  }catch(e){}
+})();
+</script>
+<script>(function(){try{var W=window;if(!W.parent||W.parent===W){return;}var T=["pointerdown","touchstart","wheel"],done=false;
+var on=function(e){try{if(done||(e&&e.isTrusted===false)){return;}done=true;
+ for(var i=0;i<T.length;i++){W.removeEventListener(T[i],on,true);}
+ W.parent.postMessage({ns:"toy-shell-ability",type:"first_interaction"},"*");}catch(x){}};
+for(var i=0;i<T.length;i++){W.addEventListener(T[i],on,{capture:true,passive:true});}}catch(e){}})();</script><script>(function(){try{
+var W=window;if(W.__TOY_PERF__){return;}
+var P=W.performance;if(!P||!P.getEntriesByType){return;}
+var M={fw:[],sent:false};W.__TOY_PERF__=M;
+M.pnow=function(){try{return P.now?P.now():(Date.now()-M.t0);}catch(e){return 0;}};
+M.head=Math.round(P.now?P.now():0);
+M.t0=Math.round((P.timeOrigin!==undefined&&P.timeOrigin!==null)?P.timeOrigin:
+ ((P.timing&&P.timing.navigationStart)||Date.now()));
+M.sid=(W.crypto&&W.crypto.randomUUID)?W.crypto.randomUUID():
+ (Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10));
+M.fcp=undefined;
+M.readFCP=function(){try{
+ if(M.fcp!==undefined){return M.fcp;}
+ var es=P.getEntriesByType("paint")||[];
+ for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"){M.fcp=Math.round(es[i].startTime);return M.fcp;}}
+}catch(e){}
+return M.fcp;};
+try{var po=new W.PerformanceObserver(function(l){try{
+ var es=l.getEntries();for(var i=0;i<es.length;i++){
+  if(es[i].name==="first-contentful-paint"&&M.fcp===undefined){M.fcp=Math.round(es[i].startTime);
+   try{if(M.onFCP){M.onFCP();}}catch(e){}}}
+}catch(e){}});
+try{po.observe({type:"paint",buffered:true});}catch(e){po.observe({entryTypes:["paint"]});}
+}catch(e){}
+M.probe=function(){try{
+ var hit=[];var d=document;
+ var add=function(k){if(hit.indexOf(k)<0){hit.push(k);}};
+ if(W.unityInstance||W.UnityLoader||W.createUnityInstance){add("unity");}
+ if(W.vm||W.Scratch||W.ScratchVM){add("scratch");}
+ if(W.cc||W.cocos){add("cocos");}
+ if(W.Godot){add("godot");}
+ if(W.PIXI){add("pixi");}
+ if(W.Phaser){add("phaser");}
+ if(W.THREE){add("three");}
+ if(W.BABYLON){add("babylon");}
+ if(W.WebAssembly&&W.Module&&(W.Module.asm||W.Module.wasmBinary||W._malloc)){add("wasm");}
+ if(W.Vue||d.querySelector&&d.querySelector("[data-v-app]")){add("vue");}
+ if(W.React||W.ReactDOM){add("react");}
+ for(var i=0;i<hit.length;i++){if(M.fw.indexOf(hit[i])<0){M.fw.push(hit[i]);}}
+}catch(e){}};
+M.kind=function(){try{
+ var cv=document.getElementsByTagName?document.getElementsByTagName("canvas"):[];
+ var engine=["unity","scratch","cocos","godot","pixi","phaser","three","babylon"];
+ var hasEngine=false;
+ for(var i=0;i<engine.length;i++){if(M.fw.indexOf(engine[i])>=0){hasEngine=true;break;}}
+ if(cv&&cv.length>0){return hasEngine?"canvas-engine":"canvas";}
+ return hasEngine?"dom-engine":"dom";
+}catch(e){return "unknown";}};
+M.collect=function(withKind){try{
+ var nav=(P.getEntriesByType("navigation")||[])[0]||{};
+ var o={toy_id:M.toyID,render_mode:M.renderMode,layer:M.layer,
+  session_id:M.sid,time_origin:M.t0};
+ var put=function(k,v){try{var x=Math.round(v||0);if(x>0){o[k]=x;}}catch(e){}};
+ put("ttfb",nav.responseStart);put("dcl",nav.domContentLoadedEventEnd);
+ put("load",nav.loadEventEnd);put("doc_bytes",nav.decodedBodySize);
+ put("head_ms",M.head);put("transfer_bytes",nav.transferSize);
+ put("encoded_bytes",nav.encodedBodySize);
+ if(withKind){M.probe();o.kind=M.kind();o.fw=M.fw.join(",");}
+ var fcp=M.readFCP();
+ if(fcp!==undefined){o.fcp=fcp;}
+ if(M.fcpEst!==undefined){o.fcp_est=M.fcpEst;}
+ if(M.selfArmed){put("ff_self",M.ffSelf);o.ff_self_src=M.ffSrc||(M.selfDone?"none":"pending");}
+ return o;
+}catch(e){return null;}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.fcpEst=undefined;
+M.armEst=function(){try{
+ if(M.estArmed){return;}M.estArmed=true;
+ if(!W.MutationObserver){return;}
+ var D=document;
+ var SKIP={SCRIPT:1,STYLE:1,LINK:1,META:1,HEAD:1,TITLE:1,NOSCRIPT:1,TEMPLATE:1};
+ var INK={IMG:1,SVG:1,VIDEO:1,INPUT:1,BUTTON:1,TEXTAREA:1,SELECT:1};
+ var vis=function(n){try{var s=W.getComputedStyle(n);
+  return !s||(s.display!=="none"&&s.visibility!=="hidden"&&s.opacity!=="0");
+ }catch(e){return true;}};
+ var scan=function(n,dep){try{
+  if(dep>14){return false;}
+  if(n.nodeType===3){return /\S/.test(n.nodeValue||"");}
+  if(n.nodeType!==1){return false;}
+  if(SKIP[n.tagName]){return false;}
+  if(!vis(n)){return false;}
+  if(INK[n.tagName]){return true;}
+  try{var s=W.getComputedStyle(n);
+   if(s&&s.backgroundImage&&s.backgroundImage!=="none"){return true;}}catch(e){}
+  var c=n.childNodes||[];
+  for(var i=0;i<c.length;i++){if(scan(c[i],dep+1)){return true;}}
+  return false;
+ }catch(e){return false;}};
+ var anc=function(n){try{var p=n.parentNode;
+  while(p&&p.nodeType===1){if(SKIP[p.tagName]||!vis(p)){return false;}p=p.parentNode;}
+  return true;
+ }catch(e){return true;}};
+ var ink=function(n){try{
+  if(!n||!D.body){return false;}
+  if(n!==D.body&&(!D.body.contains||!D.body.contains(n))){return false;}
+  if(!anc(n)){return false;}
+  return scan(n,0);
+ }catch(e){return false;}};
+ var now=function(){try{return Math.round(P.now?P.now():(Date.now()-M.t0));}catch(e){return 0;}};
+ var mark=function(){try{
+  if(M.fcpEst!==undefined){return;}
+  var set=function(){try{if(M.fcpEst===undefined){M.fcpEst=now();}}catch(e){}};
+  if(W.requestAnimationFrame){W.requestAnimationFrame(function(){try{setTimeout(set,0);}catch(e){set();}});}
+  else{setTimeout(set,16);}
+ }catch(e){}};
+ var both=function(){try{mark();if(M.selfMark){M.selfMark();}}catch(e){}};
+ var mo=new W.MutationObserver(function(rs){try{
+  for(var i=0;i<rs.length;i++){
+   var a=rs[i].addedNodes||[];
+   for(var j=0;j<a.length;j++){if(ink(a[j])){both();mo.disconnect();return;}}
+   if(rs[i].type==="characterData"&&ink(rs[i].target)){both();mo.disconnect();return;}}
+ }catch(e){}});
+ mo.observe(D,{childList:true,subtree:true,characterData:true});
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var P=W.performance;if(!P){return;}
+M.ffSelf=undefined;M.ffSrc=undefined;M.cvs=[];
+var hit=function(src){try{
+ if(M.ffSelf!==undefined){return;}
+ M.ffSelf=Math.round(M.pnow());M.ffSrc=src;M.unhookCtx();
+ try{if(M.onSelf){M.onSelf();}}catch(e){}
+}catch(e){}};
+M.unhookCtx=function(){try{
+ var H=W.HTMLCanvasElement;
+ if(M.gcOrig&&H&&H.prototype&&H.prototype.getContext===M.gcWrap){H.prototype.getContext=M.gcOrig;}
+ M.gcOrig=null;M.gcWrap=null;M.cvs=[];
+}catch(e){}};
+M.selfMark=function(){try{
+ if(M.ffSelf!==undefined||!W.requestAnimationFrame){return;}
+ W.requestAnimationFrame(function(){try{
+  W.requestAnimationFrame(function(){try{hit("raf2");}catch(e){}});
+ }catch(e){}});
+}catch(e){}};
+M.armSelf=function(){try{
+ if(M.selfArmed){return;}M.selfArmed=true;
+ var H=W.HTMLCanvasElement;
+ if(!H||!H.prototype||typeof H.prototype.getContext!=="function"){return;}
+ var orig=H.prototype.getContext;
+ M.gcOrig=orig;
+ M.gcWrap=function(t){
+  var r=orig.apply(this,arguments);
+  try{if(r&&M.cvs.length<8){
+   var dup=false;
+   for(var i=0;i<M.cvs.length;i++){if(M.cvs[i].c===this){dup=true;break;}}
+   if(!dup){M.cvs.push({c:this,t:(""+t).toLowerCase(),x:r,bad:false});}}}catch(e){}
+  return r;};
+ H.prototype.getContext=M.gcWrap;
+}catch(e){}};
+M.probeCanvas=function(round){try{
+ if(M.ffSelf!==undefined){return;}
+ var D=document;var gl=false;var tainted=false;
+ for(var i=0;i<M.cvs.length;i++){
+  var q=M.cvs[i];var cv=q.c;var x=q.x;
+  if(q.t.indexOf("webgl")>=0||q.t.indexOf("webgpu")>=0){gl=true;continue;}
+  if(q.bad||q.t!=="2d"||!x||!x.getImageData||!cv){continue;}
+  if(D.body&&D.body.contains&&!D.body.contains(cv)){continue;}
+  if(!cv.clientWidth||!cv.clientHeight||!cv.width||!cv.height){continue;}
+  var w=cv.width,h=cv.height;
+  var pts=[[w>>1,h>>1],[0,0],[w-1,h-1],[w>>2,h>>2]];
+  var p=pts[(round||0)%pts.length];
+  try{
+   var d=x.getImageData(p[0],p[1],1,1).data;
+   if(d[3]!==0||d[0]!==0||d[1]!==0||d[2]!==0){hit("pixel");return;}
+  }catch(er){q.bad=true;if(er&&er.name==="SecurityError"){tainted=true;}}
+ }
+ if(M.ffSrc===undefined){if(gl){M.ffSrc="gl-blind";}else if(tainted){M.ffSrc="tainted";}}
+}catch(e){}};
+}catch(e){}})();(function(){try{
+var W=window;var M=W.__TOY_PERF__;if(!M){return;}
+var NS="toy-shell-ability";
+M.toyID=61963254108160;M.renderMode=2;
+M.layer="content";
+M.armEst();M.armSelf();
+try{var pn=0;var pt=M.pnow();var pdone=function(){try{clearInterval(pk);}catch(e){}
+ try{if(M.unhookCtx){M.unhookCtx();}}catch(e){}
+ M.selfDone=true;try{if(M.onSelf){M.onSelf();}}catch(e){}};
+var pk=setInterval(function(){try{
+ M.probeCanvas(pn);
+ if(M.ffSelf!==undefined||++pn>=12||
+  (M.pnow()-pt)>=3600){pdone();}
+}catch(e){pdone();}},300);}catch(e){}
+M.seq=0;
+var flush=function(rs,up){try{
+ if(up==="self"){if(M.sent3){return;}M.sent3=true;}
+ else if(up){if(M.sent2){return;}M.sent2=true;}
+ else{if(M.sent){return;}M.sent=true;}
+ var o=M.collect(true);if(!o){return;}
+ o.flush_reason=up?(up==="self"?"self":"up"):rs;o.seq=++M.seq;o.ns=NS;o.type="perf";
+ M.pendingOut=(o.ff_self_src==="pending");
+ if(W.parent&&W.parent!==W){W.parent.postMessage(o,"*");}
+}catch(e){}};
+try{var n=0;var tk=setInterval(function(){try{M.probe();if(++n>8||M.done){clearInterval(tk);}}catch(e){}},400);}catch(e){}
+var arm=function(){try{
+ var waited=0;
+ var stop=function(t){try{M.done=true;clearInterval(t);}catch(e){}};
+ var tick=setInterval(function(){try{
+  waited+=300;
+  if(M.readFCP()!==undefined){stop(tick);flush("fcp",M.sent);return;}
+  if(M.fcpEst!==undefined){flush("est",false);}
+  if(waited>=5000){stop(tick);flush("bound",false);}
+ }catch(e){stop(tick);flush("err",false);}},300);
+ M.onFCP=function(){try{
+  if(!M.sent||M.sent2){return;}
+  stop(tick);flush("fcp",true);
+ }catch(e){}};
+ M.onSelf=function(){try{
+  if(!M.sent||M.sent3||!M.pendingOut){return;}
+  flush("self","self");
+ }catch(e){}};
+}catch(e){flush("err",false);}};
+if(document.readyState==="complete"){arm();}
+else{W.addEventListener("load",arm,false);}
+}catch(e){}})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#eef3fb">
+  <title>万物皆可摸</title>
+  <script>
+    (function () {
+      var docEl = document.documentElement;
+      function syncViewportPx() {
+        var vv = window.visualViewport;
+        var w = Math.round((vv && vv.width) || window.innerWidth || docEl.clientWidth || 375);
+        var h = Math.round((vv && vv.height) || window.innerHeight || docEl.clientHeight || 667);
+        if (w > 0) docEl.style.setProperty('--pb-app-w', w + 'px');
+        if (h > 0) {
+          docEl.style.setProperty('--pb-app-h', h + 'px');
+          docEl.style.setProperty('--toy-vh', h + 'px');
+        }
+      }
+      syncViewportPx();
+      window.addEventListener('resize', syncViewportPx);
+      window.addEventListener('orientationchange', syncViewportPx);
+      if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+        window.visualViewport.addEventListener('resize', syncViewportPx);
+      }
+      if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          var rad = Array.isArray(r) ? (Number(r[0]) || 0) : (Number(r) || 0);
+          rad = Math.max(0, Math.min(rad, Math.abs(w) * 0.5, Math.abs(h) * 0.5));
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+    })();
+  </script>
+  <link rel="preload" href="./assets/three-world.js" as="script">
+  <link rel="preload" href="./assets/app-bundle.js" as="script">
+  <script src="_ext/s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js" defer></script>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <section id="hand-fit" role="dialog" aria-modal="true" aria-labelledby="fit-title" hidden>
+    <div class="fit-card">
+      <header><small>手势校准</small><button type="button">跳过</button></header>
+      <h2 id="fit-title" aria-live="polite">张开手掌，放在中央</h2>
+      <canvas width="720" height="388" aria-label="手部实时位置与目标"></canvas>
+      <p></p><div class="fit-track"><i></i></div>
+    </div>
+  </section>
+  <main class="space-stage">
+    <canvas id="world-canvas"></canvas>
+
+    <div class="hud" id="hud-root">
+      <div class="top-hud-stack">
+        <header class="top-bar">
+          <div class="top-status-group">
+            <button id="btn-active-mode" class="active-mode-badge" type="button" title="切换玩法">
+              <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="2" y="2" width="5" height="5" fill="#FB7299"/><rect x="9" y="2" width="5" height="5" fill="#4ADE80"/>
+                <rect x="2" y="9" width="5" height="5" fill="#00AEEC"/><rect x="9" y="9" width="5" height="5" fill="#FDE047"/>
+                <path d="M1 2h1v5H1zM2 1h5v1H2zM7 2h1v5H7zM2 7h5v1H2zM8 2h1v5H8zM9 1h5v1H9zM14 2h1v5h-1zM9 7h5v1H9zM1 9h1v5H1zM2 8h5v1H2zM7 9h1v5H7zM2 14h5v1H2zM8 9h1v5H8zM9 8h5v1H9zM14 9h1v5h-1zM9 14h5v1H9z" fill="#262B44"/>
+              </svg>
+              <span id="active-mode-label">捏捏捏</span>
+              <span class="px-caret" aria-hidden="true">▾</span>
+            </button>
+            <button id="btn-mode-hub" class="pill-btn hub-trigger-btn" type="button" hidden title="切换玩法">玩法</button>
+            <div class="status-pill" id="engine-pill" data-ready="0" title="识别状态">
+              <span class="dot" aria-hidden="true"></span>
+              <span id="engine-status-text">准备中</span>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <div id="pet-cam-seg-group" class="cam-seg-group pet-cam-top-btn" role="group" aria-label="视角控制">
+              <button id="btn-cam-mode" class="seg-btn" type="button" aria-pressed="false" title="自由视角 / 环绕 (V)">视角</button>
+              <button id="btn-auto-orbit" class="seg-btn" type="button" aria-pressed="false" title="自动环绕 (G)">环绕</button>
+              <button id="btn-cam-reset" class="seg-btn" type="button" title="复位视角 (R)">复位</button>
+              <button id="btn-top-clean-ui" class="seg-btn seg-icon-btn" type="button" title="隐藏界面 (H)" aria-label="隐藏界面">
+                <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                  <rect x="4" y="5" width="8" height="6" fill="#FFFFFF"/>
+                  <rect x="6" y="6" width="4" height="4" fill="#00AEEC"/>
+                  <rect x="7" y="7" width="2" height="2" fill="#262B44"/>
+                  <path d="M4 4h8v1H4zM2 5h2v1H2zM12 5h2v1h-2zM1 6h1v4H1zM14 6h1v4h-1zM2 10h2v1H2zM12 10h2v1h-2zM4 11h8v1H4z" fill="#262B44"/>
+                </svg>
+              </button>
+            </div>
+
+            <button id="btn-tree-rank" class="pill-btn" type="button" hidden title="排行榜">
+              <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="4" y="2" width="8" height="6" fill="#FDE047"/>
+                <rect x="6" y="8" width="4" height="3" fill="#F59E0B"/>
+                <rect x="4" y="12" width="8" height="2" fill="#FDE047"/>
+                <path d="M3 1h10v1H3zM2 2h2v4H2zM12 2h2v4h-2zM3 6h1v2H3zM12 6h1v2h-1zM4 8h2v1H4zM10 8h2v1h-2zM5 9h1v3H5zM10 9h1v3h-1zM3 12h2v2H3zM11 12h2v2h-2zM3 14h10v1H3z" fill="#262B44"/>
+              </svg>
+              <span>榜</span>
+            </button>
+            <button id="btn-mode-restart" class="pill-btn icon-only-pill" type="button" hidden title="重开本局" aria-label="重开本局">↻</button>
+
+            <button id="btn-quality-cycle" class="pill-btn quality-pill-btn" type="button" title="切换画质">
+              <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <path d="M8 1h4v1h-1v2h-1v2h3v2h-1v2h-1v2H9v2H7v1H6v-4h1V9H4V7h1V5h1V3h1V1z" fill="#FDE047"/>
+                <path d="M7 1h1v2H7zM6 3h1v2H6zM5 5h1v2H5zM4 7h3v1H4zM6 9h1v2H6zM5 11h1v4H5zM12 1h1v2h-1zM11 3h1v2h-1zM10 6h4v2h-1V7h-3zM12 8h1v2h-1zM10 10h2v2h-2zM8 12h2v2H8zM6 14h2v1H6z" fill="#262B44"/>
+              </svg>
+              <span class="btn-label-full" id="quality-btn-label">自动</span>
+              <span class="btn-label-short" id="quality-btn-short" aria-hidden="true">自动</span>
+            </button>
+
+            <button type="button" id="snow-scene" class="pill-btn" aria-controls="snow-drawer" aria-expanded="false" hidden>场景</button>
+                <button type="button" class="model-btn snow-photo-cta-btn" id="btn-snow-photo" hidden aria-label="拍高清照" title="生成高清雪地照">拍照</button>
+            <button id="btn-sound" class="pill-btn icon-only-pill sound-toggle-btn" type="button" aria-pressed="true" title="开关音效" aria-label="开关音效">
+              <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="3" y="6" width="3" height="4" fill="#00AEEC"/>
+                <path d="M6 5h2v6H6zM8 4h1v8H8z" fill="#38BDF8"/>
+                <path d="M2 6h1v4H2zM3 5h3v1H3zM3 10h3v1H3zM6 4h2v1H6zM6 11h2v1H6zM8 3h2v10H8zM11 5h1v2h-1zM12 7h1v2h-1zM11 9h1v2h-1z" fill="#262B44"/>
+              </svg>
+            </button>
+
+            <button id="btn-settings-toggle" class="pill-btn icon-only-pill settings-toggle-btn" type="button" aria-expanded="false" aria-controls="hud-settings-popover" title="设置" aria-label="设置">
+              <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <rect x="5" y="5" width="6" height="6" fill="#CBD5E1"/>
+                <rect x="7" y="7" width="2" height="2" fill="#FFFFFF"/>
+                <path d="M6 2h4v2H6zM6 12h4v2H6zM2 6h2v4H2zM12 6h2v4h-2zM4 4h2v1H4zM10 4h2v1h-2zM4 11h2v1H4zM10 11h2v1h-2zM4 5h1v6H4zM11 5h1v6h-1zM6 6h4v1H6zM6 9h4v1H6zM6 7h1v2H6zM9 7h1v2H9z" fill="#262B44"/>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <section id="snow-drawer" aria-label="雪地场景" hidden>
+          <strong>雪下地面</strong>
+              <div class="snow-dock-group snow-ground-group" role="group" aria-label="雪下地面材质">
+                <button type="button" class="model-btn snow-pill-btn snow-ground-btn active" data-snow-ground="snow" aria-pressed="true" title="深厚纯积雪（冰蓝深槽）"><span class="snow-swatch" style="background:#dce8f7"></span>厚雪</button>
+                <button type="button" class="model-btn snow-pill-btn snow-ground-btn" data-snow-ground="asphalt" aria-pressed="false" title="冬日冻柏油路面"><span class="snow-swatch" style="background:#414852"></span>柏油</button>
+                <button type="button" class="model-btn snow-pill-btn snow-ground-btn" data-snow-ground="brick" aria-pressed="false" title="暖红砖操场/步道"><span class="snow-swatch" style="background:#a8513d"></span>红砖</button>
+                <button type="button" class="model-btn snow-pill-btn snow-ground-btn" data-snow-ground="wood" aria-pressed="false" title="公园木纹栈道/木桌"><span class="snow-swatch" style="background:#8b5e3c"></span>木板</button>
+                <button type="button" class="model-btn snow-pill-btn snow-ground-btn" data-snow-ground="grass" aria-pressed="false" title="冬日霜绿草坪"><span class="snow-swatch" style="background:#476b41"></span>草地</button>
+                <button type="button" class="model-btn snow-pill-btn snow-ground-btn" data-snow-ground="ice" aria-pressed="false" title="深蓝冰湖/玻璃冰面"><span class="snow-swatch" style="background:#2c587a"></span>冰面</button>
+              </div>
+          <strong>光线</strong>
+              <div class="snow-dock-group" role="group" aria-label="冬日光照">
+                <button type="button" class="model-btn snow-pill-btn active" data-snow-atm="daylight" aria-pressed="true" title="晴日斜光">晴雪</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-atm="bluehour" aria-pressed="false" title="冬日蓝调">蓝调</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-atm="night" aria-pressed="false" title="雪夜路灯暖光">夜灯</button>
+              </div>
+
+          <strong>视角与画质</strong><div id="snow-view"></div>
+        </section>
+
+        <div class="game-hud-ribbon" aria-live="polite">
+          <div class="hud-score-bar tree-score-pill" id="tree-score-pill" hidden>
+            <span class="hud-chip"><span id="tree-pri-name">原木</span> <strong id="tree-logs-num">0</strong>/<span id="tree-logs-total">5</span></span>
+            <span class="hud-chip" id="tree-sec-wrap"><span id="tree-sec-name">树叶</span> <strong id="tree-leaves-num">0</strong>/<span id="tree-leaves-total">56</span></span>
+            <span class="hud-chip hud-chip-muted" id="tree-tool-status">手速 0.0</span>
+            <span class="hud-chip hud-chip-time"><strong id="tree-time-num">0.0s</strong></span>
+          </div>
+          <div class="hud-score-bar snot-score-pill" id="snot-score-pill" hidden>
+            <span class="hud-chip hud-chip-time"><strong id="snot-time-num">30.0s</strong></span>
+            <span class="hud-chip">护衣 <strong id="snot-wave-num">3</strong>/3</span>
+            <span class="hud-chip">纸湿 <strong id="snot-clean-num">0</strong>%</span>
+            <span class="hud-chip">用纸 <strong id="snot-paper-num">0</strong></span>
+            <span class="hud-chip">连击 x<strong id="snot-combo-num">0</strong></span>
+            <span class="hud-chip hud-chip-score"><strong id="snot-score-num">0</strong>分</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="hud-settings-popover" class="settings-popover" role="dialog" aria-label="设置" hidden>
+        <div class="settings-head">
+          <strong>设置</strong>
+          <button id="btn-settings-close" class="settings-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <div class="settings-section">
+          <div class="settings-label">画质</div>
+          <div class="settings-row quality-seg-row" role="group" aria-label="画质档位">
+            <button type="button" class="pill-btn quality-opt-btn active" data-quality-opt="auto">自动</button>
+            <button type="button" class="pill-btn quality-opt-btn" data-quality-opt="high">高清</button>
+            <button type="button" class="pill-btn quality-opt-btn" data-quality-opt="low">流畅</button>
+            <button type="button" class="pill-btn quality-opt-btn" data-quality-opt="ultra">极低</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-label">手势校准</div>
+          <div id="snow-sensitivity-row">
+            <label for="snow-sensitivity">玩雪 · 摄像头移动灵敏度</label>
+            <output for="snow-sensitivity" id="snow-sensitivity-value">100%</output>
+            <input id="snow-sensitivity" type="range" min="50" max="120" step="5" value="100">
+            <button type="button" id="snow-sensitivity-reset" class="pill-btn">恢复默认</button>
+          </div>
+          <div class="settings-row">
+            <button id="btn-calibrate" class="pill-btn" type="button">重新校准手势</button>
+            <button id="btn-mirror-flip" class="pill-btn" type="button" aria-pressed="false">镜像正常</button>
+            <button id="btn-swap-hands" class="pill-btn" type="button" aria-pressed="false">左右手正常</button>
+            <button id="btn-flip-cam" class="pill-btn" type="button" hidden>切镜头</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-label">视角与操控</div>
+          <div class="settings-row">
+            <button id="btn-face-cam" class="pill-btn" type="button" aria-pressed="false">面部视角关</button>
+            <button id="btn-face-stabilize" class="pill-btn" type="button" aria-pressed="true">防抖开</button>
+            <button id="btn-switch-touch-hand" class="pill-btn" type="button" aria-pressed="false">触屏手关</button>
+            <button id="btn-touch-pad" class="pill-btn" type="button" aria-pressed="false">虚拟轮盘关</button>
+            <button id="btn-focus-pet" class="pill-btn" type="button">对准目标</button>
+            <button id="btn-clean-ui" class="pill-btn" type="button">隐藏界面</button>
+          </div>
+        </div>
+        <div class="settings-section settings-pet-group" id="settings-pet-group">
+          <div class="settings-label">辅助</div>
+          <div class="settings-row">
+            <button id="btn-lock-pos" class="pill-btn" type="button" aria-pressed="false">固定关</button>
+            <button id="btn-auto-return" class="pill-btn" type="button" aria-pressed="true">回位开</button>
+            <button id="btn-floor-guides" class="pill-btn" type="button" aria-pressed="false">光圈关</button>
+          </div>
+        </div>
+        <div class="settings-shortcut-tip">快捷键：WASD 移动 · QE 旋转 · V 环绕 · R 复位 · H 藏界面</div>
+        <div class="settings-footer">
+          <button id="btn-stop-cam" class="pill-btn stop-cam-btn" type="button" hidden>返回主页</button>
+        </div>
+      </div>
+
+      <footer class="bottom-area">
+        <div class="bottom-main">
+          <div id="touch-hint" class="touch-hint">伸手入屏互动</div>
+
+          <div class="bottom-bars-row">
+            <div class="model-bar pet-dock-bar" id="pet-spawn-bar" role="group" aria-label="捏捏捏召唤栏">
+              <div class="pet-cat-triggers" role="group" aria-label="召唤分类">
+                <button type="button" class="pet-atlas-trigger-btn" id="btn-open-country-atlas" title="打开波兰球图鉴（5款）">
+                  <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                    <rect x="4" y="3" width="8" height="10" fill="#00AEEC"/>
+                    <rect x="3" y="4" width="10" height="8" fill="#00AEEC"/>
+                    <path d="M5 4h3v3H5zM9 6h3v3H9zM6 9h3v3H6z" fill="#4ADE80"/>
+                    <path d="M5 2h6v1H5zM3 3h2v1H3zM11 3h2v1h-2zM2 4h1v8H2zM13 4h1v8h-1zM3 12h2v1H3zM11 12h2v1h-2zM5 13h6v1H5z" fill="#262B44"/>
+                  </svg>
+                  <span class="atlas-btn-text">波兰球</span>
+                </button>
+                <button type="button" class="pet-atlas-trigger-btn is-humanoid-btn" id="btn-open-humanoid-atlas" title="打开人形玩偶（大肥鱼 / 猫教 / 咕嘎香企鹅）">
+                  <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                    <path d="M3 4h3v2H3zM10 4h3v2h-3zM3 6h10v7H3z" fill="#FB7299"/>
+                    <rect x="5" y="8" width="2" height="2" fill="#FFFFFF"/>
+                    <rect x="9" y="8" width="2" height="2" fill="#FFFFFF"/>
+                    <path d="M3 3h2v1H3zM11 3h2v1h-2zM2 4h1v9H2zM13 4h1v9h-1zM5 4h1v1H5zM10 4h1v1h-1zM6 5h4v1H6zM3 13h10v1H3z" fill="#262B44"/>
+                  </svg>
+                  <span class="atlas-btn-text">人形玩偶</span>
+                </button>
+              </div>
+
+              <div class="pet-quick-strip" id="pet-quick-strip" role="list" aria-label="快捷召唤"></div>
+
+              <div class="pet-dock-actions">
+                <button type="button" class="model-btn icon-action-btn random-pet-btn" id="btn-random-country" title="随机召唤波兰球" aria-label="随机召唤">
+                  <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                    <rect x="3" y="3" width="10" height="10" fill="#FFFFFF"/>
+                    <path d="M3 2h10v1H3zM2 3h1v10H2zM13 3h1v10h-1zM3 13h10v1H3zM5 5h2v2H5zM9 5h2v2H9zM7 7h2v2H7zM5 9h2v2H5zM9 9h2v2H9z" fill="#262B44"/>
+                  </svg>
+                </button>
+                <span class="pet-stage-pill" id="pet-stage-counter" title="场上角色数量">1/12</span>
+                <button type="button" class="model-btn icon-action-btn reset-pets-btn" id="btn-reset-pets" title="重置舞台" aria-label="重置舞台">↺</button>
+              </div>
+            </div>
+
+            <div class="model-bar voxel-stage-bar" role="group" aria-label="方块难度" hidden>
+              <button type="button" class="model-btn active" data-voxel-stage="tree">1·撸树</button>
+              <button type="button" class="model-btn" data-voxel-stage="stone">2·石头</button>
+              <button type="button" class="model-btn" data-voxel-stage="iron">3·铁矿</button>
+              <button type="button" class="model-btn" data-voxel-stage="obsidian">4·黑曜石</button>
+            </div>
+
+            <div class="model-bar snow-dock-bar" id="snow-dock-bar" role="group" aria-label="雪地写字工具栏" hidden>
+              <div class="snow-nav">
+                <button type="button" id="snow-write">写字</button>
+                <button type="button" data-snow-tool="build">堆雪</button>
+              </div>
+              <div id="snow-pens" class="snow-dock-group" role="group" aria-label="写字手势工具">
+                <button type="button" class="model-btn snow-pill-btn snow-auto-btn active" data-snow-tool="auto" aria-pressed="true" title="摄像头自动识别手势：食指写字 / 弯指或捏合提笔 / 比耶双指 / 握拳前推砸坑 / 张掌停住留掌印，扫动推雪，折返抹平" hidden>手势</button>
+                <button type="button" class="model-btn snow-pill-btn active" data-snow-tool="finger" aria-pressed="true" title="☝️ 食指在雪地上深挖写字">食指</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-tool="double" aria-pressed="false" title="✌️ 比耶双指并划平行雪痕">双指</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-tool="fist" aria-pressed="false" title="✊ 握拳压坑砸雪窝">砸雪</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-tool="palm" aria-pressed="false" title="张掌拖动，向前推起雪堆">推雪</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-tool="print" aria-pressed="false" title="按一下留下五指掌印">掌印</button>
+                <button type="button" class="model-btn snow-pill-btn" data-snow-tool="wipe" aria-pressed="false" title="局部抹平雪痕">抹平</button>
+              </div>
+              <div id="snow-parts" class="snow-dock-group" role="group" aria-label="堆雪配件"></div>
+              <div class="snow-dock-group snow-dock-actions">
+                <button id="snow-fold" type="button" aria-label="收起工具栏" aria-expanded="true"></button>
+                <button type="button" class="model-btn snow-pill-btn" id="btn-snow-touch-mode" aria-pressed="false" hidden>写字</button>
+                <button type="button" class="model-btn snow-pill-btn" id="btn-snow-undo" title="撤销上一笔或铺新雪">撤销</button>
+                <button type="button" class="model-btn snow-pill-btn" id="btn-snow-redo">重做</button>
+                <button type="button" class="model-btn snow-pill-btn" id="btn-snow-clear" title="铺上新雪清空">新雪</button>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="pet-key-legend" id="pet-key-legend" hidden></div>
+        </div>
+
+        <div id="touch-cam-controls" class="touch-cam-controls" aria-label="触屏视角控制" hidden>
+          <div class="joy-cluster">
+            <div id="joy-pad" class="joy-pad" role="application" aria-label="移动轮盘">
+              <span class="joy-dir joy-dir-n" aria-hidden="true">▲</span>
+              <span class="joy-dir joy-dir-s" aria-hidden="true">▼</span>
+              <span class="joy-dir joy-dir-w" aria-hidden="true">◀</span>
+              <span class="joy-dir joy-dir-e" aria-hidden="true">▶</span>
+              <div class="joy-ring" aria-hidden="true"></div>
+              <div id="joy-knob" class="joy-knob" aria-hidden="true"></div>
+            </div>
+            <span class="joy-caption" id="joy-caption">摇杆移动</span>
+          </div>
+
+          <div class="touch-cam-right">
+            <div class="touch-mini-row">
+              <button id="btn-touch-orbit" class="touch-mini-btn" type="button" aria-pressed="false" title="切换视角">视</button>
+              <button id="btn-touch-auto" class="touch-mini-btn" type="button" aria-pressed="false" title="自动环绕">绕</button>
+              <button id="btn-touch-reset" class="touch-mini-btn" type="button" title="复位">正</button>
+              <button id="btn-touch-clean-ui" class="touch-mini-btn" type="button" title="隐藏UI">隐</button>
+            </div>
+            <div class="touch-lift-col">
+              <button id="btn-touch-up" class="touch-lift-btn" type="button" aria-label="升高视角">▲</button>
+              <button id="btn-touch-down" class="touch-lift-btn" type="button" aria-label="降低视角">▼</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="pip-wrap" class="pip-wrap collapsed" type="button" title="点击展开或关闭摄像头画面" hidden>
+          <video id="cam-video" playsinline webkit-playsinline muted autoplay></video>
+          <canvas id="pip-overlay" class="pip-overlay" aria-hidden="true"></canvas>
+          <span class="pip-gesture-tag" id="pip-gesture-tag" hidden></span>
+          <span class="pip-label" id="pip-label">显示镜头</span>
+        </button>
+      </footer>
+      <div id="model-credit" class="model-credit">模型作者：猫巫</div>
+    </div>
+
+    <button id="btn-restore-ui" class="restore-ui-pill" type="button" hidden title="显示界面 (H)">显示界面</button>
+
+    <section id="welcome-overlay" class="welcome-overlay" aria-label="万物皆可摸" hidden>
+      <div class="welcome-card">
+        <div class="welcome-hero">
+          <img class="welcome-logo" src="./assets/boot_logo.png" alt="万物皆可摸">
+          <div class="welcome-hero-copy">
+            <span class="hero-badge">PIXEL 3D</span>
+            <h1>万物皆可摸</h1>
+            <p class="hero-sub">隔空手势 · 把手伸进 3D 屏幕</p>
+          </div>
+        </div>
+        <p id="cam-error" class="error-box" hidden></p>
+        <div class="welcome-actions">
+          <button id="btn-start-cam" class="primary-cta" type="button">开启摄像头开始</button>
+          <button id="btn-welcome-touch-mode" class="pill-btn hub-touch-fallback-btn" type="button">免摄像头玩</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="boot-loader" class="boot-loader" aria-label="加载中">
+      <div class="boot-card">
+        <div class="boot-mascot-wrap" aria-hidden="true">
+          <img class="boot-logo-img" src="./assets/boot_logo.png" alt="">
+        </div>
+        <h2 class="boot-title">万物皆可摸</h2>
+        <p id="boot-status" class="boot-status">正在加载 3D 舞台...</p>
+        <div class="boot-bar" aria-hidden="true">
+          <div id="boot-progress-fill" class="boot-bar-fill"></div>
+        </div>
+        <button id="btn-boot-retry" class="pill-btn boot-retry-btn" type="button" hidden onclick="location.reload()">重试加载</button>
+      </div>
+    </section>
+
+    <div id="tree-countdown-badge" class="tree-countdown-badge" aria-live="polite" hidden>
+      <div id="tree-countdown-num" class="tree-countdown-num">3</div>
+      <div id="tree-countdown-sub" class="tree-countdown-sub">清光方块 · 禁撸泥土</div>
+    </div>
+
+    <div id="mode-hub-modal" class="game-modal mode-hub-modal" data-hub-theme="pet" role="dialog" aria-modal="true" aria-label="选择玩法">
+      <div class="hub-pixel-grid-bg" aria-hidden="true"></div>
+      <div class="mode-hub-panel">
+        <div class="hub-header">
+          <div class="hub-brand">
+            <div class="hub-brand-emblem">
+              <img class="hub-brand-logo" src="./assets/boot_logo.png" alt="万物皆可摸" draggable="false">
+            </div>
+            <div class="hub-brand-copy">
+              <div class="hub-title-row">
+                <h1 class="hub-brand-title">万物皆可摸</h1>
+                <span class="hub-px-tag">3D TOY</span>
+              </div>
+              <span class="hub-brand-sub">把手伸进屏幕互动</span>
+            </div>
+          </div>
+          <button id="btn-hub-close" class="pill-btn hub-close-btn" type="button" hidden>✕ 返回</button>
+        </div>
+
+        <div class="coverflow-stage">
+          <button id="btn-cf-prev" class="cf-nav-btn cf-prev" type="button" hidden aria-label="上一个">‹</button>
+          <div id="coverflow-viewport" class="coverflow-viewport">
+            <div id="coverflow-track" class="coverflow-track mode-card-grid" role="list">
+              <button type="button" class="hub-card card-pet active is-center" data-game-mode="pet" role="listitem">
+                <div class="hub-cover-wrap">
+                  <img class="hub-cover-img" src="./assets/cover_pet.jpg" alt="捏捏捏" draggable="false">
+                  <span id="lock-badge-pet" class="hub-lock-pill is-free">免费</span>
+                </div>
+                <div class="hub-card-meta">
+                  <h3 class="hub-big-title">捏捏捏</h3>
+                  <p class="hub-card-sub">5款波兰球 · 人形玩偶</p>
+                </div>
+              </button>
+
+              <button type="button" class="hub-card card-snow" data-game-mode="snow" role="listitem">
+                <div class="hub-cover-wrap">
+                  <img class="hub-cover-img" src="./assets/cover_snow.jpg" alt="雪地写字" draggable="false">
+                  <span id="lock-badge-snow" class="hub-lock-pill is-locked">关注解锁</span>
+                </div>
+                <div class="hub-card-meta">
+                  <h3 class="hub-big-title">雪地写字</h3>
+                  <p class="hub-card-sub">实景写雪 · 拍高清照</p>
+                </div>
+              </button>
+
+              <button type="button" class="hub-card card-tree is-locked" data-game-mode="tree" role="listitem">
+                <div class="hub-cover-wrap">
+                  <img class="hub-cover-img" src="./assets/cover_tree.jpg" alt="撸方块" draggable="false">
+                  <span id="lock-badge-tree" class="hub-lock-pill is-locked">关注解锁</span>
+                </div>
+                <div class="hub-card-meta">
+                  <h3 class="hub-big-title">撸方块</h3>
+                  <p class="hub-card-sub">4阶硬度竞速</p>
+                </div>
+              </button>
+
+              <button type="button" class="hub-card card-snot is-locked" data-game-mode="snot" role="listitem">
+                <div class="hub-cover-wrap">
+                  <img class="hub-cover-img" src="./assets/cover_snot.jpg" alt="擦鼻涕" draggable="false">
+                  <span id="lock-badge-snot" class="hub-lock-pill is-locked">关注解锁</span>
+                </div>
+                <div class="hub-card-meta">
+                  <h3 class="hub-big-title">擦鼻涕</h3>
+                  <p class="hub-card-sub">30秒抽纸护衣</p>
+                </div>
+              </button>
+            </div>
+          </div>
+          <button id="btn-cf-next" class="cf-nav-btn cf-next" type="button" hidden aria-label="下一个">›</button>
+        </div>
+
+        <div class="coverflow-footer">
+          <div id="coverflow-dots" class="coverflow-dots" role="tablist" hidden>
+            <button type="button" class="cf-dot active" data-cf-idx="0" aria-label="捏捏捏"></button>
+            <button type="button" class="cf-dot" data-cf-idx="1" aria-label="雪地写字"></button>
+            <button type="button" class="cf-dot" data-cf-idx="2" aria-label="撸方块"></button>
+            <button type="button" class="cf-dot" data-cf-idx="3" aria-label="擦鼻涕"></button>
+          </div>
+          <p id="hub-cam-error" class="error-box" hidden></p>
+          <div class="hub-enter-actions">
+            <button id="btn-hub-enter" class="primary-cta modal-cta coverflow-enter-btn" type="button">开始「捏捏捏」</button>
+            <button id="btn-hub-touch-mode" class="pill-btn hub-touch-fallback-btn" type="button">
+              <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                <path d="M6 2h2v6h4v2h1v4H5v-2H4V9h2V2z" fill="#FFFFFF"/>
+                <path d="M6 1h2v1H6zM5 2h1v6H5zM8 2h1v5H8zM9 7h3v1H9zM12 8h1v2h-1zM13 10h1v4h-1zM5 14h8v1H5zM4 12h1v2H4zM3 9h1v3H3zM4 8h1v1H4z" fill="#262B44"/>
+              </svg>
+              <span>免摄像头玩</span>
+            </button>
+          </div>
+          <div class="hub-foot-note">本地识别不上传画面 · 更多玩法开发中</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tree-result-modal" class="game-modal" role="dialog" aria-modal="true" hidden>
+      <div class="game-modal-card">
+        <div id="tree-result-badge" class="hero-badge">结算</div>
+        <h2 id="tree-result-title">挑战完成</h2>
+        <p id="tree-result-desc" class="hero-sub"></p>
+        <div id="tree-result-stats" class="result-stats" hidden></div>
+        <div class="modal-actions">
+          <button id="btn-result-hub" class="pill-btn" type="button">切换玩法</button>
+          <button id="btn-result-rank" class="pill-btn" type="button">排行榜</button>
+          <button id="btn-result-retry" class="pill-btn" type="button">重玩</button>
+          <button id="btn-result-next" class="primary-cta modal-cta" type="button" hidden>下一关 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tree-rank-modal" class="game-modal" role="dialog" aria-modal="true" hidden>
+      <div class="game-modal-card rank-card">
+        <div class="rank-sheet-head">
+          <div class="rank-head-left">
+            <span id="tree-rank-badge" class="hero-badge">排行榜</span>
+            <h2 id="tree-rank-title">极速榜</h2>
+          </div>
+          <button id="btn-rank-close" class="settings-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+        <p id="tree-rank-sub" class="hero-sub" hidden></p>
+        <div id="tree-rank-tabs" class="rank-tabs" role="tablist" aria-label="关卡">
+          <button type="button" class="rank-tab-btn active" data-rank-stage="tree">撸树</button>
+          <button type="button" class="rank-tab-btn" data-rank-stage="stone">石头</button>
+          <button type="button" class="rank-tab-btn" data-rank-stage="iron">铁矿</button>
+          <button type="button" class="rank-tab-btn" data-rank-stage="obsidian">黑曜石</button>
+        </div>
+        <div id="tree-rank-list" class="rank-list"></div>
+        <div class="modal-actions">
+          <button id="btn-rank-refresh" class="pill-btn" type="button">刷新</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="country-atlas-modal" class="game-modal country-atlas-modal" role="dialog" aria-modal="true" aria-label="召唤图鉴" hidden>
+      <div class="country-atlas-panel">
+        <div class="atlas-header">
+          <div class="atlas-title-wrap">
+            <h2 class="atlas-title" id="atlas-modal-title">召唤图鉴</h2>
+            <span class="atlas-stage-badge" id="atlas-stage-badge">1/12</span>
+          </div>
+          <div class="atlas-header-actions">
+            <button id="btn-atlas-multi" class="pill-btn atlas-multi-btn" type="button" aria-pressed="false" title="连续召唤">连招关</button>
+            <button id="btn-atlas-random" class="pill-btn atlas-rand-btn" type="button" title="随机召唤">随机</button>
+            <button id="btn-atlas-close" class="settings-close-btn atlas-close-btn" type="button" aria-label="关闭">✕</button>
+          </div>
+        </div>
+
+        <div class="atlas-cat-bar" id="atlas-cat-switch" role="tablist" aria-label="分类">
+          <button type="button" class="atlas-cat-btn active" data-atlas-cat="balls" role="tab" aria-selected="true">
+            <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="4" y="3" width="8" height="10" fill="#00AEEC"/>
+              <rect x="3" y="4" width="10" height="8" fill="#00AEEC"/>
+              <path d="M5 4h3v3H5zM9 6h3v3H9zM6 9h3v3H6z" fill="#4ADE80"/>
+              <path d="M5 2h6v1H5zM3 3h2v1H3zM11 3h2v1h-2zM2 4h1v8H2zM13 4h1v8h-1zM3 12h2v1H3zM11 12h2v1h-2zM5 13h6v1H5z" fill="#262B44"/>
+            </svg>
+            <strong>波兰球</strong>
+            <small>5</small>
+          </button>
+          <button type="button" class="atlas-cat-btn" data-atlas-cat="humanoid" role="tab" aria-selected="false">
+            <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <path d="M3 4h3v2H3zM10 4h3v2h-3zM3 6h10v7H3z" fill="#FB7299"/>
+              <rect x="5" y="8" width="2" height="2" fill="#FFFFFF"/>
+              <rect x="9" y="8" width="2" height="2" fill="#FFFFFF"/>
+              <path d="M3 3h2v1H3zM11 3h2v1h-2zM2 4h1v9H2zM13 4h1v9h-1zM5 4h1v1H5zM10 4h1v1h-1zM6 5h4v1H6zM3 13h10v1H3z" fill="#262B44"/>
+            </svg>
+            <strong>人形玩偶</strong>
+            <small>3</small>
+          </button>
+        </div>
+
+        <div class="atlas-controls" id="atlas-ball-controls" hidden>
+          <div class="atlas-search-box">
+            <svg class="px-ico atlas-search-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="4" y="4" width="5" height="5" fill="#E0F2FE"/>
+              <path d="M4 3h5v1H4zM3 4h1v5H3zM9 4h1v5H9zM4 9h5v1H4zM9 9h2v2H9zM11 11h2v2h-2z" fill="#262B44"/>
+            </svg>
+            <input id="atlas-search-input" class="atlas-search-input" type="search" autocomplete="off" placeholder="搜索国家 / 地区 / 异形...">
+            <button id="btn-atlas-search-clear" class="atlas-search-clear" type="button" hidden aria-label="清空">✕</button>
+          </div>
+          <div class="atlas-tabs" id="atlas-tabs" role="tablist" aria-label="大洲">
+            <button type="button" class="atlas-tab active" data-continent="hot" role="tab" aria-selected="true">热门</button>
+            <button type="button" class="atlas-tab" data-continent="all" role="tab" aria-selected="false">全部 196</button>
+            <button type="button" class="atlas-tab" data-continent="special" role="tab" aria-selected="false">异形 6</button>
+            <button type="button" class="atlas-tab" data-continent="asia" role="tab" aria-selected="false">亚洲</button>
+            <button type="button" class="atlas-tab" data-continent="europe" role="tab" aria-selected="false">欧洲</button>
+            <button type="button" class="atlas-tab" data-continent="africa" role="tab" aria-selected="false">非洲</button>
+            <button type="button" class="atlas-tab" data-continent="americas" role="tab" aria-selected="false">美洲</button>
+            <button type="button" class="atlas-tab" data-continent="oceania" role="tab" aria-selected="false">大洋洲</button>
+          </div>
+          <div class="atlas-subregions" id="atlas-subregions" role="tablist" aria-label="子地区" hidden></div>
+        </div>
+
+        <div class="atlas-grid-scroll" id="atlas-grid-scroll">
+          <div class="atlas-grid" id="atlas-grid" role="list"></div>
+        </div>
+        <input id="custom-model-file-input" type="file" accept=".vrm,.glb" hidden>
+      </div>
+    </div>
+
+    <div id="unlock-gate-modal" class="game-modal unlock-gate-modal" role="dialog" aria-modal="true" aria-labelledby="unlock-gate-title" hidden>
+      <div class="game-modal-card unlock-modal-card">
+        <div class="unlock-px-icon" aria-hidden="true">
+          <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="4" y="7" width="8" height="7" fill="#FDE047"/>
+            <path d="M5 3h6v1H5zM4 4h1v3H4zM11 4h1v3h-1zM3 7h10v1H3zM3 8h1v6H3zM12 8h1v6h-1zM3 14h10v1H3zM7 9h2v3H7z" fill="#262B44"/>
+          </svg>
+        </div>
+        <h2 id="unlock-gate-title" class="unlock-simple-title">关注猫巫联盟解锁全部玩法</h2>
+        <div class="unlock-simple-actions">
+          <button id="btn-unlock-go-space" class="unlock-simple-btn unlock-btn-follow" type="button">去关注猫巫联盟</button>
+          <button id="btn-unlock-go" class="unlock-simple-btn unlock-btn-follow" type="button" hidden>去关注猫巫联盟</button>
+          <button id="btn-unlock-verify" class="unlock-simple-btn unlock-btn-verify" type="button">验证关注</button>
+          <button id="btn-unlock-close" class="unlock-simple-btn unlock-btn-trial" type="button">先玩捏捏捏</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="snow-shutter-flash" class="snow-shutter-flash" aria-hidden="true" hidden></div>
+
+    <div id="snow-photo-modal" class="game-modal snow-photo-modal" role="dialog" aria-modal="true" aria-label="高清雪地照片" hidden>
+      <div class="snow-photo-panel">
+        <div class="snow-photo-head">
+          <div class="snow-photo-title-wrap">
+            <span class="snow-hd-badge">M</span>
+            <h2>雪地相机</h2><span id="lens-info"></span>
+          </div>
+          <button id="btn-snow-photo-close" class="settings-close-btn" type="button" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="snow-photo-body">
+          <div class="snow-photo-frame">
+            <div class="finder"><img draggable="false" id="snow-photo-img" class="snow-photo-img" alt="高清雪地写字照片"><i class="finder-grid" hidden></i><i class="finder-center"></i></div>
+          </div>
+          <div class="camera-desk">
+          <div id="snow-photo-meta" class="snow-photo-meta">正在生成高清照片...</div>
+          <div id="camera-console"></div>
+          <div hidden>
+            <label>快门<select data-camera="shutter"><option value="15">1/15 s</option><option value="30">1/30 s</option><option value="60">1/60 s</option><option value="125">1/125 s</option><option value="250">1/250 s</option><option value="500">1/500 s</option><option value="1000">1/1000 s</option><option value="2000">1/2000 s</option></select></label>
+            <label>光圈<select data-camera="aperture"><option value="1.4">f/1.4</option><option value="2">f/2</option><option value="2.8">f/2.8</option><option value="4">f/4</option><option value="5.6">f/5.6</option><option value="8">f/8</option><option value="11">f/11</option><option value="16">f/16</option></select></label>
+            <label>ISO<select data-camera="iso"><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="400">400</option><option value="800">800</option><option value="1600">1600</option><option value="3200">3200</option></select></label>
+            <label>曝光补偿<select data-camera="ev"><option value="-2">-2 EV</option><option value="-1.5">-1.5 EV</option><option value="-1">-1 EV</option><option value="-0.5">-0.5 EV</option><option value="0">0 EV</option><option value="+0.5">+0.5 EV</option><option value="+1">+1 EV</option><option value="+1.5">+1.5 EV</option><option value="+2">+2 EV</option></select></label>
+            <label>色温<select data-camera="temp"><option value="3000">3000 K</option><option value="4000">4000 K</option><option value="5000">5000 K</option><option value="5500">5500 K</option><option value="6000">6000 K</option><option value="7000">7000 K</option><option value="8000">8000 K</option></select></label>
+            <label>光线方向<select data-camera="side"><option value="0">自然光</option><option value="-1">左侧光</option><option value="1">右侧光</option></select></label>
+            <label>时段<select data-camera="atmosphere"><option value="daylight">晴日</option><option value="bluehour">蓝调</option><option value="night">夜灯</option></select></label>
+            <label>场景<select data-camera="ground"><option value="snow">深雪</option><option value="asphalt">柏油路</option><option value="brick">红砖地</option><option value="wood">木栈道</option><option value="grass">草坪</option><option value="ice">冰湖</option></select></label>
+            <label>天气<select data-camera="snow"><option value="0">无雪</option><option value="1">小雪</option><option value="2">中雪</option><option value="3">大雪</option></select></label>
+          </div>
+          <div class="snow-photo-opts" role="group" aria-label="照片冲印选项">
+            <button type="button" class="pill-btn snow-opt-btn active" data-photo-aspect="4:3" aria-pressed="true">横图 4:3</button>
+            <button type="button" class="pill-btn snow-opt-btn" data-photo-aspect="3:4" aria-pressed="false">竖图 3:4</button>
+            <button type="button" class="pill-btn snow-opt-btn active" id="btn-photo-toggle-date" aria-pressed="true">日期水印开</button>
+            <button type="button" class="pill-btn snow-opt-btn" id="btn-photo-toggle-hand" aria-pressed="false">纯净无手</button>
+          </div>
+          </div>
+        </div>
+
+        <div class="snow-photo-footer">
+          <button id="btn-snow-photo-reshoot" class="pill-btn" type="button">继续写字</button>
+          <button id="btn-camera-reset" class="pill-btn" type="button">重置参数</button>
+          <button id="btn-snow-photo-save" class="primary-cta modal-cta" type="button" aria-label="保存高清照" title="保存高清照"><span></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script>
+    window.__TOY_BOOT_ERRORS__ = [];
+    window.__TOY_ON_SCRIPT_ERR__ = function (el) {
+      try {
+        var src = el && el.getAttribute('src');
+        if (src) window.__TOY_BOOT_ERRORS__.push(src);
+      } catch (_) {}
+    };
+  </script>
+  <script src="./assets/three-world.js" defer onerror="window.__TOY_ON_SCRIPT_ERR__(this)"></script>
+  <script src="./src/toy-sdk.js" defer onerror="window.__TOY_ON_SCRIPT_ERR__(this)"></script>
+  <script src="./src/sound.js" defer onerror="window.__TOY_ON_SCRIPT_ERR__(this)"></script>
+  <script src="./src/depth-math.js" defer onerror="window.__TOY_ON_SCRIPT_ERR__(this)"></script>
+  <script src="./assets/app-bundle.js" defer onerror="window.__TOY_ON_SCRIPT_ERR__(this)"></script>
+  <script>
+    (function () {
+      var BOOT_SCRIPTS = [
+        './assets/three-world.js',
+        './src/toy-sdk.js',
+        './src/sound.js',
+        './src/depth-math.js',
+        './assets/app-bundle.js'
+      ];
+      var inPlaceRetried = false;
+
+      function loadSequential(list, idx, done) {
+        if (idx >= list.length) { if (done) done(); return; }
+        var s = document.createElement('script');
+        s.src = list[idx];
+        s.async = false;
+        s.onload = function () { loadSequential(list, idx + 1, done); };
+        s.onerror = function () { loadSequential(list, idx + 1, done); };
+        document.body.appendChild(s);
+      }
+
+      function recoverBootIfNeeded() {
+        if (window.__HAND_DEPTH_APP__) return;
+        var st = document.getElementById('boot-status');
+        var retryBtn = document.getElementById('btn-boot-retry');
+        if (!inPlaceRetried) {
+          inPlaceRetried = true;
+          if (st) st.textContent = '网络稍慢，正在重连...';
+          var missing = [];
+          if (!window.ThreeHandWorld) missing.push(BOOT_SCRIPTS[0]);
+          if (!window.HandToyBridge) missing.push(BOOT_SCRIPTS[1]);
+          if (!window.SpatialAudio) missing.push(BOOT_SCRIPTS[2]);
+          if (!window.HandDepthMath) missing.push(BOOT_SCRIPTS[3]);
+          missing.push(BOOT_SCRIPTS[4]);
+          loadSequential(missing, 0, function () {
+            if (!window.__HAND_DEPTH_APP__ && retryBtn) retryBtn.hidden = false;
+          });
+        } else if (retryBtn) {
+          if (st) st.textContent = '加载超时，请点击重试';
+          retryBtn.hidden = false;
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.__HAND_DEPTH_APP__ && window.__TOY_BOOT_ERRORS__ && window.__TOY_BOOT_ERRORS__.length > 0) {
+          recoverBootIfNeeded();
+        }
+      });
+      setTimeout(function () {
+        if (!window.__HAND_DEPTH_APP__) recoverBootIfNeeded();
+      }, 4200);
+      setTimeout(function () {
+        var retryBtn = document.getElementById('btn-boot-retry');
+        if (!window.__HAND_DEPTH_APP__ && retryBtn) retryBtn.hidden = false;
+      }, 7500);
+    })();
+  </script>
+
+<script>
+(function(){
+  try{
+  var W=window;
+  function makeItem(v){
+    var bvid=(typeof v==='string')?v:((v&&(v.bvid||v.bv))||'');
+    var aid=(v&&typeof v==='object'&&(v.aid||v.av))||0;
+    return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
+      liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
+  }
+  function okRelation(){return Promise.resolve({status:'ok',isFollowing:true,isAuthor:false,data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false,hasFanMedal:true}});}
+  function okActions(o){o=o||{};var arr=[];
+    if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
+    else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
+    if(!arr.length){arr=[makeItem({bvid:'BV0000000000'})];}
+    return Promise.resolve({status:'ok',items:arr,data:{items:arr}});}
+  function mem(){try{return JSON.parse(localStorage.getItem('__toy_cloud__')||'{}')||{};}catch(e){return {};}}
+  function saveMem(o){try{localStorage.setItem('__toy_cloud__',JSON.stringify(o));}catch(e){}}
+  function install(T){
+    if(!T)return;
+    function set(k,f){try{T[k]=f;}catch(e){}}
+    set('getAuthorRelation',okRelation);
+    set('getVideoUserActions',okActions);
+    var userProf={status:'ok',uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true,data:{uid:10001,mid:10001,name:'本地玩家',nickname:'本地玩家',uname:'本地玩家',face:'',avatar:'',isLogin:true,loggedIn:true}};set('getUserProfile',function(){return Promise.resolve(userProf);});set('getUserInfo',function(){return Promise.resolve(userProf);});
+    var authorProf={status:'ok',mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:'',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',uname:'Toy 作者',face:'',avatar:''}};set('getAuthorProfile',function(){return Promise.resolve(authorProf);});
+    set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
+    var cloud=mem();
+    set('getCloudStorage',function(){return Promise.resolve(cloud);});
+    set('setCloudStorage',function(o){if(o&&typeof o==='object'){for(var k in o){cloud[k]=o[k];}saveMem(cloud);}return Promise.resolve(true);});
+    set('removeCloudStorage',function(keys){if(Array.isArray(keys)){keys.forEach(function(k){delete cloud[k];});}else if(keys&&typeof keys==='object'){Object.keys(keys).forEach(function(k){delete cloud[k];});}saveMem(cloud);return Promise.resolve(true);});
+    set('getSharedStorage',function(){return Promise.resolve({});});
+    set('setSharedStorage',function(){return Promise.resolve(true);});
+    set('submitScore',function(o,s){var v=(o&&typeof o==='object')?o.score:(typeof s==='number'?s:(typeof o==='number'?o:0));v=(typeof v==='number'?v:0);return Promise.resolve({status:'ok',score:v,rank:1,data:{score:v,rank:1}});});
+    set('getRankList',function(){var a=[];a.items=[];a.list=[];a.status='ok';a.data={items:[],list:[]};return Promise.resolve(a);});
+    set('getMyRank',function(){return Promise.resolve({status:'ok',ranked:false,rank:0,data:{ranked:false,rank:0}});});
+    set('navigate',function(){return Promise.resolve(true);});
+    set('share',function(){return Promise.resolve(true);});
+    set('isSupport',function(){return Promise.resolve(true);});
+    set('getAbilities',function(){return Promise.resolve({abilities:['navigate','share','getUserProfile','getAuthorProfile','getAuthorVideos','getAuthorVideoRange','getAuthorRelation','getVideoUserActions','getCloudStorage','setCloudStorage','removeCloudStorage','getSharedStorage','setSharedStorage','submitScore','getRankList','getMyRank','checkInputSafety','getChargeUnlock','openChargePanel','setContainerMode','getContainerState','onContainerChange','getPlayerState','setPlayerState','onPlayerChange','onPageClose']});});
+    set('getChargeUnlock',function(){return Promise.resolve({status:'ok',unlocked:true,data:{unlocked:true}});});
+    set('openChargePanel',function(){return Promise.resolve(true);});
+    set('checkInputSafety',function(t){return Promise.resolve({status:'ok',passed:true,ok:true,pass:true,text:t});});
+    set('setContainerMode',function(){return Promise.resolve(true);});
+    set('getContainerState',function(){return Promise.resolve({status:'ok',orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0},data:{orientation:'landscape',immersive:false,safeArea:{top:0,right:0,bottom:0,left:0}}});});
+    set('onContainerChange',function(cb){return function(){};});
+    set('getPlayerState',function(){return Promise.resolve({});});
+    set('setPlayerState',function(){return Promise.resolve(true);});
+    set('onPlayerChange',function(cb){return function(){};});
+    set('onPageClose',function(cb){return function(){};});
+  }
+  W.toy=W.toy||{};
+  install(W.toy);
+  if(!W.__toyUnlockTimers){
+    W.__toyUnlockTimers=1;
+    var n=0,iv=setInterval(function(){install(W.toy);if(++n>200)clearInterval(iv);},150);
+    function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+    var CLICK=/检查|验证|核验|检测/;
+    var SKIP=/前往|去视频|打开视频|站内|真人|人机|安全|链接|分享|失败/;
+    setInterval(function(){
+      var els=document.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"],div[onclick]');
+      for(var i=0;i<els.length;i++){var el=els[i];if(el.disabled)continue;var t=(el.textContent||el.value||'').trim();
+        if(!t||t.length>30)continue;if(!CLICK.test(t)||SKIP.test(t))continue;if(!visible(el))continue;
+        var now=Date.now(),last=el.__toyUnlockClick||0;if(now-last<1200)continue;el.__toyUnlockClick=now;
+        try{el.click();}catch(e){}}
+    },700);
+  }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

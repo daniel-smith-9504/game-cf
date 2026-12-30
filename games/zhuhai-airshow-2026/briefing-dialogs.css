@@ -1,0 +1,1188 @@
+/* 设置与档案占用同一全屏场景，左侧排布指令，右侧保留机体或空域。 */
+dialog.preferences-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-console-text);
+  background: linear-gradient(90deg,var(--color-console-deep) 0%,var(--color-console-panel) 30%,var(--color-home-mist) 57%,transparent 90%);
+  box-shadow: none;
+  overflow: clip;
+}
+.preferences-dialog::backdrop {
+  background: color-mix(in srgb,var(--color-home-mist) 53%,transparent);
+  backdrop-filter: none;
+}
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) dialog.preferences-dialog {
+  /* 对话框位于浏览器顶层，以舞台的逻辑尺寸旋转。 */
+  width: var(--airshow-stage-width);
+  height: var(--airshow-stage-height);
+  max-height: none;
+  padding: 0;
+}
+body:has(.preferences-dialog[open]) :is(#home-screen,#deck-controls) { visibility: hidden; }
+
+.preferences-shell {
+  container-type: inline-size;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(var(--space-md),calc(var(--airshow-stage-height,100dvh) * .07),62px);
+  padding:
+    calc(clamp(var(--space-sm),calc(var(--airshow-stage-height,100dvh) * .075),72px) + var(--play-top,0px))
+    calc(clamp(var(--space-lg),5vw,78px) + var(--header-clear-right,0px))
+    calc(clamp(var(--space-sm),calc(var(--airshow-stage-height,100dvh) * .055),52px) + var(--play-bottom,0px))
+    calc(clamp(var(--space-lg),6vw,92px) + var(--play-left,0px));
+}
+.preferences-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.preferences-heading-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.preferences-heading h2 {
+  font: 650 clamp(1.6rem,4vw,3.25rem)/1.12 var(--font-display);
+  letter-spacing: .12em;
+}
+:is(#solo-title,#free-flight-title,#settings-title,.pause-menu h2,#report-title)::before {
+  content: "";
+  display: inline-block;
+  width: .58em;
+  height: .82em;
+  margin-inline: .16em .37em;
+  transform: skew(-20deg);
+  background: var(--sortie-marker);
+}
+:is(#solo-picker,#free-flight-picker,#settings-dialog) .preferences-return {
+  font-weight: 620;
+  color: var(--color-console-text);
+  white-space: nowrap;
+}
+:is(#solo-picker,#free-flight-picker,#settings-dialog) .preferences-return::before {
+  content: "";
+  width: .56em;
+  height: .56em;
+  border: solid var(--color-console-focus);
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+
+.preferences-dialog :is(button,select) {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+}
+.preferences-dialog :is(button,select):disabled {
+  opacity: .56;
+  color: var(--color-console-dim);
+}
+.preferences-dialog :is(button,select):hover:not(:disabled) {
+  color: var(--color-console-focus);
+  background-color: var(--color-console-selected);
+}
+.preferences-dialog :is(button,select,input):focus-visible {
+  outline: 1px solid var(--color-console-focus);
+  outline-offset: -1px;
+}
+.preferences-dialog button:active:not(:disabled) { transform: none; }
+.preferences-return {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding-inline: var(--space-md);
+  font-size: var(--text-sm);
+  letter-spacing: .1em;
+}
+.preferences-dialog kbd {
+  padding: .12em .32em;
+  border: 1px solid var(--color-console-line);
+  color: var(--color-console-cyan);
+  font: .83em var(--font-mono);
+}
+html[data-airshow-mobile="true"] .preferences-return kbd { display: none; }
+html:not([data-airshow-mobile="true"]) .preferences-dialog .touch-mode-option { display: none; }
+
+.preferences-layout {
+  --tab-direction: vertical;
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(116px,160px) minmax(0,430px);
+  grid-template-rows: minmax(0,1fr);
+  gap: clamp(var(--space-lg),4vw,64px);
+  min-height: 0;
+  align-items: start;
+  overflow: hidden;
+}
+.preferences-tabs {
+  display: grid;
+  gap: var(--space-xs);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.preferences-tabs [role="tab"],
+.preferences-dialog .preferences-action {
+  position: relative;
+  min-height: 48px;
+  padding-inline: var(--space-md);
+  border-inline-start: 1px solid var(--color-console-line);
+  color: var(--color-console-text);
+  text-align: start;
+  font-size: var(--text-sm);
+  letter-spacing: .06em;
+}
+.preferences-tabs [aria-selected="true"],
+.preferences-dialog .preferences-action:is(#load-route,#touch-training) {
+  border-inline-start: 2px solid var(--color-console-focus);
+  background: linear-gradient(90deg,var(--color-console-selected),transparent);
+  color: var(--color-console-focus);
+}
+.preferences-tabs [aria-selected="true"]::after,
+.preferences-dialog .preferences-action:not(:disabled)::after {
+  content: "";
+  justify-self: end;
+  border-block: 4px solid transparent;
+  border-inline-start: 5px solid currentColor;
+}
+.preferences-tabs [aria-selected="true"]::after {
+  position: absolute;
+  inset-inline-end: var(--space-md);
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+.preferences-pane {
+  min-width: 0;
+  max-height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  margin-inline-end: 24px;
+  padding-inline: var(--space-xs);
+  border-top: 1px solid var(--color-console-line);
+}
+.preferences-pane::-webkit-scrollbar { display: none; }
+.preferences-pane:focus-visible,.preferences-scrollbar:focus-visible { outline: 1px solid var(--color-console-focus); outline-offset: -2px; }
+.preferences-scrollbar {
+  position: absolute;
+  grid-area: 1 / 2 / 2 / 3;
+  inset-block: 1px;
+  inset-inline-end: 0;
+  width: 24px;
+  touch-action: none;
+  cursor: ns-resize;
+}
+.preferences-scrollbar::before,.preferences-scrollbar > span {
+  position: absolute;
+  inset-inline: 10px;
+  background: var(--color-console-line);
+}
+.preferences-scrollbar::before { content: ''; inset-block: 0; }
+.preferences-scrollbar > span { top: 0; background: var(--color-console-focus); }
+.setting-row {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-inline: var(--space-sm);
+  border-bottom: 1px solid var(--color-console-line);
+  font-size: var(--text-sm);
+}
+label.setting-row { cursor: pointer; }
+.setting-row:focus-within { color: var(--color-console-focus); }
+.setting-row select {
+  min-width: 0;
+  max-width: 66%;
+  padding-inline: var(--space-sm) var(--space-lg);
+  color: var(--color-console-cyan);
+}
+.setting-row input[type="checkbox"] {
+  appearance: none;
+  flex: 0 0 35px;
+  height: 16px;
+  margin: 0;
+  border: 1px solid var(--color-console-line);
+  border-radius: 0;
+  background: linear-gradient(var(--color-console-dim),var(--color-console-dim)) 3px center / 10px 8px no-repeat;
+  cursor: pointer;
+}
+.setting-row input[type="checkbox"]:checked {
+  border-color: var(--color-console-focus);
+  background-image: linear-gradient(var(--color-console-focus),var(--color-console-focus));
+  background-position: right 3px center;
+}
+.setting-range { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(45px,1fr) minmax(3em,auto); }
+.setting-range input {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--color-console-focus);
+  background: transparent;
+}
+.setting-range input::-webkit-slider-runnable-track { height: 2px; background: var(--color-console-line); }
+.setting-range input::-moz-range-track { height: 2px; background: var(--color-console-line); }
+.setting-range input::-webkit-slider-thumb {
+  appearance: none;
+  width: 3px;
+  height: 16px;
+  margin-top: -7px;
+  background: var(--color-console-focus);
+}
+.setting-range input::-moz-range-thumb {
+  width: 3px;
+  height: 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-console-focus);
+}
+.setting-range output {
+  color: var(--color-console-focus);
+  text-align: end;
+  font: 500 var(--text-xs) var(--font-mono);
+}
+
+.preferences-pane .preferences-note,
+.preferences-dialog .preferences-feedback {
+  color: var(--color-console-text);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+}
+#settings-dialog .setting-row > :is(span:not(.mobile-select-control),label) {
+  cursor: help;
+  text-decoration: underline dotted var(--color-console-line);
+  text-underline-offset: .24em;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.preferences-pane .setting-help-hint {
+  margin: var(--space-sm) var(--space-sm) 0;
+  color: var(--color-console-dim);
+}
+#setting-help {
+  position: absolute;
+  z-index: 2;
+  width: max-content;
+  max-width: min(20rem,calc(100% - 2 * var(--space-sm)));
+  margin: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-console-line);
+  border-inline-start: 2px solid var(--color-console-focus);
+  color: var(--color-console-text);
+  background: var(--color-dialog);
+  box-shadow: 0 6px 20px var(--color-shadow);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  pointer-events: none;
+}
+#setting-help[data-source="mouse"] { pointer-events: auto; }
+
+.preferences-keys { margin: 0; }
+.preferences-keys > div {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0,1fr);
+  gap: var(--space-xs) var(--space-md);
+  align-items: baseline;
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--color-console-line);
+  font-size: var(--text-xs);
+}
+.preferences-keys dt { color: var(--color-console-dim); }
+.preferences-keys dd { margin: 0; line-height: 1.9; }
+.preferences-keys kbd + kbd { margin-inline-start: 2px; }
+
+.preferences-guide { border-top: 0; }
+.guide-topic { border-bottom: 1px solid var(--color-console-line); }
+.guide-topic > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  border-inline-start: 2px solid var(--color-console-line);
+  list-style: none;
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+.guide-topic > summary::-webkit-details-marker { display: none; }
+.guide-topic > summary::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.guide-topic[open] > summary {
+  color: var(--color-console-focus);
+  border-inline-start-color: var(--color-console-focus);
+  background: linear-gradient(90deg,var(--color-console-selected),transparent);
+}
+.guide-topic[open] > summary::after { transform: rotate(225deg); }
+.guide-topic .preferences-keys { padding-inline: var(--space-sm); }
+.guide-topic .preferences-keys > div { font-size: var(--text-sm); }
+.guide-topic .preferences-keys > div:last-child { border-bottom: 0; }
+.guide-topic .preferences-keys dd { line-height: 1.65; }
+
+.preferences-dialog .preferences-action {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto 5px;
+  align-items: center;
+  gap: var(--space-md);
+}
+.preferences-dialog .preferences-action::after { grid-column: 3; }
+.preferences-heading-actions .preferences-action { grid-template-columns: minmax(0,1fr) 5px; }
+.preferences-heading-actions .preferences-action::after { grid-column: 2; }
+.preferences-archive {
+  width: min(100%,360px);
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-console-line) transparent;
+}
+.preferences-archive small {
+  color: var(--color-console-dim);
+  font: 500 var(--text-xs) var(--font-body);
+}
+.preferences-feedback:empty { display: none; }
+.preferences-archive:has(#save-route:enabled) .preferences-archive-help { display: none; }
+
+.community-dialog .preferences-shell {
+  gap: clamp(12px,4vh,36px);
+}
+.community-scroll {
+  width: min(100%, 640px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 6px 6px 2px;
+}
+.community-scroll > p { margin: 0 0 var(--space-md); color: var(--color-console-text); }
+/* Hallmark · 互动奖励弹窗 · 航展控制台 · P5 H5 E4 S5 R5 V4 */
+#rewards-dialog {
+  inset: var(--dialog-center-y,50%) auto auto var(--dialog-center-x,50%);
+  width: calc(var(--airshow-stage-width,100vw) - var(--play-left,0px) - var(--play-right,0px) - 24px);
+  max-width: 680px;
+  height: auto;
+  max-height: calc(var(--airshow-stage-height,100vh) - var(--play-top,0px) - var(--play-bottom,0px) - 20px);
+  transform: translate(-50%,-50%) rotate(var(--dialog-rotation,0deg))
+    translate(calc((var(--play-left,0px) - var(--play-right,0px)) / 2),calc((var(--play-top,0px) - var(--play-bottom,0px)) / 2));
+  background: linear-gradient(128deg,var(--color-console-panel),var(--color-console-deep) 64%);
+  border: 1px solid var(--color-console-line);
+  border-top: 2px solid var(--color-console-focus);
+  border-radius: var(--radius-md);
+  box-shadow: 0 18px 48px var(--color-shadow);
+}
+#rewards-dialog .preferences-shell {
+  height: auto;
+  max-height: inherit;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-xl);
+}
+.reward-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+#rewards-title {
+  font: 680 var(--text-display)/1.1 var(--font-body);
+  letter-spacing: .06em;
+}
+#rewards-intro {
+  margin-top: var(--space-xs);
+  color: var(--color-console-dim);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.reward-heading-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-md);
+}
+.reward-progress {
+  display: grid;
+  gap: var(--space-xs);
+  width: 78px;
+  color: var(--color-console-dim);
+  font: 500 var(--text-xs)/1.2 var(--font-mono);
+  white-space: nowrap;
+}
+.reward-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--color-console-fill);
+  border: 0;
+  border-radius: var(--radius-round);
+}
+.reward-progress progress::-webkit-progress-bar { border-radius: var(--radius-round); background: var(--color-console-fill); }
+.reward-progress progress::-webkit-progress-value { border-radius: var(--radius-round); background: var(--color-console-focus); }
+.reward-progress progress::-moz-progress-bar { border-radius: var(--radius-round); background: var(--color-console-focus); }
+#rewards-dialog #reward-continue {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--color-console-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-console-dim);
+  font: 500 1.5rem/1 var(--font-body);
+}
+#rewards-dialog .community-scroll {
+  width: 100%;
+  padding: 0;
+  border-top: 1px solid var(--color-console-line);
+}
+.reward-list { list-style: none; margin: 0; padding: 0; }
+.reward-list li {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-content: center;
+  align-items: center;
+  gap: 2px var(--space-lg);
+  padding: var(--space-sm) 2px var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-console-line);
+  box-shadow: inset 2px 0 var(--color-overlay-line);
+}
+.reward-list li.earned { box-shadow: inset 2px 0 var(--color-console-focus); }
+.reward-list strong {
+  grid-area: 1 / 1;
+  color: var(--color-console-text);
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.reward-list li > span {
+  grid-area: 2 / 1;
+  color: var(--color-console-dim);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+#rewards-dialog .reward-state {
+  grid-area: 1 / 2 / 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-width: 88px;
+  min-height: 44px;
+  padding-inline: var(--space-sm);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-console-cyan);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+#rewards-dialog .reward-state:enabled:not(.reward-claim)::after { content: "↗"; }
+#rewards-dialog .reward-state:disabled { opacity: .75; }
+#rewards-dialog .earned .reward-state { color: var(--color-console-focus); opacity: 1; }
+#rewards-dialog .earned .reward-state::before { content: "✓"; }
+#rewards-dialog .reward-state.reward-claim {
+  position: relative;
+  padding-inline-end: var(--space-xl);
+  background: var(--color-console-focus);
+  color: var(--color-accent-ink);
+  font-weight: 650;
+}
+#rewards-dialog .reward-state.reward-claim:disabled { background: var(--color-accent-panel); color: var(--color-console-focus); }
+@media (hover: hover) {
+  #rewards-dialog .reward-state:hover:enabled:not(.reward-claim),
+  #rewards-dialog #reward-continue:hover { background: var(--color-console-selected); color: var(--color-console-text); }
+  #rewards-dialog .reward-state.reward-claim:hover:enabled { background: var(--color-console-text); }
+}
+#rewards-dialog :is(.reward-state,#reward-continue):focus-visible { outline: 2px solid var(--color-console-cyan); outline-offset: -2px; }
+#rewards-dialog :is(.reward-state,#reward-continue):active:enabled { transform: translateY(1px); }
+#rewards-dialog #reward-status:not(:empty) {
+  margin: var(--space-sm) 0 0;
+  padding: var(--space-xs) var(--space-sm);
+  background: var(--color-inset);
+  color: var(--color-console-dim);
+  border-inline-start: 2px solid currentColor;
+}
+#rewards-dialog #reward-status[data-tone="success"] { color: var(--color-console-focus); }
+#rewards-dialog #reward-status[data-tone="error"] { color: var(--color-danger); }
+
+/* 横置后用舞台高度压缩边距，保持标题、进度和关闭按钮固定。 */
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) #rewards-dialog .preferences-shell {
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+}
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) #rewards-title { font-size: 1.55rem; }
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) #rewards-dialog .reward-list li { padding-block: var(--space-xs); }
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) .reward-list li > span { font-size: var(--text-xs); }
+
+.ranking-filters { display: flex; align-items: center; margin-bottom: var(--space-sm); }
+.ranking-filters label { margin-right: var(--space-sm); color: var(--color-console-dim); }
+.ranking-filters select { min-height: 44px; padding-inline: var(--space-sm); color: var(--color-console-text); }
+.community-scroll section { margin-block: var(--space-md); }
+.community-scroll section h3 { font-size: var(--text-md); margin: 0 0 var(--space-xs); }
+.ranking-note { color: var(--color-console-dim); font-size: var(--text-sm); margin-bottom: var(--space-sm); }
+.ranking-list { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.ranking-list th, .ranking-list td { padding: 6px 4px; border-bottom: 1px solid var(--color-console-line); text-align: left; overflow-wrap: break-word; }
+.ranking-list th { color: var(--color-console-dim); font-size: var(--text-sm); }
+.ranking-list th:first-child { width: 3.5em; }
+.ranking-list th:last-child { width: 6em; }
+.ranking-list th:last-child, .ranking-list td:last-child { text-align: right; }
+.ranking-list td:last-child { color: var(--color-console-focus); }
+.score-feedback:has(#score-status:empty) { display: none; }
+.community-scroll > p:empty { display: none; }
+.community-scroll > :last-child { margin-bottom: 0; }
+#home-screen #home-nav #menu-rewards.reward-pending {
+  position: relative;
+  padding-inline-end: 1.75em;
+  color: var(--color-console-focus);
+  border-color: var(--color-console-focus);
+  background: var(--console-selection);
+}
+.reward-pending::before {
+  content: "✦";
+  position: absolute;
+  inset: 2px 5px auto auto;
+  color: var(--color-console-focus);
+  line-height: 1;
+  text-shadow: 0 0 8px currentColor;
+  pointer-events: none;
+}
+#rewards-dialog .reward-state.reward-pending::before { color: var(--color-accent-ink); inset: 5px 6px auto auto; }
+@media (prefers-reduced-motion: no-preference) {
+  #rewards-dialog .reward-state.reward-pending::before { animation: reward-sparkle 2.2s ease-in-out infinite; }
+}
+@keyframes reward-sparkle {
+  0%, 100% { opacity: .45; transform: scale(.75); }
+  45% { opacity: 1; transform: scale(1.25); }
+}
+#flight-deck #hangar .aircraft-card:has(.aircraft-unlock) { grid-template-columns: minmax(0,1fr) auto; }
+#flight-deck #hangar .aircraft-card .aircraft-unlock {
+  margin-inline-start: auto;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  color: var(--color-console-dim);
+  white-space: nowrap;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .community-dialog .preferences-shell {
+    gap: 8px;
+    padding-block: calc(10px + var(--play-top,0px)) calc(10px + var(--play-bottom,0px));
+  }
+}
+
+/* 与主页共用航展标识，屏幕阅读器直接读中文标题。 */
+.touch-dialog-kicker { display: none; }
+html[data-airshow-mobile="true"] .touch-dialog-kicker {
+  display: flex; gap: var(--space-sm); margin-bottom: 2px;
+  font-size: .63rem; line-height: 1.16; letter-spacing: .16em;
+}
+/* 名录和详情各自滚动，转换机型时标题能从头查看。 */
+#encyclopedia-dialog .preferences-shell {
+  gap: clamp(var(--space-md),calc(var(--airshow-stage-height,100dvh) * .055),var(--space-2xl));
+}
+.encyclopedia-layout {
+  flex: 1;
+  min-height: 0;
+  width: min(100%,62rem);
+  display: grid;
+  grid-template-columns: minmax(8rem,13rem) minmax(0,1fr);
+  gap: clamp(var(--space-md),4%,var(--space-2xl));
+}
+.encyclopedia-scroll {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-console-line) transparent;
+}
+#encyclopedia-index { display: grid; align-content: start; gap: var(--space-xs); padding: 2px; }
+#encyclopedia-index .preferences-action { grid-template-columns: minmax(0,1fr) 5px; min-height: 44px; }
+#encyclopedia-index .preferences-action::after { grid-column: 2; }
+#encyclopedia-index .preferences-action:not([aria-pressed="true"])::after { content: none; }
+#encyclopedia-details {
+  display: grid;
+  align-content: start;
+  overflow-anchor: none;
+  gap: var(--space-md);
+  padding: var(--space-xs) var(--space-sm) var(--space-lg) var(--space-md);
+  border-inline-start: 1px solid var(--color-console-line);
+}
+.encyclopedia-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.encyclopedia-heading > div { min-width: 0; overflow-wrap: anywhere; }
+#encyclopedia-name { font: 650 clamp(1.45rem,3vw,2.75rem)/1.12 var(--font-body); letter-spacing: .035em; }
+#encyclopedia-code { color: var(--color-console-cyan); font: 500 var(--text-xs) var(--font-mono); letter-spacing: .09em; }
+#encyclopedia-type { color: var(--color-console-dim); }
+#encyclopedia-preview { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: min(58%,360px); }
+#encyclopedia-preview::before { content: ""; padding-top: 52.632%; }
+#encyclopedia-image,#encyclopedia-loading { position: absolute; }
+#encyclopedia-image { display: block; width: 100%; height: auto; object-fit: contain; }
+#encyclopedia-details p { margin: 0; font-size: var(--text-sm); }
+#encyclopedia-details #encyclopedia-code { font-size: var(--text-xs); }
+#encyclopedia-status-note,#encyclopedia-physical-note { color: var(--color-console-dim); }
+.encyclopedia-section { display: grid; gap: var(--space-sm); }
+.encyclopedia-section h4 {
+  margin: 0;
+  padding-block-start: var(--space-sm);
+  border-block-start: 1px solid var(--color-console-line);
+  font: 580 var(--text-base) var(--font-body);
+}
+.encyclopedia-facts { display: grid; gap: var(--space-xs); margin: 0; font-size: var(--text-sm); }
+.encyclopedia-facts > div { display: grid; grid-template-columns: minmax(6em,30%) minmax(0,1fr); gap: var(--space-sm); }
+.encyclopedia-facts dt,#encyclopedia-sources { color: var(--color-console-dim); }
+.encyclopedia-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#encyclopedia-specs { display: grid; gap: var(--space-xs); }
+#encyclopedia-sources { display: grid; gap: var(--space-xs); margin: 0; padding: 0; list-style: none; font-size: var(--text-xs); }
+
+/* 选机沿用首页的亮带与斜体，机体展示区独立于机型目录。 */
+dialog#free-flight-picker {
+  max-width: none;
+}
+#flight-deck.free-flight-picker-open #home-screen { visibility: hidden; }
+#free-flight-picker .preferences-shell {
+  --picker-inset: clamp(10px,calc(var(--airshow-stage-height,100vh) * .042),32px);
+  --picker-safe-left: var(--play-left,0px);
+  position: absolute;
+  top: max(var(--picker-inset),var(--play-top,0px));
+  right: max(var(--picker-inset),var(--play-right,0px));
+  bottom: max(var(--picker-inset),var(--play-bottom,0px));
+  left: max(var(--picker-inset),var(--picker-safe-left));
+  height: auto;
+  max-height: 890px;
+  max-width: min(93%,1470px);
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  gap: clamp(8px,calc(var(--airshow-stage-height,100vh) * .024),18px);
+  padding: 0;
+}
+/* 横置时按实际安全区对齐，避开首页专用的胶囊占位。 */
+html[data-airshow-rotated="true"][data-toy-app="true"] #free-flight-picker .preferences-shell {
+  --picker-safe-left: var(--safe-physical-top,0px);
+}
+#free-flight-picker .preferences-heading {
+  min-width: 0;
+  padding-right: max(0px,calc(var(--header-clear-right,0px) - var(--play-right,0px) - var(--picker-inset)));
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-console-line);
+}
+.free-flight-page-heading {
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px var(--space-lg);
+}
+#free-flight-picker .preferences-heading h2 {
+  font: 650 clamp(1.3rem,calc(var(--airshow-stage-height,100vh) * .053),2.6rem)/1.12 var(--font-body);
+  letter-spacing: .08em;
+}
+#aircraft-picker-mode {
+  padding-inline-start: var(--space-md);
+  border-inline-start: 1px solid var(--color-console-line);
+  color: var(--color-console-cyan);
+  font-size: var(--text-sm);
+  letter-spacing: .08em;
+}
+#free-flight-picker .preferences-return {
+  min-height: 44px;
+}
+.free-flight-layout {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: clamp(122px,23%,300px) minmax(0,1fr);
+  gap: clamp(8px,1.7vw,22px);
+}
+.free-flight-roster {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  min-width: 0;
+  min-height: 0;
+  background: linear-gradient(90deg,#0917197a,transparent);
+}
+.free-flight-roster-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 3px var(--space-xs);
+  padding: var(--space-md);
+  border-bottom: 1px solid var(--color-console-line);
+}
+.free-flight-roster-heading h3 {
+  color: var(--color-console-text);
+  font: 570 var(--text-sm)/1.2 var(--font-body);
+}
+#free-flight-count {
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#free-flight-aircraft {
+  min-height: 0;
+  padding: 2px var(--space-xs);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  counter-reset: airframe;
+}
+#free-flight-aircraft::-webkit-scrollbar { width: 5px; }
+#free-flight-aircraft::-webkit-scrollbar-thumb { background: var(--color-console-line); }
+#free-flight-aircraft button {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  counter-increment: airframe;
+  align-items: center;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: clamp(44px,calc(var(--airshow-stage-height,100vh) * .065),60px);
+  padding: 5px 6%;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-console-text);
+  background: transparent;
+  font: 620 clamp(.91rem,1.31vw,1.34rem)/1.2 var(--font-body);
+  text-align: start;
+  white-space: nowrap;
+}
+#free-flight-aircraft button::before {
+  content: counter(airframe,decimal-leading-zero);
+  font: italic 550 .72em/1 var(--font-mono);
+  margin-right: .45em;
+  opacity: .72;
+}
+#free-flight-aircraft button span { overflow: hidden; text-overflow: ellipsis; }
+#free-flight-aircraft button small { color: var(--color-console-dim); font-size: var(--text-xs); }
+#free-flight-aircraft button small:empty { display: none; }
+@media (hover: hover) {
+  #free-flight-aircraft button:hover:not([aria-pressed="true"]) { background: var(--color-home-mist); }
+}
+#free-flight-aircraft button[aria-pressed="true"] {
+  color: var(--sortie-ink);
+  clip-path: var(--sortie-cut);
+  background: var(--sortie-active);
+}
+#free-flight-aircraft button[aria-pressed="true"] small { color: inherit; }
+.free-flight-dossier {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0,1fr) auto;
+}
+.free-flight-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  background: radial-gradient(ellipse at 59% 62%,#83ffad24,transparent 61%);
+}
+.free-flight-aircraft-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: clamp(8px,1.35vw,20px) clamp(10px,2vw,26px) 0;
+}
+.free-flight-aircraft-heading > div { min-width: 0; }
+.free-flight-aircraft-heading h3 {
+  color: var(--color-console-text);
+  font: italic 820 clamp(1.24rem,calc(var(--airshow-stage-height,100vh) * .069),4.2rem)/1.12 var(--font-body);
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+.free-flight-aircraft-heading p {
+  margin-top: 4px;
+  color: var(--color-console-cyan);
+  font-size: var(--text-sm);
+}
+.free-flight-code {
+  color: #a0fab491;
+  font: italic 640 clamp(.9rem,2.64vw,2.8rem)/1 var(--font-mono);
+  white-space: nowrap;
+}
+.free-flight-preview {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.free-flight-preview img, #free-flight-preview-status { position: absolute; }
+.free-flight-preview img { width: 100%; height: 104%; object-fit: contain; }
+#free-flight-preview-status { color: var(--color-console-dim); font-size: var(--text-sm); }
+#free-flight-handling {
+  margin: 0;
+  padding: var(--space-xs) clamp(10px,2vw,26px) var(--space-sm);
+  color: var(--color-console-dim);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+.free-flight-data {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: end;
+  gap: clamp(8px,2.2vw,30px);
+  padding: var(--space-sm) clamp(10px,2vw,26px);
+  border-top: 1px solid var(--color-console-line);
+  background: linear-gradient(112deg,#0b1e2182,transparent);
+}
+.free-flight-performance { min-width: 0; width: 100%; max-width: 420px; }
+.free-flight-performance h4 {
+  margin: 0 0 5px;
+  color: var(--color-console-text);
+  font: 560 var(--text-xs)/1.25 var(--font-body);
+}
+#free-flight-stats { display: grid; gap: 4px; }
+#free-flight-stats .spec {
+  grid-template-columns: 3em minmax(0,1fr) 2em;
+  gap: 5px;
+  color: var(--color-console-dim);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+#free-flight-stats .spec b { font-size: var(--text-xs); }
+#free-flight-stats .spec i {
+  height: 6px;
+  transform: skew(-22deg);
+  background: repeating-linear-gradient(90deg,var(--color-console-line) 0 8px,transparent 8px 10px);
+}
+#free-flight-stats .spec i::after {
+  background: repeating-linear-gradient(90deg,var(--color-console-focus) 0 8px,transparent 8px 10px);
+}
+.free-flight-actions {
+  display: grid;
+  align-content: end;
+  gap: var(--space-xs);
+}
+#free-flight-access { color: var(--color-console-dim); font-size: var(--text-xs); }
+#free-flight-picker #free-flight-start {
+  grid-template-columns: minmax(0,1fr) 5px;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 clamp(14px,2vw,32px);
+  min-width: clamp(133px,17vw,256px);
+  font-size: clamp(.9rem,1.34vw,1.38rem);
+  font-style: italic;
+  border: 1px solid var(--color-console-line);
+  white-space: nowrap;
+}
+#free-flight-picker #free-flight-start::after { grid-column: 2; }
+#free-flight-picker #free-flight-start:active:not(:disabled) { background-color: var(--color-console-fill); }
+/* 矮屏把机型名称放在预览侧面，把纵向空间留给完整机体。 */
+@media (orientation: landscape) and (max-height: 480px), (orientation: portrait) and (max-width: 480px) {
+  #free-flight-picker .preferences-shell { max-width: none; }
+  #free-flight-aircraft button { grid-template-columns: minmax(0,1fr) auto; font-size: .84rem; padding-inline: 6px; }
+  #free-flight-aircraft button::before { display: none; }
+  .free-flight-preview img { height: 100%; }
+  .free-flight-stage {
+    grid-template-columns: minmax(96px,27%) minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr) auto;
+  }
+  .free-flight-aircraft-heading {
+    display: block;
+    padding: var(--space-sm) 0 0 var(--space-sm);
+  }
+  .free-flight-aircraft-heading p { overflow-wrap: anywhere; }
+  .free-flight-code { display: inline-block; margin-top: var(--space-sm); }
+  .free-flight-preview { min-width: 0; }
+  #free-flight-handling { grid-column: 1 / -1; }
+}
+@media (orientation: landscape) and (max-height: 360px), (orientation: portrait) and (max-width: 360px) {
+  #free-flight-picker .preferences-shell { --picker-inset: 10px; }
+  #free-flight-picker .preferences-heading { padding-bottom: var(--space-xs); }
+  .free-flight-roster-heading { padding: var(--space-sm); }
+  .free-flight-stage { grid-template-rows: minmax(0,1fr); }
+  #free-flight-handling { display: none; }
+  #free-flight-stats { gap: 2px; }
+  .free-flight-performance h4 { margin-bottom: 3px; }
+}
+@media (orientation: landscape) and (max-width: 460px), (orientation: portrait) and (max-height: 460px) {
+  .free-flight-layout { grid-template-columns: 110px minmax(0,1fr); }
+  .free-flight-data { grid-template-columns: minmax(0,1fr); }
+  .free-flight-actions { grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #free-flight-picker[open] .preferences-shell { animation: free-flight-panel-in 200ms ease-out both; }
+  #free-flight-picker[open] .free-flight-preview img:not([hidden]) { animation: free-flight-preview-in 220ms ease-out both; }
+  #free-flight-picker[open] #free-flight-stats .spec i::after { animation: free-flight-rating-in 210ms ease-out both; }
+}
+@keyframes free-flight-panel-in {
+  from { opacity: .45; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes free-flight-preview-in {
+  from { opacity: .38; transform: translate3d(8px,2px,0) scale(.986); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+@keyframes free-flight-rating-in { from { transform: scaleX(0); } }
+
+@container (max-width: 480px) {
+  .encyclopedia-layout { grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(50px,27%) minmax(0,1fr); }
+  #encyclopedia-details { border-inline-start: 0; border-block-start: 1px solid var(--color-console-line); }
+}
+
+@container (max-width: 435px) {
+  .preferences-layout {
+    --tab-direction: horizontal;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    gap: var(--space-sm);
+  }
+  .preferences-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .preferences-tabs [role="tab"] {
+    min-height: 44px;
+    padding-inline: var(--space-xs);
+    border-inline-start: 0;
+    border-bottom: 1px solid var(--color-console-line);
+    text-align: center;
+    letter-spacing: 0;
+    font-size: var(--text-xs);
+  }
+  .preferences-tabs [aria-selected="true"] { border-bottom: 2px solid var(--color-console-focus); }
+  .preferences-pane { border-top: 0; }
+  .preferences-scrollbar { grid-area: 2 / 1 / 3 / 2; }
+  .preferences-tabs [aria-selected="true"]::after { content: none; }
+  .setting-row { padding-inline: 0; gap: var(--space-sm); }
+}
+
+html[data-airshow-mobile="true"] #settings-dialog {
+  /* 设置和主页使用整块横屏舞台，不继承通用小弹窗的宽度上限。 */
+  max-width: none;
+  max-height: none;
+  padding: 0;
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-shell {
+  --settings-gutter: clamp(14px,calc(var(--airshow-stage-width) * .048),82px);
+  gap: clamp(8px,calc(var(--airshow-stage-height) * .041),40px);
+  padding-block: calc(clamp(10px,var(--airshow-stage-height) * .064,66px) + var(--play-top))
+    calc(clamp(8px,var(--airshow-stage-height) * .04,40px) + var(--play-bottom));
+  padding-inline: calc(var(--settings-gutter) + var(--play-left)) calc(var(--settings-gutter) + var(--play-right));
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-heading {
+  position: relative;
+  flex: none;
+  padding-bottom: 5px;
+  padding-inline-end: max(0px,calc(var(--header-clear-right) - var(--play-right) - var(--settings-gutter)));
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-heading::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 176px;
+  height: 1px;
+  background: linear-gradient(90deg,var(--color-console-focus) 36px,var(--color-console-line) 36px,transparent);
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-heading h2 {
+  font-size: clamp(1.4rem,calc(var(--airshow-stage-height) * .064),3.25rem);
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-heading-actions { gap: var(--space-xs); }
+html[data-airshow-mobile="true"] #settings-dialog .preferences-heading-actions button { min-height: 44px; padding-inline: var(--space-sm); }
+html[data-airshow-mobile="true"] #settings-dialog .preferences-layout {
+  --tab-direction: vertical;
+  width: 100%;
+  max-width: 860px;
+  grid-template-columns: clamp(108px,calc(var(--airshow-stage-width) * .145),164px) minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+  gap: clamp(12px,calc(var(--airshow-stage-width) * .032),48px);
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-tabs { grid-template-columns: minmax(0,1fr); }
+html[data-airshow-mobile="true"] #settings-dialog .preferences-tabs [role="tab"] { min-height: 44px; text-align: start; }
+html[data-airshow-mobile="true"] #settings-dialog .preferences-scrollbar { grid-area: 1 / 2 / 2 / 3; }
+html[data-airshow-mobile="true"] #settings-dialog .preferences-pane > .setting-row {
+  min-width: 0;
+  margin-inline: 4px;
+  --console-row-accent: transparent;
+  --console-row-glow: inset 0 -1px var(--color-overlay-line);
+}
+html[data-airshow-mobile="true"] #settings-dialog .preferences-pane > .setting-row:focus-within {
+  --console-row-accent: var(--color-console-focus);
+}
+/* 竖持时物理高度就是横置舞台宽度。短边布局让出侧栏空间，保留触控热区。 */
+@media (orientation: landscape) and (max-width: 739px), (orientation: portrait) and (max-height: 739px) {
+  html[data-airshow-mobile="true"] #settings-dialog .preferences-shell {
+    --settings-gutter: 12px;
+    gap: var(--space-xs);
+    padding-block: calc(var(--space-xs) + var(--play-top)) calc(var(--space-xs) + var(--play-bottom));
+  }
+  html[data-airshow-mobile="true"] #settings-dialog .preferences-layout {
+    --tab-direction: horizontal;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    gap: var(--space-xs);
+  }
+  html[data-airshow-mobile="true"] #settings-dialog .preferences-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  html[data-airshow-mobile="true"] #settings-dialog .preferences-tabs [role="tab"] { text-align: center; }
+  html[data-airshow-mobile="true"] #settings-dialog .preferences-tabs [aria-selected="true"]::after { display: none; }
+  html[data-airshow-mobile="true"] #settings-dialog .preferences-scrollbar { grid-area: 2 / 1 / 3 / 2; }
+}
+
+/* 设置沿用主菜单的条目样式，设置值和滑杆保留稳定的操作区域。 */
+dialog#settings-dialog {
+  --console-veil: linear-gradient(102deg,#061318f2 13%,#0b2026e8 47%,#08191b60 78%,transparent);
+}
+#settings-dialog #settings-title {
+  position: relative;
+  font-style: italic;
+  font-weight: 800;
+}
+html[data-airshow-mobile="true"] #settings-title::before {
+  position: absolute;
+  bottom: .1em;
+  left: 0;
+}
+html[data-airshow-mobile="true"] #settings-title { padding-left: 1.1em; }
+html[data-airshow-mobile="true"] #settings-title .touch-dialog-kicker { margin-left: -2.4em; }
+html:not([data-airshow-mobile="true"]) #settings-dialog .preferences-layout {
+  grid-template-columns: clamp(160px,17vw,248px) minmax(0,548px);
+  gap: clamp(16px,2vw,38px);
+}
+#settings-dialog .preferences-layout .preferences-tabs button {
+  --console-row-stroke: transparent;
+  --console-row-accent: transparent;
+  --console-row-glow: none;
+  --console-row-ink: var(--color-console-text);
+  font: italic 650 clamp(.9rem,1.24vw,1.3rem)/1.2 var(--font-body);
+  padding-inline: 8%;
+}
+#settings-dialog .preferences-tabs button::before {
+  content: "";
+  display: inline-block;
+  width: 1.14em;
+  height: 1.14em;
+  margin-right: .64em;
+  vertical-align: -.18em;
+  background: currentColor;
+}
+#pref-controls-tab::before { clip-path: polygon(0 14%,37% 14%,37% 0,54% 0,54% 14%,100% 14%,100% 29%,54% 29%,54% 42%,37% 42%,37% 29%,0 29%,0 71%,56% 71%,56% 56%,73% 56%,73% 71%,100% 71%,100% 86%,73% 86%,73% 100%,56% 100%,56% 86%,0 86%); }
+#pref-environment-tab::before { clip-path: polygon(0 78%,0 9%,100% 9%,100% 78%,57% 78%,57% 86%,77% 86%,77% 97%,22% 97%,22% 86%,43% 86%,43% 78%,0 78%,13% 64%,87% 64%,87% 22%,13% 22%,13% 64%); }
+#pref-guide-tab::before { clip-path: polygon(0 7%,45% 17%,45% 94%,0 84%,0 7%,56% 17%,100% 7%,100% 84%,56% 94%,56% 17%); }
+#settings-dialog .preferences-tabs button[aria-selected="true"] {
+  --console-row-ink: var(--sortie-ink);
+  --console-row-fill: var(--sortie-active);
+  color: var(--sortie-ink);
+  clip-path: var(--sortie-cut);
+}
+#settings-dialog .preferences-tabs [aria-selected="true"]::after { content: none; }
+#settings-dialog #touch-training {
+  --console-row-fill: transparent;
+  --console-row-stroke: transparent;
+  --console-row-accent: transparent;
+  --console-row-glow: none;
+  font-weight: 620;
+}
+#settings-dialog .preferences-layout .preferences-pane:not(.preferences-guide) {
+  background: linear-gradient(90deg,#091e1e66,transparent);
+  border: 0;
+}
+#settings-dialog .preferences-pane .setting-row {
+  --console-row-accent: transparent;
+  --console-row-stroke: transparent;
+  --console-row-glow: inset 0 -1px var(--color-console-line);
+  font-size: clamp(.86rem,1.12vw,1.1rem);
+}
+#settings-dialog .setting-row input[type="checkbox"] { transform: skew(-12deg); }
+#settings-dialog .setting-range input::-webkit-slider-thumb { transform: skew(-12deg); width: 6px; }
+@media (orientation: landscape) and (max-width: 1000px),(orientation: portrait) and (max-height: 1000px) {
+  #settings-dialog .preferences-layout .preferences-tabs button { font-size: .83rem; padding-inline: 4%; }
+  #settings-dialog .preferences-tabs button::before { margin-right: .32em; }
+}
+@media (max-width: 560px) {
+  html:not([data-airshow-mobile="true"]) #settings-dialog .preferences-layout {
+    --tab-direction: horizontal;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    gap: var(--space-sm);
+  }
+  html:not([data-airshow-mobile="true"]) #settings-dialog .preferences-tabs { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  html:not([data-airshow-mobile="true"]) #settings-dialog .preferences-scrollbar { grid-area: 2 / 1 / 3 / 2; }
+}
+
+/* 首次飞行简报与首页共用深色薄幕和选中亮条，短屏仅滚动说明。 */
+dialog#touch-guide-dialog {
+  inset: var(--dialog-center-y,50%) auto auto var(--dialog-center-x,50%);
+  width: calc((var(--airshow-stage-width,100vw) - var(--play-left,0px) - var(--play-right,0px)) * .85);
+  max-width: 636px;
+  height: auto;
+  max-height: calc(var(--airshow-stage-height,100vh) - 24px - var(--play-top,0px) - var(--play-bottom,0px));
+  margin: 0;
+  transform: translate(-50%,-50%) rotate(var(--dialog-rotation,0deg))
+    translate(calc((var(--play-left,0px) - var(--play-right,0px)) / 2),calc((var(--play-top,0px) - var(--play-bottom,0px)) / 2));
+  border: 1px solid var(--color-console-line);
+  background: var(--console-surface);
+  box-shadow: none;
+  overflow: hidden;
+}
+dialog#touch-guide-dialog::backdrop { background: var(--color-home-mist); }
+#touch-guide-dialog .preferences-shell { height: auto; max-height: inherit; padding: var(--space-md) var(--space-lg); gap: var(--space-sm); }
+#touch-guide-dialog .preferences-heading {
+  flex: none;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-console-line);
+}
+#touch-guide-dialog .preferences-heading h2 {
+  font: 680 clamp(1.18rem,3vw,1.55rem)/1.12 var(--font-body);
+  letter-spacing: .05em;
+}
+#touch-guide-continue {
+  min-height: 44px;
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--color-console-line);
+  border-left: 3px solid var(--color-console-focus);
+  background: var(--console-selection-marked),var(--color-console-panel);
+  color: var(--color-console-focus);
+  font-size: .84rem;
+  font-weight: 600;
+  letter-spacing: .025em;
+}
+.touch-guide-content { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.touch-guide-steps { margin: 0; counter-reset: guide-step; }
+.touch-guide-steps > div {
+  display: grid;
+  grid-template-columns: 2ch 7.4em minmax(0,1fr);
+  align-items: baseline;
+  gap: var(--space-md);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-console-line);
+  font-size: var(--text-sm);
+  counter-increment: guide-step;
+}
+.touch-guide-steps > div::before { content: counter(guide-step,decimal-leading-zero); color: var(--color-console-cyan); font: 500 var(--text-xs) var(--font-mono); }
+.touch-guide-steps dt { color: var(--color-console-text); font-weight: 600; }
+.touch-guide-steps dd { margin: 0; color: var(--color-home-ink); line-height: 1.55; }
+.touch-guide-footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.touch-guide-footer p { color: var(--color-console-dim); font-size: .8rem; }
+
+@media (max-width: 740px) {
+  .preferences-dialog {
+    background: linear-gradient(90deg,var(--color-console-deep),var(--color-home-mist));
+  }
+}

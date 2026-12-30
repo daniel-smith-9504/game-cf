@@ -1,0 +1,308 @@
+/* 安全区以视口方向上报，游戏使用横屏舞台的逻辑边距。 */
+html:is([data-airshow-mobile="true"],[data-airshow-touch-device="true"]) {
+  --safe-physical-top: max(env(safe-area-inset-top, 0px), var(--toy-raw-top, 0px));
+  --safe-physical-right: max(env(safe-area-inset-right, 0px), var(--toy-raw-right, 0px));
+  --safe-physical-bottom: max(env(safe-area-inset-bottom, 0px), var(--toy-raw-bottom, 0px));
+  --safe-physical-left: max(env(safe-area-inset-left, 0px), var(--toy-raw-left, 0px));
+  --play-top: var(--safe-physical-top);
+  --play-right: var(--safe-physical-right);
+  --play-bottom: var(--safe-physical-bottom);
+  --play-left: var(--safe-physical-left);
+  --header-clear-right: var(--play-right);
+  --dialog-rotation: 0deg;
+  --dialog-center-x: calc(var(--airshow-stage-width) * .5);
+  --dialog-center-y: calc(var(--airshow-stage-height) * .5);
+}
+
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) {
+  overscroll-behavior: none;
+}
+
+html:is([data-airshow-mobile="true"],[data-airshow-touch-device="true"])[data-toy-app="true"] {
+  --header-clear-right: max(var(--play-right), 112px);
+}
+
+html[data-airshow-rotated="true"] {
+  /* 顺时针旋转后，物理右侧是游戏顶部，物理顶部是游戏左侧。 */
+  --play-top: var(--safe-physical-right);
+  --play-right: var(--safe-physical-bottom);
+  --play-bottom: var(--safe-physical-left);
+  --play-left: var(--safe-physical-top);
+  --header-clear-right: var(--play-right);
+  --dialog-rotation: 90deg;
+  --dialog-center-x: calc(var(--airshow-stage-height) * .5);
+  --dialog-center-y: calc(var(--airshow-stage-width) * .5);
+}
+
+html[data-airshow-rotated="true"][data-toy-app="true"] {
+  /* TOY 的右上胶囊不在 SDK 安全区内。旋转时为左侧预留额外空间。 */
+  --play-left: max(var(--safe-physical-top), 42px);
+  --header-clear-right: var(--play-right);
+}
+
+/* 横置的滚动区用游戏坐标处理手势，留出手指拖动的起始位置。 */
+html[data-airshow-rotated="true"] :is(.home-left,.preferences-pane,.touch-guide-content,.aircraft-list,.flight-body,#flight-options,#preset-list,#category-list,
+  .encyclopedia-scroll,.community-scroll,.replay-console,.pause-menu,#mobile-select-options,#report-dialog),
+html[data-airshow-rotated="true"] #flight-deck[data-prep="route"] .route-sidebar {
+  touch-action: none;
+  overscroll-behavior: contain;
+}
+
+#flight-deck:is([data-device="mobile"],[data-rotated="true"]) {
+  width: var(--airshow-stage-width);
+  height: var(--airshow-stage-height);
+}
+
+#flight-deck[data-device="mobile"] {
+  --frame-pad: clamp(12px,2.5vw,34px);
+  --deck-gutter: clamp(10px,2.5vw,27px);
+  --touch-size: clamp(84px,calc(var(--airshow-stage-height) * .24),126px);
+  transform: translateX(0);
+}
+
+#flight-deck[data-rotated="true"] {
+  transform-origin: top left;
+  transform: translateX(var(--airshow-stage-height)) rotate(90deg);
+}
+
+.touch-mode-option { display: none; }
+html[data-airshow-mobile="true"] .touch-mode-option { display: flex; }
+
+#flight-deck[data-device="mobile"] :is(#fullscreen,#look-lock),
+#flight-deck[data-device="mobile"] .home-keys > span { display: none; }
+#flight-deck[data-device="mobile"] .home-left {
+  --home-top: clamp(12px,calc(var(--airshow-stage-height) * .06),50px);
+  left: calc(var(--frame-pad) + var(--play-left));
+  top: calc(var(--play-top) + var(--home-top));
+  gap: clamp(8px,calc(var(--airshow-stage-height) * .027),32px);
+}
+#flight-deck[data-device="mobile"] .home-emblem {
+  width: clamp(103px,calc(var(--airshow-stage-width) * .24),235px);
+  height: clamp(23px,calc(var(--airshow-stage-height) * .06),48px);
+}
+#flight-deck[data-device="mobile"] .home-brand h1 { font-size: clamp(1.75rem,calc(var(--airshow-stage-height) * .075),4.1rem); }
+#flight-deck[data-device="mobile"] .home-brand p { margin-top: 6px; }
+#flight-deck[data-device="mobile"] .home-nav { width: clamp(203px,calc(var(--airshow-stage-width) * .30),312px); }
+#flight-deck[data-device="mobile"] .home-nav button { min-height: 44px; padding-inline: 8px; gap: 5px; }
+#flight-deck[data-device="mobile"] .home-screen > .home-brief {
+  inset: calc(var(--frame-pad) + var(--play-top)) calc(var(--frame-pad) + var(--header-clear-right)) auto auto;
+  width: min(34%,310px);
+}
+#flight-deck[data-device="mobile"] .home-aircraft {
+  inset: auto calc(var(--frame-pad) + var(--play-right)) calc(29px + var(--play-bottom)) auto;
+  width: min(33%,260px);
+  min-height: 48px;
+  grid-template-columns: minmax(0,33%) minmax(0,1fr);
+  gap: 6px;
+}
+#flight-deck[data-device="mobile"] .home-keys {
+  inset-inline: calc(var(--frame-pad) + var(--play-left)) calc(var(--frame-pad) + var(--play-right));
+  bottom: calc(9px + var(--play-bottom));
+}
+/* 特别矮的屏幕只允许纵向滚动菜单。 */
+#flight-deck[data-device="mobile"][data-short="true"] .home-left {
+  gap: var(--space-xs);
+  max-height: calc(var(--airshow-stage-height) - var(--play-top) - var(--play-bottom) - var(--home-top) - 6px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-glass-line) transparent;
+  padding: 2px;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+}
+#flight-deck[data-device="mobile"][data-short="true"] .home-nav { gap: 2px; padding-block: 4px; }
+#flight-deck[data-device="mobile"][data-short="true"] :is(.home-emblem,.home-brief,.home-flight-display,.home-aircraft) { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"] .home-keys { left: auto; }
+
+#flight-deck[data-device="mobile"] .flight-header {
+  inset: calc(6px + var(--play-top)) calc(var(--edge) + var(--header-clear-right)) auto calc(var(--edge) + var(--play-left));
+}
+#flight-deck[data-device="mobile"] .flight-header .utilities button { min-width: 44px; min-height: 44px; }
+#flight-deck[data-device="mobile"] .flight-header .wordmark small { display: none; }
+#flight-deck[data-device="mobile"] .hangar-launch {
+  inset: calc(55px + var(--play-top)) auto auto calc(var(--edge) + var(--play-left));
+}
+#flight-deck[data-device="mobile"] .hangar-launch button { min-height: 40px; }
+#flight-deck[data-device="mobile"] .deck-modes {
+  inset: calc(96px + var(--play-top)) auto auto calc(var(--edge) + var(--play-left));
+}
+#flight-deck[data-device="mobile"] .deck-modes button { min-height: 40px; }
+#flight-deck[data-device="mobile"] .deck-brief {
+  top: calc(58px + var(--play-top));
+  right: calc(var(--edge) + var(--play-right));
+}
+#flight-deck[data-device="mobile"] .game-drawer {
+  top: calc(92px + var(--play-top));
+  max-height: calc(var(--airshow-stage-height) - 146px - var(--play-top) - var(--play-bottom));
+}
+#flight-deck[data-device="mobile"] .hangar { left: calc(var(--edge) + var(--play-left)); }
+#flight-deck[data-device="mobile"] .flight-panel { right: calc(var(--edge) + var(--play-right)); }
+#flight-deck[data-device="mobile"] .look-controls {
+  top: calc(51px + var(--play-top));
+  left: calc(var(--edge) + var(--play-left));
+}
+#flight-deck[data-device="mobile"] .look-controls button { min-height: 40px; min-width: 44px; }
+#flight-deck[data-device="mobile"] .lower-hud {
+  inset: auto calc(var(--edge) + var(--play-right)) calc(23px + var(--play-bottom)) calc(var(--edge) + var(--play-left));
+}
+#flight-deck[data-device="mobile"] .hud-layer .director { max-width: min(95%,750px); }
+#flight-deck[data-device="mobile"] .hud-layer .director :is(.controls,.flight-options) { max-width: 100%; }
+#flight-deck[data-device="mobile"] .director .control-group > :is(button,select) { min-height: 42px; }
+#flight-deck[data-device="mobile"] .director .control-group > .icon-button { min-width: 38px; }
+#flight-deck[data-device="mobile"] .airspace-credit { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"] .deck-modes {
+  display: flex;
+  gap: 4px;
+  width: auto;
+  padding: 0;
+}
+#flight-deck[data-device="mobile"][data-short="true"] .deck-modes::before,
+#flight-deck[data-device="mobile"][data-short="true"] .deck-modes::after,
+#flight-deck[data-device="mobile"][data-short="true"] .deck-modes small,
+#flight-deck[data-device="mobile"][data-short="true"] .deck-brief { display: none; }
+#flight-deck[data-device="mobile"][data-short="true"] .deck-modes button { padding-inline: 8px; }
+#flight-deck[data-device="mobile"][data-short="true"][data-phase="idle"] .airspace-status {
+  inset: calc(55px + var(--play-top)) calc(var(--edge) + var(--play-right)) auto auto;
+  transform: none;
+}
+#flight-deck[data-device="mobile"][data-short="true"] .dashboard-desk { height: 154px; }
+#flight-deck[data-device="mobile"][data-short="true"] .desk-layout { width: min(65%,535px); height: 112px; margin-top: 8px; }
+#flight-deck[data-device="mobile"][data-short="true"][data-view="cockpit"] .hud-compass {
+  top: calc(35px + var(--play-top));
+}
+#flight-deck[data-device="mobile"][data-short="true"] #viewport .flight-alert {
+  top: calc(60px + var(--play-top));
+  padding: 4px 7px;
+}
+#flight-deck[data-device="mobile"][data-short="true"]:is([data-view="cockpit"],[data-view="follow"]) .manual-readout {
+  inset: calc(92px + var(--play-top)) calc(var(--edge) + var(--play-right)) auto auto;
+  transform: none;
+}
+#flight-deck[data-device="mobile"][data-short="true"] .manual-readout div { min-width: 50px; padding: 3px 5px; }
+#flight-deck[data-device="mobile"][data-short="true"][data-view="cockpit"] .flight-options {
+  position: absolute;
+  bottom: 58px;
+}
+
+/* 模态框位于浏览器顶层，需要独立于舞台使用同一个旋转方向。 */
+html:is([data-airshow-mobile="true"],[data-airshow-rotated="true"]) dialog {
+  position: fixed;
+  inset: var(--dialog-center-y) auto auto var(--dialog-center-x);
+  margin: 0;
+  width: calc(var(--airshow-stage-width) - 24px - 2 * max(var(--play-left),var(--play-right)));
+  max-width: var(--dialog-max-width,610px);
+  max-height: calc(var(--airshow-stage-height) - 16px - 2 * max(var(--play-top),var(--play-bottom)));
+  transform: translate(-50%,-50%) rotate(var(--dialog-rotation));
+  padding: 12px;
+}
+html[data-airshow-mobile="true"] dialog :is(button,select) { min-height: 40px; }
+
+/* 收起侧栏和编辑工具，保留不拦截触摸的航点与方向标记。 */
+#flight-deck.mobile-drawing #deck-controls > :not(#route-workshop),
+#flight-deck.mobile-drawing .route-workbench,
+#flight-deck.mobile-drawing .view-frame,
+#flight-deck.mobile-drawing #deck-controls::before,
+#flight-deck.mobile-drawing #deck-controls::after { display: none; }
+#mobile-draw-controls:not([hidden]) {
+  --draw-inset: var(--frame-pad,12px);
+  position: absolute;
+  z-index: 20;
+  inset: calc(var(--draw-inset) + var(--play-top,0px)) calc(var(--draw-inset) + var(--header-clear-right,var(--play-right,0px))) auto calc(var(--draw-inset) + var(--play-left,0px));
+  display: flex;
+  align-items: center;
+  color: var(--color-console-text);
+  pointer-events: none;
+}
+#mobile-draw-controls > [role="status"] {
+  min-width: 0;
+  font: 500 var(--text-sm)/1.3 var(--font-body);
+  text-shadow: 0 1px 6px var(--color-desk-black);
+}
+#mobile-draw-cancel {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  margin-inline-end: var(--space-sm);
+  min-width: 84px;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--console-row-stroke,var(--color-console-line));
+  border-inline-start: 2px solid var(--console-row-accent,var(--color-console-cyan));
+  border-radius: 0;
+  color: var(--console-row-ink,var(--color-console-text));
+  background: var(--color-console-deep);
+  font: 550 var(--text-sm)/1 var(--font-body);
+  pointer-events: auto;
+}
+#mobile-draw-cancel > span {
+  margin-inline-end: 6px;
+  color: var(--color-console-cyan);
+  font: 600 1rem/1 var(--font-mono);
+}
+
+.mobile-select-control {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.mobile-select-control select { pointer-events: none; min-width: 0; }
+.setting-row > .mobile-select-control { max-width: 66%; }
+.setting-row > .mobile-select-control select { max-width: 100%; }
+.mobile-select-control > button {
+  position: absolute;
+  inset: 0;
+  min-height: 0 !important;
+  border: 0;
+  background: transparent;
+}
+#mobile-select-dialog {
+  --dialog-max-width: 420px;
+  color: var(--color-console-text);
+  background: var(--console-surface),var(--color-console-deep);
+  border: 1px solid var(--color-console-line);
+  box-shadow: none;
+}
+#mobile-select-dialog .preferences-heading {
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-console-line);
+}
+#mobile-select-title {
+  font: 680 1.2rem/1.2 var(--font-body);
+  letter-spacing: .05em;
+}
+#mobile-select-dialog .preferences-return {
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid var(--color-console-line);
+  background: var(--color-console-panel);
+  color: var(--color-console-text);
+}
+#mobile-select-options {
+  position: static;
+  display: grid;
+  gap: 0;
+  margin-top: var(--space-xs);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  width: 100%;
+  max-width: none;
+  max-height: min(calc(var(--airshow-stage-height,100dvh) * .5),320px);
+}
+#mobile-select-options button {
+  min-height: 44px;
+  padding-inline: var(--space-md);
+  color: var(--color-console-text);
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--color-console-line);
+  border-inline-start: 3px solid transparent;
+  text-align: start;
+}
+#mobile-select-options button[aria-pressed="true"] {
+  color: var(--color-console-focus);
+  background: var(--console-selection-marked);
+  border-inline-start-color: var(--color-console-focus);
+}
