@@ -1,0 +1,1215 @@
+/* The game and touch targets share one landscape coordinate space. */
+#mobile-back,#toy-pad,#toy-skill,#toy-reverse{display:none}
+.mobile {
+  overflow:hidden;overscroll-behavior:none;background:#061729;
+  --text:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  /* Stay within regular/medium on devices without a native Chinese semibold. */
+  --medium:500;
+  font-synthesis:none;
+  -webkit-font-smoothing:antialiased;
+  --muted:#c6deec;
+  --left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);
+  --top:env(safe-area-inset-top,0px);--bottom:env(safe-area-inset-bottom,0px);
+  --pad-l:max(9px,var(--left) / var(--view-scale));
+  --pad-r:max(9px,var(--right) / var(--view-scale));
+  --pad-t:max(6px,var(--top) / var(--view-scale));
+  --pad-b:max(7px,var(--bottom) / var(--view-scale));
+  --ui-available-height:calc(var(--game-height) - var(--ui-safe-top,var(--pad-t)) - var(--pad-b));
+  --brass:#e9b86c;--aqua:#80d9dd;--ivory:#fff3d5;
+  --gutter:8px;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%;
+}
+.mobile.turned {
+  --left:env(safe-area-inset-top,0px);--right:env(safe-area-inset-bottom,0px);
+  --top:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-left,0px);
+  --toy-left-cover:100px;
+  --ui-safe-left:max(var(--pad-l),var(--toy-left-cover) / var(--view-scale));
+  --toy-dialog-safe-top:var(--toy-left-cover);
+}
+/* Native Toy controls overlay the top-right corner in landscape. */
+@media (orientation:landscape) {
+  .mobile[data-toy-immersive]:not(.turned) {
+    --ui-safe-top:max(var(--pad-t),var(--toy-toolbar-clearance) + 6px);
+    --capsule-right:max(var(--pad-r),max(135px,11vw) / var(--view-scale));
+    --toy-dialog-safe-top:calc(var(--ui-safe-top) * var(--view-scale));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.intro .port-header {
+    --rail-clearance:max(var(--capsule-right),var(--game-width)*.32 + 5px);
+    padding-right:calc(var(--rail-clearance) - var(--edge-space));
+    align-items:flex-start;
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.intro .port-header-tools {
+    margin-inline:auto;
+    translate:min(calc(50cqw - 50%),calc((var(--rail-clearance) - var(--edge-space)) / 2)) 0;
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.intro h1 {
+    top:calc(var(--pad-t) + max(50px,.152*var(--ph)));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay:is([data-screen=rank-lobby][data-rank-board],[data-screen=catalog],[data-screen=news],[data-screen=match-history],[data-screen=technology],[data-screen=versus],[data-screen=sea-map],[data-screen=draw]) {
+    padding-top:var(--pad-t);
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.versus.has-streaks {
+    padding-top:calc(var(--ui-safe-top) - var(--pad-t));
+    font-size:min(24px,var(--game-width)/48,(var(--game-height) - var(--ui-safe-top) - var(--pad-b) - 8px)/22);
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay:is([data-screen=catalog],[data-screen=news],[data-screen=match-history],[data-screen=technology],[data-screen=sea-map],[data-screen=draw]) #mobile-back {
+    right:var(--capsule-right);top:calc(var(--pad-t) + 6px);
+  }
+  @media (max-width:850px) {
+    /* On short landscapes the northeast map pin also reaches the capsule. */
+    .mobile[data-toy-immersive]:not(.turned) #panel.sea-map .chart-pages {
+      top:max(0px,calc(var(--ui-safe-top) - 54px));
+    }
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.technology .panel-heading {padding-right:calc(var(--capsule-right) + 44px - var(--pad-r))}
+  .mobile[data-toy-immersive]:not(.turned) #panel.draw .panel-heading {padding-right:calc(var(--capsule-right) + 44px - var(--pad-r))}
+  .mobile[data-toy-immersive]:not(.turned) #panel:is(.catalog,.news,.match-history) .panel-heading {
+    min-height:max(36px,calc(var(--ui-safe-top) - var(--pad-t) - 14px));
+    padding-right:calc(var(--capsule-right) + 44px - var(--pad-r));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay[data-screen=rank-lobby][data-rank-board] #mobile-back {
+    right:var(--capsule-right);
+    top:calc(var(--pad-t) + 6px + max(0px,(var(--game-height) - var(--pad-t) - var(--pad-b) - 490px) / 2));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay[data-rank-board] #panel.rank-lobby .panel-heading {
+    min-height:max(36px,calc(var(--ui-safe-top) - var(--pad-t) - 14px));
+    padding-right:calc(var(--capsule-right) + 44px - var(--pad-r));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay[data-outfitting] {
+    --outfitting-back-right:max(var(--capsule-right),var(--game-width) * .20);
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay[data-screen=duel-result]:not(:has(.report-reasons)) {
+    --ui-available-height:calc(var(--game-height) - var(--pad-t) - var(--pad-b));
+    padding-top:var(--pad-t);
+    align-items:center;
+  }
+  .mobile[data-toy-immersive]:not(.turned) #overlay[data-screen=ranked]:has(.queue-search) {
+    --ui-available-height:calc(var(--game-height) - var(--pad-t) - var(--pad-b));
+    padding-top:var(--pad-t);
+  }
+}
+.mobile body {
+  position:fixed;left:0;top:0;width:var(--game-width);height:var(--game-height);
+  transform-origin:0 0;transform:scale(var(--view-scale));
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+.mobile.turned body {transform:translateX(100vw) rotate(90deg) scale(var(--view-scale))}
+.mobile :is(.hud,.stations,.toolbar,.departure,.upgrade,.loadout,.pause,.end,.draw,.sea-map,.lesson-panel,#lesson) {
+  --display:var(--text);
+}
+.mobile :is(button,summary,.refit-progress,.final-build li,.draw-front small,.upgrade-copy small) {
+  font-weight:400;
+}
+.mobile :is(h1,h2,h3,h4,strong,b,.deck-region,.port-name,.bili-follow,.draw-tip,.lock-hint,.voyage-payout,.chart-rose span),
+.mobile :is(.port-actions .port-launch,.port-service button,.loadout-summary button,.fleet-list button[aria-pressed=true]),
+.mobile :is(#lesson-title,#skill-pick-count,#net-tally) {
+  font-weight:var(--medium);
+}
+.mobile .intro button {font-family:var(--text)}
+.mobile :is(button,summary) {
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+.mobile .port-salvage,.mobile button.audio-toggle {font-size:14px}
+.mobile body>canvas,.mobile .boat-stage,.mobile #toy-pad,.mobile #toy-skill {touch-action:none}
+.mobile #toolbar,.mobile #toolbar *,.mobile #stations,.mobile #stations * {
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;
+}
+.mobile .overlay {
+  grid-template:minmax(0,1fr)/minmax(0,1fr);align-items:center;
+  padding:var(--ui-safe-top,var(--pad-t)) var(--pad-r) var(--pad-b) var(--ui-safe-left,var(--pad-l));
+  overflow:clip;overscroll-behavior:none;touch-action:manipulation;
+}
+.mobile .panel:not(.intro) {width:100%;min-width:0;min-height:0;max-height:100%;padding:10px}
+.mobile .panel-heading {align-items:center;min-height:36px;margin:0 0 6px;padding:0 0 4px}
+.mobile .panel-heading h2 {font-size:22px}
+.mobile .panel.friend-room {max-width:535px;font-size:15px;overflow-y:auto}
+.mobile .friend-room .panel-heading {margin-bottom:8px;padding-bottom:5px}
+.mobile .friend-room :is(form,.friend-seats,.room-create) {margin:10px 0}
+.mobile .friend-room .friend-seats {padding:10px 4px}
+.mobile .friend-room button,.mobile .rank-actions:has([data-friends]) button,.mobile #quick-panel button {min-height:38px;padding:5px 8px}
+.mobile .friend-code {gap:6px}
+.mobile .friend-code :is(b,strong) {font-size:23px}
+.mobile .action-icon {width:1.14em;height:1.14em;margin-inline-end:.28em;vertical-align:-.2em}
+.mobile .friend-code button {padding-inline:6px}
+.mobile .friend-code .action-icon {width:1em;height:1em;vertical-align:-.14em}
+.mobile :is(.rank-actions,.rank-tabs,.summary-actions) button {padding-inline:6px}
+.mobile .queue-vessel {width:min(36%,var(--game-height)*.41,var(--ui-available-height) - 122px)}
+.mobile .queue-clock {font-size:38px}
+.mobile .ranked:has(.queue-search) .summary-actions {margin-top:10px}
+.mobile .friend-seats span {padding:5px 3px}
+.mobile .news .mail-count {font-size:14px}
+.mobile .mail-letter-copy {font-size:16px;line-height:1.6;padding:12px;margin-bottom:10px}
+.mobile .mail-reward {font-size:18px;gap:7px}
+.mobile .mail-reward svg {width:29px;height:29px}
+.mobile .mail-attachment button {min-height:42px}
+.mobile .news .panel-heading {padding-right:50px}
+.mobile #quick-panel {font-size:15px;right:calc(var(--battle-right) + 8px);padding:7px;gap:5px}
+.mobile #quick-line {font-size:15px;padding:6px 12px}
+.mobile #quick-line[data-speaker] {padding-inline:7px}
+.mobile #quick-line[data-speaker] span {font-size:4px}
+.mobile #quick-line:not([data-speaker]) {top:calc(var(--ui-safe-top,var(--pad-t)) + 43px)}
+.mobile .tool-buttons [data-quick-open] svg {width:20px;height:20px}
+.mobile .overlay:is([data-screen=sea-map],[data-screen=draw],[data-screen=catalog],[data-screen=fleet],[data-screen=upgrade],[data-screen=loadout],[data-screen=endless-lobby],[data-screen=rank-lobby],[data-screen=match-history],[data-screen=technology],[data-screen=news]) #mobile-back {
+  display:grid;place-items:center;position:absolute;z-index:3;top:calc(var(--ui-safe-top,var(--pad-t)) + 6px);
+  right:calc(var(--pad-r) + 8px);width:42px;min-height:38px;padding:0;
+  clip-path:var(--slant);
+}
+.mobile .overlay[data-screen=fleet]:not([data-outfitting]) #mobile-back {
+  top:auto;bottom:calc(var(--pad-b) + 10px);right:calc(var(--pad-r) + 10px);height:44px;
+}
+.mobile .overlay :is(.sea-map,.draw) .panel-heading {padding-right:54px}
+.mobile .overlay .panel:is(.sea-map,.draw,.fleet,.upgrade,.loadout){height:100%}
+.mobile .overlay .panel:is(.sea-map,.draw) {display:flex;flex-direction:column;padding-top:6px}
+.mobile .panel :is(.boat-info,.refit-choices,.run-report,.final-build) {
+  overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b859e transparent;
+}
+
+/* Port */
+.mobile .overlay[data-screen=menu] {padding:0}
+.mobile .intro {
+  padding:calc(var(--pad-t) + 6px) calc(var(--pad-r) + 22px) calc(var(--pad-b) + 10px) calc(var(--pad-l) + var(--game-width)*.05);
+  width:100%;height:100%;grid-template-rows:auto 1fr;
+  background:linear-gradient(90deg,#061522fa,#071d35dc 24%,#071d354d 57%,transparent 82%),
+    linear-gradient(0deg,#061522ad,transparent 38%,#071d3566),var(--seascape) 62% center/cover #266798;
+  background-blend-mode:normal,normal,luminosity;
+}
+.mobile .intro::before {inset:7px}
+.mobile .intro::after {background:var(--print-grain),var(--rose) right -80px center / auto 152% no-repeat;opacity:.32}
+.mobile .port-header {min-height:44px;border:0;container-type:inline-size}
+.mobile .port-name i {color:var(--brass);border-color:#e9b86caa}
+.mobile .port-name svg {color:inherit}
+.mobile .port-header-tools {gap:6px;min-width:0}
+.mobile .port-presence {flex-wrap:wrap;gap:2px 10px;min-width:0;padding:5px 8px;font-size:12px}
+.mobile .port-presence > span,.mobile .port-header-tools > :not(.port-presence) {flex:none}
+.mobile .port-presence b {font-size:15px}
+.mobile .port-salvage,.mobile .audio-toggle {min-height:38px;padding:4px 10px}
+@container (max-width:620px) {
+  .mobile .port-name {display:none}
+  .mobile .port-header-tools {margin-left:auto}
+  .mobile .port-presence {column-gap:6px;padding-inline:5px}
+  .mobile .port-salvage {gap:5px;padding-inline:6px;white-space:nowrap}
+}
+.mobile .port-main {align-self:center;padding:0;width:max-content}
+.mobile .port-main h1 {margin-bottom:clamp(8px,var(--game-height)*.035,18px);font-size:clamp(48px,min(var(--game-height)*.17,var(--game-width)*.083),96px);letter-spacing:.025em;color:var(--ivory);text-shadow:0 .04em .18em #010d19cc}
+.mobile .port-main h1 span {color:var(--brass)}
+.mobile .port-actions {gap:clamp(4px,var(--game-height)*.016,9px);width:clamp(290px,var(--game-width)*.39,365px)}
+.mobile .port-actions .port-launch {min-height:clamp(38px,var(--game-height)*.12,54px);padding:4px 15px;font-size:19px}
+.mobile .port-service button {min-height:clamp(33px,var(--game-height)*.105,48px);padding:3px 12px;gap:8px;font-size:16px}
+.mobile .port-service svg {width:20px;height:20px}
+.mobile .port-footer {position:absolute;right:calc(var(--pad-r) + 14px);bottom:calc(var(--pad-b) + 9px);display:flex;align-items:center;gap:8px;color:var(--foam);text-shadow:0 1px 4px #061729}
+.mobile #port-gifts .gift-row {gap:6px;min-height:0}
+.mobile #panel.intro #port-gifts {--home-gift-height:clamp(42px,var(--game-height)*.31 - 57px,76px)}
+.mobile #gift-follow img {transform:translateY(7%) scale(1.5)}
+.mobile #panel.intro #port-gifts > .gift-row :is(.bili-follow,.bili-triple) {font-size:16px}
+.mobile #panel.intro #port-gifts > .gift-row strong {font-size:17px}
+.mobile .gift-row :is(.bili-follow,.bili-triple) {height:18px;font-size:12px;gap:4px}
+.mobile .gift-row strong {font-size:14px;margin-top:2px}
+.mobile #video-gifts .video-gift-panel {
+  width:min(580px,calc(var(--game-width) - var(--pad-l) - var(--pad-r) - 24px));
+  max-height:calc(var(--game-height) - var(--ui-safe-top,var(--pad-t)) - var(--pad-b) - 24px);
+  padding:12px;transform:scale(var(--view-scale));
+}
+.mobile :is(#video-gifts,#settings,#charge-gift,#charge-preview,#charge-receipt)[open] {padding-top:var(--toy-dialog-safe-top,0px)}
+/* A modal in the browser's top layer does not inherit the body's rotation. */
+.mobile .settings-panel {
+  width:min(420px,calc(var(--game-width) - var(--pad-l) - var(--pad-r) - 24px));
+  max-height:calc(var(--game-height) - var(--ui-safe-top,var(--pad-t)) - var(--pad-b) - 14px);
+  padding:12px 18px 6px;font-size:16px;transform:scale(var(--view-scale));
+}
+.mobile #settings header {padding-bottom:8px;margin-bottom:10px}
+.mobile #settings h2 {font:var(--medium) 22px var(--text)}
+.mobile .device-options {margin:8px 0 14px}
+.mobile .device-options button {min-height:44px;font-size:16px}
+.mobile .device-options svg {width:17px;height:17px;margin-right:4px}
+.mobile .settings-panel {container-type:inline-size}
+@container (max-width:340px) {
+  .mobile .device-options button svg {display:none}
+}
+.mobile.turned :is(.settings-panel,#video-gifts .video-gift-panel) {
+  max-width:calc(var(--game-width) - var(--ui-safe-left) - var(--pad-r) - 24px);
+}
+.mobile.turned #video-gifts .video-gift-panel,.mobile.turned .settings-panel {transform:rotate(90deg) scale(var(--view-scale))}
+.mobile.turned #toy-diagnostic-export {
+  inset-block-start:var(--toy-dialog-safe-top,0px);
+  width:min(560px,calc(100dvh - var(--toy-dialog-safe-top,0px) - 20px));
+  max-height:calc(100vw - 20px);transform:rotate(90deg);
+}
+.mobile #toy-diagnostic-export button {min-height:44px}
+.mobile:is(.turned,[data-toy-immersive]) .rank-poster {
+  inset:var(--toy-dialog-safe-top,0px) 0 0;
+  max-height:calc(100dvh - var(--toy-dialog-safe-top,0px) - 12px);
+}
+@media (orientation:landscape) and (max-height:380px) {
+  .mobile[data-toy-immersive] :is(#settings,#charge-gift,#charge-preview,#charge-receipt)[open] {padding:0 max(135px,11vw) 0 0}
+  .mobile[data-toy-immersive] .settings-panel {
+    max-width:calc((100vw - 147px) / var(--view-scale));
+    max-height:calc(var(--game-height) - var(--pad-t) - var(--pad-b) - 14px);
+  }
+}
+.mobile #port-gifts #video-gifts .gift-row {flex-wrap:nowrap}
+.mobile #video-gifts .video-title {flex-basis:auto}
+.mobile .bili-follow {padding:0 6px}
+.mobile #toy-note:not(:empty) {font-size:13px}
+
+
+/* Keep the plotted route, including the third row, in the available sea. */
+.mobile .sea-chart {flex:1;min-height:0;aspect-ratio:auto;background-size:100% 100%}
+.mobile .chart-route {display:block}
+.mobile .chart-rose {width:min(8%,var(--game-height)*.15);right:2%;bottom:4%}
+.mobile .chart-stops {position:absolute;inset:0;display:block;padding:0}
+.mobile .chart-stops li {position:absolute;top:var(--y);left:var(--x);width:29%;translate:-50% -14px}
+.mobile .chart-stops li::after {display:none}
+.mobile .chart-stops button {grid-template-columns:1fr;justify-items:center;text-align:center;min-height:0;gap:5px}
+.mobile .chart-stops li .chart-pin {width:28px;height:28px}
+.mobile .chart-stops li .chart-pin-portrait {width:38px;height:38px;margin-block:-5px}
+.mobile #panel .chart-pin-badge {width:19px;height:19px;right:-4px;bottom:-3px}
+.mobile #panel .chart-pin .chart-pin-badge svg {width:12px;height:12px}
+.mobile .chart-pin svg {width:17px;height:17px}
+.mobile .chart-stops [data-state] .chart-label {margin:0;padding:3px 8px;justify-self:center}
+.mobile .chart-stops li .chart-label strong {font-size:clamp(16px,var(--game-height)*.044,20px)}
+.mobile .chart-label strong b {font-size:13px}
+.mobile .chart-stops .chart-label strong b {margin-right:4px;padding-right:3px}
+.mobile .chart-stops [data-state=open] .chart-pin {outline-offset:1px;box-shadow:0 0 0 6px #fff5}
+
+/* Single-step developer ship tests. */
+.mobile .departure {
+  height:100%;min-height:0;grid-template-columns:32% minmax(0,1fr) 34%;
+  grid-template-rows:minmax(0,1fr) 46px;gap:8px;align-items:stretch;
+}
+.mobile .departure .fleet-list h4,.mobile .departure .fleet-list button::after {display:none}
+.mobile .departure .fleet-list {
+  grid-area:1/1;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  min-height:0;max-height:none;padding:0;gap:4px;overflow:visible;
+}
+.mobile .departure .fleet-list section {display:contents}
+.mobile .departure .fleet-list button[data-vessel] {
+  grid-row:auto;min-width:0;min-height:0;gap:2px;padding:2px;font-size:clamp(13px,var(--game-width)*.018,16px);text-shadow:none;
+  white-space:normal;line-height:1.18;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)
+}
+.mobile .departure .fleet-thumb {width:43%;max-width:calc(100% - 3.2em);height:100%;max-height:58px;object-fit:contain}
+.mobile .departure .boat-view {grid-area:1/2;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px}
+.mobile .boat-view .ship-copy {
+  background:#123754;border-inline:2px solid var(--aqua);text-align:center;text-wrap:balance;
+  padding:5px;color:#e7f6ff;font-size:clamp(13px,var(--game-width)*.017,15px);line-height:1.4;
+}
+.mobile .departure .boat-stage,.mobile .equipment .boat-stage {width:100%;height:100%;min-height:0;aspect-ratio:auto}
+.mobile .departure .boat-info {
+  grid-area:1/3;min-width:0;min-height:0;max-height:none;display:flex;gap:4px;overflow:auto;
+  padding:clamp(4px,calc(var(--game-height)*.06 - 16px),10px) 9px;container-type:inline-size;
+}
+.mobile .vessel-heading {gap:5px}
+.mobile .vessel-heading h3 {font-size:18px}
+.mobile .boat-details .ship-profile svg {max-height:clamp(28px,calc(var(--game-height)*.25 - 50px),75px)}
+.mobile .boat-details dl {margin:5px 0;padding:5px 2px;gap:6px;grid-template-columns:auto auto}
+.mobile .boat-details dl div {display:flex;align-items:baseline;gap:4px}
+.mobile .boat-details dt {white-space:nowrap}
+.mobile .boat-details dd {margin:0;font-size:15px;font-weight:var(--medium);color:var(--ivory)}
+.mobile .boat-details .skill-title {margin:4px 0 2px;font-size:14px}
+.mobile .boat-details .skill-figure {height:32px;margin-top:2px}
+.mobile .boat-details .skill-lines {font-size:14px;margin-top:4px;gap:3px}
+.mobile .boat-details .skill-lines li {line-height:1.35;padding-left:5px}
+.mobile .boat-details:has(.skill-title ~ .skill-title) .ship-profile svg {max-height:32px}
+.mobile .boat-details:has(.skill-title ~ .skill-title) .skill-lines {font-size:13px}
+.mobile .boat-details:has(.skill-title ~ .skill-title) .skill-figure {height:25px;width:42%;margin:-23px 0 0 auto}
+.mobile .boat-details:has(.skill-title ~ .skill-title) .skill-title:has(+ .skill-figure) {width:56%}
+@container (max-width:210px) {
+  .mobile .boat-details .skill-title:has(+ .skill-figure) {width:56%}
+  .mobile .boat-details .skill-figure {height:25px;width:42%;margin:-23px 0 0 auto}
+  .mobile .boat-details .skill-lines {font-size:13px}
+  .mobile .boat-details .bow-steps>div {display:flex;align-items:center;gap:2px}
+  .mobile .boat-details .bow-steps svg {width:55%}
+  .mobile .boat-details .bow-steps span {font-size:12px}
+}
+.mobile .bow-steps {margin:4px 0;padding:2px 0}
+.mobile .bow-steps svg {max-height:clamp(26px,calc(var(--game-height)*.2 - 38px),54px)}
+.mobile .bow-steps span {font-size:13px}
+.mobile .bow-steps kbd {display:none}
+.mobile .departure .loadout-summary {
+  grid-area:2/1/3/-1;padding:0 50px 0 0;border:0;gap:6px;height:100%;
+}
+.mobile .loadout-summary button {flex-direction:row;justify-content:center;align-items:center;min-height:0;gap:7px;padding:3px 5px;font-size:15px}
+.mobile .loadout-summary :is(i,img) {width:32px;height:32px}
+.mobile .loadout-summary #launch {padding:4px 12px;font-size:17px}
+.mobile .loadout-summary small {font-size:11px}
+.mobile .panel.fleet:has(.test-launch) {display:flex;flex-direction:column}
+.mobile .departure:has(.test-launch) {flex:1;height:auto}
+.mobile .departure:has(.test-launch) .fleet-list {grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+.mobile .loadout-summary.test-launch {grid-template-columns:minmax(0,1fr);justify-items:end}
+.mobile .test-launch #launch {min-width:140px}
+/* Draw table and both purchase buttons stay put during a reveal. */
+.mobile .draw-table {flex:1;min-height:0;padding:10px}
+.mobile .draw-spread {min-height:0;height:100%;gap:8px}
+.mobile .draw-spread[data-count="5"] {grid-template-columns:repeat(5,minmax(0,154px))}
+.mobile .draw-deck {height:min(80%,154px);width:auto;aspect-ratio:104/146}
+.mobile .draw-spread .draw-card {height:min(100%,235px)}
+.mobile .draw-front {padding:9px;gap:4px}
+.mobile .draw-front :is(.card-art,.draw-ship) {width:min(100%,var(--game-height)*.32);min-width:0;min-height:0;height:auto;aspect-ratio:1;object-fit:contain}
+.mobile .draw-front strong {font-size:clamp(14px,var(--game-width)*.02,18px);text-wrap:balance}
+.mobile .draw-status {width:36px;height:36px;top:-3px;right:-3px}
+.mobile .draw-card .draw-tip {font-size:13px;bottom:auto;top:32px;right:6px;left:auto;translate:none}
+.mobile .draw-card:first-child .draw-tip {right:auto;left:-28px}
+.mobile .draw-front small {font-size:13px}
+.mobile .draw-bar {margin-top:7px;min-height:0}
+.mobile .draw-actions button {width:clamp(112px,var(--game-width)*.19,155px);min-width:0;padding:4px;min-height:44px;column-gap:4px}
+.mobile .draw-actions .action-icon {grid-row:1;width:1.25em;height:1.25em;margin:0}
+.mobile .draw-actions button small {grid-column:1/-1;font-size:12px;margin-top:2px}
+.mobile .draw .receipt {bottom:8px;padding:6px 10px;font-size:13px}
+
+/* Pin back over the upper-right corner so the ship can use the full height. */
+.mobile .overlay:is([data-screen=upgrade],[data-screen=loadout]) #mobile-back {
+  top:calc(var(--ui-safe-top,var(--pad-t)) + 11px);right:calc(var(--pad-r) + 16px);
+}
+.mobile .upgrade .panel-heading {padding-right:54px}
+.mobile .panel.upgrade {display:flex;flex-direction:column;--model:36%}
+.mobile:is(.turned,[data-toy-immersive]) .panel.upgrade {
+  --model:clamp(110px,calc(36% - max(0px,640px - var(--game-width)) * .7),36%);
+}
+@media (orientation:landscape) {
+  /* Keep the header beside the capsule and the first card row below it. */
+  .mobile[data-toy-immersive] body:not([data-lesson]) #overlay[data-screen=upgrade] {
+    --refit-top:max(var(--pad-t),var(--ui-safe-top) - 54px);
+    /* Some landscape hosts inset the capsule well inside the right edge.
+       Reserve the same space for the back button and the redraw group. */
+    --refit-right:max(var(--capsule-right),var(--game-width) * .20);
+    padding-top:var(--refit-top);
+  }
+  .mobile[data-toy-immersive] body:not([data-lesson]) #overlay[data-screen=upgrade] #mobile-back {
+    top:calc(var(--refit-top) + 11px);right:var(--refit-right);
+  }
+  .mobile[data-toy-immersive] body:not([data-lesson]) #overlay[data-screen=upgrade] #panel {
+    padding-block:7px;
+  }
+  .mobile[data-toy-immersive] body:not([data-lesson]) #overlay[data-screen=upgrade] .upgrade-actions {
+    padding-right:calc(var(--refit-right) + 44px - var(--pad-r));
+  }
+}
+.mobile .refit-layout {
+  flex:1;min-height:0;display:grid;grid-template-columns:var(--model) minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);gap:9px;align-items:stretch;
+}
+.mobile .equipment {padding:3px;min-height:0;grid-template-rows:minmax(0,1fr)}
+.mobile .loadout-model {min-height:0}
+.mobile .loadout-model:has(.gun-actions) {
+  grid-template-rows:minmax(0,1fr) minmax(var(--gun-actions-height),auto);
+}
+.mobile .gun-actions {gap:5px}
+.mobile .gun-actions [data-deck-sell] {padding:2px 6px;min-height:40px;font-size:13px}
+.mobile .gun-actions [data-deck-sell] b {font-size:12px}
+.mobile .gun-reading {padding-left:6px;white-space:normal;line-height:1.25;border-left-width:2px}
+.mobile .gun-reading span {font-size:12px;letter-spacing:0}
+.mobile .gun-reading strong {font-size:14px}
+.mobile .gun-actions:has([data-copy-gun]:not([hidden])) .gun-reading strong {font-size:12px}
+.mobile .gun-actions [data-copy-gun] {width:36px;min-height:40px;flex-shrink:0}
+.mobile .deck-ammo {--ammo-size:25px}
+.mobile .loadout-model figcaption {max-width:99%;bottom:calc(var(--gun-actions-height) + 1px);font-size:12px;white-space:normal;padding:3px;gap:3px}
+.mobile .loadout-model figcaption button {flex:none;min-height:32px}
+.mobile .loadout-model:has(.gun-actions) figcaption {bottom:0;max-width:100%;font-size:13px;white-space:normal;gap:4px}
+.mobile .loadout-model:has(.gun-actions) figcaption button {font-size:13px;padding:0 9px}
+.mobile .refit-choices {
+  grid-area:1/2;min-height:0;display:grid;gap:6px;align-items:center;
+  grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);
+}
+.mobile .refit-tools {min-height:34px;margin:0}
+.mobile #panel .refit-tools:has(.draft-clock) {
+  grid-area:1/1;display:flex;flex-wrap:nowrap;gap:clamp(6px,2vw,18px);
+}
+.mobile #panel .refit-tools .draft-clock {flex:none;white-space:nowrap;font-size:24px}
+.mobile #panel .refit-tools:has(.draft-clock) .refit-progress {flex-wrap:nowrap;white-space:nowrap}
+.mobile #panel .refit-choices:has(.draft-clock) .upgrade-actions {padding-right:0;justify-self:end}
+@media (orientation:landscape) {
+  .mobile[data-toy-immersive] body:not([data-lesson]) #overlay[data-screen=upgrade] #panel .refit-choices:has(.draft-clock) .upgrade-actions {
+    padding-right:calc(var(--refit-right) - var(--pad-r));
+  }
+}
+.mobile .trial-refits .refit-tools {grid-area:1/1/2/-1;padding-right:48px}
+.mobile .trial-refits .upgrade-actions {display:none}
+.mobile .trial-talent-filters button {min-height:35px;padding:3px 7px;font-size:13px}
+.mobile #panel .trial-refits .upgrade-cards {
+  grid-template-columns:minmax(0,1fr);max-height:none;container-type:normal;
+}
+.mobile #panel .trial-refits .upgrade-cards button {min-height:66px;overflow:visible}
+.mobile .refit-progress {gap:5px;font-size:13px}
+.mobile .refit-progress svg {width:23px;height:23px}
+.mobile .refit-progress b {font-size:22px;margin-right:0}
+.mobile .refit-choices .upgrade-actions {
+  grid-area:1/2;justify-content:flex-end;margin:0;padding:0 52px 0 0;border:0;gap:5px;font-size:12px;
+}
+.mobile .upgrade-actions>span,.mobile .upgrade-actions kbd {display:none}
+.mobile .refit-choices .upgrade-actions button {min-height:38px;font-size:14px;padding:5px 7px;gap:4px}
+.mobile .refit-choices .draft-status {grid-area:2/1/3/-1}
+.mobile .refit-choices .upgrade-actions [data-prepare] {min-height:42px}
+.mobile :is(.upgrade-actions,.end .summary-actions,[data-endless-ranks]) .action-icon {margin:0}
+.mobile .keeper-offer {grid-template-rows:minmax(0,1fr);container-type:inline-size}
+.mobile .keep-skill {width:40px;height:40px;right:0}
+.mobile .keep-skill svg {width:24px;height:30px}
+.mobile .refit-layout .upgrade-cards {
+  container:talents / size;
+  grid-area:2/1/3/-1;align-self:stretch;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:6px;
+}
+.mobile .refit-layout .upgrade-cards[data-expanded-hand] {grid-template-rows:minmax(0,4fr) minmax(0,3fr)}
+.mobile #panel .upgrade-cards[data-expanded-hand]:has(>[data-tall-offer]) {grid-template-rows:repeat(2,minmax(0,1fr))}
+.mobile #panel .upgrade-cards[data-expanded-hand]:has(>[data-tall-offer]) > * {grid-column:span 2}
+.mobile #panel .upgrade-cards[data-expanded-hand] > [data-tall-offer]:nth-child(1) {grid-area:1/1/3/3}
+.mobile #panel .upgrade-cards[data-expanded-hand] > [data-tall-offer]:is(:nth-child(2),:nth-child(4)) {grid-area:1/3/3/5}
+.mobile #panel .upgrade-cards[data-expanded-hand] > [data-tall-offer]:is(:nth-child(3),:nth-child(5)) {grid-area:1/5/3/7}
+/* The lesson hides the tool row. Give its size-query container an explicit card area. */
+.mobile body[data-lesson] .refit-choices {
+  grid-template:minmax(0,1fr)/minmax(0,1fr);padding-top:44px;
+}
+.mobile body[data-lesson] .refit-layout .upgrade-cards {
+  grid-area:1/1;align-self:center;height:min(100%,160px);
+  grid-template:minmax(0,1fr)/minmax(0,1fr);
+}
+.mobile .upgrade-cards button {
+  grid-template-columns:33px minmax(0,1fr);gap:6px 8px;padding:9px;min-width:0;min-height:0;
+  align-content:start;padding-top:clamp(9px,var(--game-height)*.1 - 30px,26px);overflow:auto;scrollbar-width:thin;scrollbar-color:#4b859e transparent;
+}
+.mobile .upgrade-emblem {width:31px;height:31px;margin:0}
+.mobile .upgrade-emblem svg {width:21px;height:21px}
+.mobile .upgrade-heading {gap:3px}
+.mobile .upgrade-copy small {font-size:13px;line-height:1.1}
+.mobile .upgrade-copy strong {font-size:clamp(15px,var(--game-width)*.02,18px)}
+.mobile .upgrade-copy .upgrade-effect {padding-top:5px;line-height:1.35;font-size:clamp(13px,var(--game-width)*.018,16px);color:#e7f5ff}
+.mobile .upgrade-heading em {font-size:12px}
+.mobile .upgrade-heading small {gap:2px 5px}
+.mobile .upgrade-cards button::before {top:12px;bottom:12px;width:2px}
+.mobile .upgrade-cards [data-long-effect] .upgrade-effect {line-height:1.25}
+/* On a short screen keep the full description visible even on draggable cards. */
+@container talents (max-width:440px) or (max-height:278px) {
+  .mobile .refit-layout .upgrade-cards [data-long-effect] {
+    grid-template-columns:26px minmax(0,1fr);gap:2px 6px;padding:5px 6px;
+  }
+  .mobile [data-long-effect] .upgrade-emblem {width:25px;height:25px;justify-self:end}
+  .mobile [data-long-effect] .upgrade-emblem svg {width:18px;height:18px}
+  .mobile [data-long-effect] .upgrade-heading {gap:0}
+  .mobile [data-long-effect] .upgrade-heading small {font-size:12px;column-gap:3px}
+  .mobile [data-long-effect] .upgrade-heading em {padding-left:3px}
+  .mobile .upgrade-cards [data-long-effect] .upgrade-effect {padding-top:2px;font-size:13px;line-height:1.18}
+}
+@container talents (max-width:360px) {
+  .mobile .upgrade-cards [data-long-effect] .upgrade-effect {line-height:1.1}
+  .mobile [data-long-effect] .upgrade-heading strong {font-size:14px}
+  .mobile .keeper-offer [data-long-effect] .upgrade-heading small:has(em) {font-size:0}
+  .mobile .keeper-offer [data-long-effect] .upgrade-heading em {border:0;padding:0}
+}
+@container talents (max-height:200px) {
+  .mobile .refit-layout .upgrade-cards [data-long-effect] {padding:4px 6px}
+  .mobile .upgrade-cards [data-long-effect] .upgrade-heading {
+    display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;
+  }
+  .mobile .upgrade-cards [data-long-effect] .upgrade-heading strong {order:-1;font-size:14px}
+  .mobile .upgrade-cards [data-long-effect] .upgrade-effect {line-height:1.1}
+}
+.mobile #panel .upgrade-cards[data-expanded-hand] button {
+  grid-template-columns:27px minmax(0,1fr);grid-template-rows:minmax(min-content,4fr) minmax(min-content,5fr);gap:6px;padding:8px;
+}
+.mobile #panel .upgrade-cards[data-expanded-hand] :is(.upgrade-heading,.upgrade-emblem) {align-self:end}
+.mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-emblem {width:27px;height:27px}
+.mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-emblem svg {width:20px;height:20px}
+.mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-heading {gap:2px}
+.mobile #panel .upgrade-cards[data-expanded-hand] strong {font-size:clamp(14px,3cqw,17px)}
+.mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-effect {
+  font-size:clamp(13px,2.7cqw,16px);line-height:1.3;padding-top:4px;overflow-wrap:anywhere;
+}
+@container talents (max-width:455px) or (max-height:265px) {
+  .mobile #panel .upgrade-cards[data-expanded-hand] button {grid-template-columns:21px minmax(0,1fr);padding:4px;gap:3px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-emblem {width:21px;height:21px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-emblem svg {width:16px;height:16px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-heading small {font-size:11px;gap:2px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-heading em {font-size:11px;padding-left:2px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-effect {font-size:12px;line-height:1.16;padding-top:2px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .keeper-offer .upgrade-heading {padding-right:17px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .keeper-offer strong {font-size:13px}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .keep-skill {right:0;justify-items:end}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .keep-skill svg {width:18px;height:23px}
+}
+@container talents (max-width:370px) {
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-heading small:has(em) {font-size:0}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-heading em {border:0;padding:0}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .upgrade-effect {line-height:1.1}
+  .mobile #panel .upgrade-cards[data-expanded-hand] .keeper-offer .upgrade-heading strong {margin-right:-15px;padding-top:4px}
+}
+.mobile .refit-choices .receipt {grid-column:1/-1;margin:0;line-height:1.3}
+.mobile .panel .run-report {margin:0}
+.mobile .panel.loadout {display:grid;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.mobile .loadout .equipment {grid-area:1/1}
+.mobile .loadout .receipt {margin:4px 0 0;text-align:center}
+.mobile .panel:is(.pause,.end) {display:flex;flex-direction:column;width:min(92%,760px);padding:16px}
+.mobile .pause .run-report,.mobile .final-build {overflow:auto;min-height:0}
+.mobile .panel .summary-actions {margin-top:10px;padding-top:8px}
+.mobile .summary-actions button {min-height:42px}
+.mobile .duel-result-scene {--result-height:min(58cqw,var(--ui-available-height) - 82px,580px)}
+.mobile .duel-result .summary-actions:has(.report-reasons) {margin:0;padding:12px;gap:8px}
+.mobile .report-reasons {gap:7px;padding-bottom:10px}
+.mobile .report-reasons legend {font-size:21px;padding-bottom:10px}
+.mobile .report-reasons label {min-height:42px;font-size:15px;padding:0 9px}
+.mobile .pause .summary-actions button {flex:1}
+.mobile #toolbar[data-trial-stack] #trial-target-panel {
+  top:var(--trial-panel-offset,0px);right:calc(100% + 6px);
+  width:min(446px,calc(var(--game-width) - var(--battle-right) - var(--trial-rail) - var(--ui-safe-left,var(--pad-l)) - 12px));
+  height:min(302px,calc(var(--game-height) - var(--trial-tools-y) - var(--trial-panel-offset,0px) - var(--pad-b)));
+  grid-template-columns:minmax(0,1fr) 144px;gap:5px;
+  max-height:calc(var(--game-height) - var(--trial-tools-y) - var(--trial-panel-offset,0px) - var(--pad-b));
+  padding:5px;touch-action:pan-x pan-y;overscroll-behavior:contain;
+  border-radius:5px;background:linear-gradient(135deg,#15354afc,#081a2cfa);
+}
+.mobile #trial-target-panel .trial-target-cards {gap:3px}
+.mobile #toolbar #trial-target-panel .trial-target-head button {min-height:40px;padding:0 10px}
+.mobile #toolbar #trial-target-panel [data-trial-ship] {min-width:0;font-size:13px}
+.mobile #trial-target-panel .trial-target-ships {grid-template-columns:repeat(auto-fit,minmax(60px,1fr));gap:3px}
+.mobile #trial-target-panel .trial-target-head strong {font-size:16px}
+.mobile #toolbar #trial-target-panel .trial-target-card {
+  min-height:40px;padding:1px 4px;gap:5px;
+  white-space:nowrap;line-height:1.16;border-radius:3px;
+  background:var(--hatch),linear-gradient(115deg,#24475d,#10324c);
+  border-top:1px solid #6895aa;border-left:2px solid var(--school-ink);
+}
+.mobile .trial-target-card strong {font-size:15px}
+.mobile .trial-target-card small {font-size:clamp(12px,var(--game-width)*.02,13px)}
+.mobile .trial-target-card i {width:28px;height:30px}
+.mobile #toolbar #trial-target-panel [data-clear-trial-armor] {min-height:40px;margin-top:5px;white-space:nowrap}
+/* Keep all four armor actions below the expanded hull telemetry on short phones. */
+@media (max-height:350px), (max-width:350px) {
+  .mobile #toolbar[data-trial-stack] #trial-target-panel {padding:3px;row-gap:2px}
+  .mobile #toolbar #trial-target-panel .trial-target-head button,
+  .mobile #toolbar #trial-target-panel .trial-target-card,
+  .mobile #toolbar #trial-target-panel [data-clear-trial-armor] {min-height:34px;padding-block:0}
+  .mobile #toolbar #trial-target-panel [data-clear-trial-armor] {margin-top:2px}
+  .mobile #trial-target-panel .trial-target-cards {gap:2px}
+}
+.mobile #toolbar #trial-target-start[aria-expanded=true] {background:#0e587c;border-color:#99dcff}
+/* Keep the armor menu beside the hull diagrams' lower edge, clear of the skill. */
+.mobile body[data-trial-hud] {--trial-rail:110px}
+.mobile body[data-trial-hud] .battle-log {width:var(--trial-rail)}
+.mobile body[data-trial-hud] #toolbar[data-trial-stack] .tool-buttons {gap:3px;width:var(--trial-rail)}
+.mobile body[data-trial-hud] #skill-station:not([data-moved]) {
+  right:var(--battle-right);bottom:calc(var(--pad-b) + 6px);
+}
+.mobile .final-build {margin-top:8px}
+.mobile .final-build h3 {font-size:17px}
+.mobile .build-groups {gap:8px;margin-top:6px;max-height:none;overflow:visible}
+.mobile .build-group {display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:start}
+.mobile .build-group h4 {font-size:14px;margin:0;padding-top:8px}
+.mobile .build-group h4::after {display:none}
+.mobile .build-group .build-list {grid-template-columns:repeat(auto-fill,minmax(min(100%,128px),1fr));gap:5px}
+.mobile .build-list li {font-size:14px;padding:4px 7px 4px 4px;gap:5px}
+.mobile .build-list svg {width:25px;height:25px;padding:4px}
+.mobile .build-list b {font-size:15px}
+.mobile .voyage-payout b {font-size:27px}
+.mobile .voyage-payout [role=img] {width:36px;height:40px}
+.mobile .end:has(.voyage-payout) .summary-actions:has(.next-sea) {grid-template-columns:2fr 1fr 1fr}
+.mobile .end .summary-actions .next-sea {grid-column:auto}
+.mobile .end .summary-actions .next-sea .arrow-right {display:none}
+
+/* At sea, reserve the middle for the boat. */
+.mobile #toolbar,.mobile #stations {
+  --dial:calc(clamp(68px,var(--game-height)*.21,92px) * 1.62);
+  --base:calc(var(--pad-b) + 12px);
+  inset:0;display:block;pointer-events:none;
+}
+.mobile #help,.mobile #toolbar .tool-buttons kbd,.mobile #skill-key {display:none}
+.mobile {--wave-panel:122px;--battle-right:calc(var(--pad-r) + var(--battle-right-clip,0px))}
+.mobile #hud {inset:var(--pad-t) var(--battle-right) auto auto}
+.mobile .battle-log {width:var(--wave-panel);padding:5px 7px;background:#071d35d9}
+.mobile .hud-line {flex-wrap:nowrap;align-items:center;gap:4px}
+.mobile #wave,.mobile #wave-count {font:var(--medium) 13px/1.3 var(--text)}
+.mobile .wave-track {margin:3px 2px 0;padding:2px 0}
+.mobile .wave-track i {width:6px;height:6px}
+.mobile .wave-track .final-wave {width:8px;height:8px}
+.mobile .tool-buttons {
+  position:absolute;top:calc(var(--pad-t) + var(--touch-log-y,0px));
+  right:max(var(--capsule-right,0px),var(--battle-right) + var(--touch-log-x,var(--wave-panel) + 6px));
+  width:max-content;max-width:calc(100% - var(--battle-right) - var(--ui-safe-left,var(--pad-l)));
+  flex-wrap:wrap;gap:5px;
+}
+.mobile #toolbar[data-wrap-tools] .tool-buttons {
+  right:var(--battle-right);
+  top:max(var(--ui-safe-top,0px),var(--pad-t) + var(--touch-log-y));
+}
+.mobile .tool-buttons button {min-height:37px;min-width:42px;padding:4px 7px;gap:4px;justify-content:center;font-size:13px}
+.mobile .tool-buttons svg {display:block;width:14px;height:14px}
+.mobile #skill-pick-count {min-width:16px;padding:0 3px;line-height:16px;font-size:12px}
+.mobile .tool-buttons #pause {font-size:0;gap:0;min-width:37px}
+.mobile .tool-buttons #pause svg {width:18px;height:18px}
+@media (max-width:620px) and (max-height:620px) {
+  .mobile .tool-buttons #skill-picks svg {display:none}
+  .mobile .tool-buttons button {padding-inline:6px}
+  .mobile .refit-layout .upgrade-cards button {padding:6px;gap:4px}
+}
+.mobile {--hull-left:max(var(--pad-l),min(var(--game-width)*.11,76px,calc(var(--game-width) - 475px)))}
+.mobile.turned {--hull-left:var(--ui-safe-left)}
+.mobile #stations #hull-panel {
+  position:absolute;top:var(--pad-t);left:var(--hull-left);padding:5px 7px;
+  background:#071d35ed;pointer-events:auto;
+}
+.mobile #stations {--hull-readout-width:138px}
+.mobile #stations .armor-readout {font-size:11px;padding-left:4px;gap:1px 2px}
+.mobile #stations .armor-readout small {margin:0}
+.mobile #stations :is(#ground-speed,#heel-angle,#opponent-ground-speed,#opponent-heel-angle) {font-size:12px}
+.mobile #stations .roll-readout svg {width:17px}
+.mobile #stations #heel {grid-template-columns:clamp(126px,var(--game-width)*.22,188px) var(--hull-readout-width);gap:5px}
+.mobile #ground-speed {font:var(--medium) 13px/1.35 var(--text)}
+.mobile .roll-readout svg {display:block;width:20px}
+.mobile #heel-angle {font-size:13px;font-weight:var(--medium)}
+.mobile body:is([data-ranked-hud],[data-trial-hud]) {
+  --hull-start:var(--ui-safe-left,var(--pad-l));
+  --hull-end:max(var(--battle-right),var(--capsule-right,0px) + 5px);
+}
+.mobile body[data-ranked-hud] {
+  --duel-score-width:clamp(62px,var(--game-width)*.092,76px);
+  --duel-hud-gap:5px;
+  --duel-hud-top:var(--pad-t);
+  --duel-half-width:calc(var(--game-width) / 2);
+  --duel-left:var(--ui-safe-left,var(--pad-l));
+  --duel-right:var(--battle-right);
+  --duel-end:max(var(--hull-end),var(--duel-right) + var(--duel-tools-width,42px) + var(--duel-hud-gap));
+  --duel-mid:calc((var(--game-width) + var(--hull-start) - var(--duel-end)) / 2);
+}
+.mobile body[data-ranked-hud] #hud {left:var(--duel-mid)}
+.mobile body[data-ranked-hud] #stations #hull-panel {right:calc(100% - var(--duel-mid) + var(--duel-center-edge))}
+.mobile body[data-ranked-hud] #stations #opponent-hull-panel {left:calc(var(--duel-mid) + var(--duel-center-edge))}
+.mobile body[data-ranked-hud] #wave-count {font-size:20px}
+.mobile #rank-match-clock:not([hidden]),.mobile .rank-match-clock {font-size:14px}
+.mobile body[data-ranked-hud] #toolbar .tool-buttons {
+  top:var(--ui-safe-top,var(--duel-hud-top));
+  right:var(--duel-right);
+}
+.mobile[data-toy-immersive]:not(.turned) body[data-ranked-hud] #toolbar .tool-buttons {
+  top:max(var(--ui-safe-top,var(--duel-hud-top)),calc(48px / var(--view-scale)));
+}
+.mobile body[data-ranked-hud] #toolbar .tool-buttons [data-quick-open] {min-width:42px}
+.mobile body[data-ranked-hud] #stations :is(#hull-panel,#opponent-hull-panel) {
+  position:absolute;width:min(342px,calc(var(--duel-mid) - var(--hull-start) - var(--duel-center-edge)));
+}
+.mobile #xp-hud {
+  position:absolute;left:max(var(--pad-l),var(--ui-safe-left,0px));bottom:var(--base);width:128px;
+  font-size:13px;padding:4px 7px 6px;
+}
+.mobile #xp-hud #xp-bar {height:4px;margin-top:3px}
+/* All powered boats share the full circular touch surface. */
+.mobile #toy-pad {
+  display:block;position:absolute;bottom:var(--base);left:calc(var(--pad-l) + 10px);
+  width:var(--dial);height:var(--dial);pointer-events:none;
+}
+.mobile #toy-pad svg {display:block;width:100%;height:100%;overflow:visible}
+.mobile #toy-pad:not([data-touch]) {visibility:hidden}
+.mobile #toy-pad[data-touch] {
+  left:var(--stick-x);top:var(--stick-y);bottom:auto;transform:translate(-50%,-50%);
+}
+.mobile body:is([data-lesson="0"],[data-lesson="4"]) #toy-pad {
+  left:max(calc(var(--pad-l) + 64px),var(--game-width)*.15);
+  width:clamp(78px,var(--game-height)*.27,112px);height:auto;aspect-ratio:1;
+  visibility:visible;pointer-events:auto;
+}
+/* In a rotated game, the Toy header covers the left edge of game space. */
+.mobile.turned body:is([data-lesson="0"],[data-lesson="4"]) #toy-pad {
+  left:max(calc(var(--pad-l) + 64px),var(--ui-safe-left),var(--game-width)*.15);
+}
+.mobile #toy-pad .dial-rim {stroke:#90c6d9;stroke-width:2;fill:#08263d78;pointer-events:none}
+.mobile #helm-thumb {color:#bbe8f6}
+.mobile #toy-pad[data-driving] #helm-thumb {color:#ffdc94}
+.mobile #toy-pad:not([data-driving]) #helm-bearing {display:none}
+.mobile #helm-target {
+  pointer-events:none;position:absolute;left:0;top:0;transform-origin:0 0;
+  width:18px;height:21px;opacity:.82;background:#ffdf93;
+  clip-path:polygon(50% 0,100% 58%,50% 39%,0 58%);
+}
+.mobile #toy-reverse:not([hidden]) {
+  display:flex;align-items:center;justify-content:center;position:absolute;
+  bottom:var(--base);right:calc(var(--battle-right) + 130px);pointer-events:auto;touch-action:none;
+  width:60px;height:48px;padding:0;font:var(--medium) 14px var(--text);
+  color:#e8faff;border:1px solid #8de4ff;background:linear-gradient(135deg,#0874a5,#054775);
+  border-radius:12px;
+}
+.mobile #toy-reverse[data-pointer] {background:#00766f;border-color:#95ffe6;color:white}
+.mobile .platform-turn button {min-height:44px}
+.mobile .platform-turn kbd {display:none}
+.mobile #skill-station {
+  --skill-width:110px;
+  position:absolute;right:calc(var(--battle-right) + 10px);bottom:var(--base);
+  display:grid;align-content:center;width:var(--skill-width);min-height:48px;padding:6px 10px;background:#071d35dd;
+}
+.mobile #skill-station[data-platform-turn] {
+  --skill-width:126px;
+  right:calc(var(--battle-right) + 10px);bottom:var(--base);
+}
+.mobile #toy-reverse[data-moved]:not([hidden]) {--skill-width:60px}
+.mobile #toy-reverse[data-moved]:not([hidden]),
+.mobile #skill-station[data-moved]:has(#toy-skill:not([hidden])) {
+  right:auto;bottom:auto;top:var(--control-y);
+  left:clamp(var(--ui-safe-left,0px),calc((var(--game-width) - var(--skill-width)) * var(--control-x)),
+    calc(var(--game-width) - var(--battle-right) - var(--skill-width)));
+  transform:translateY(calc(-1 * var(--control-y)));
+}
+.mobile #skill-station:has(#toy-skill[data-pointer]) {filter:brightness(1.2)}
+.mobile #skill-station .station-head {justify-content:space-between;gap:4px}
+.mobile #ship-action-icon {order:1}
+.mobile #ship-action-icon svg {width:21px;height:21px}
+.mobile #skill-station strong {font-size:14px;font-weight:var(--medium);color:inherit}
+.mobile #skill-station .station-output {margin-top:1px;font-size:12px;line-height:1.3;min-height:0}
+.mobile #skill-station #skill-progress {margin-top:3px;height:4px}
+.mobile #toy-skill {display:block;position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;border:0;pointer-events:auto}
+.mobile #wave-clear {top:max(16%,var(--ui-safe-top,0px));width:152px}
+.mobile #wave-record {
+  --record-start:calc(var(--hull-left) + 204px);
+  --record-size:min(370px,var(--game-height)*.86,var(--game-width) - var(--record-start) - var(--pad-r));
+  top:calc(var(--ui-safe-top,var(--pad-t)) + 44px);width:var(--record-size);
+  left:max(50%,calc(var(--record-start) + var(--record-size)*.5));
+}
+.mobile #boss-arrival {top:calc(var(--ui-safe-top,var(--pad-t)) + 54px);width:158px;height:38px;gap:6px}
+.mobile .lock-hint {font-size:clamp(14px,calc(var(--game-height)*.041),18px)}
+.mobile #panel .voyage-presets :is(.preset-title,.preset-rename) {min-height:34px}
+.mobile #boss-arrival strong {font-size:20px;font-weight:var(--medium)}
+.mobile #boss-arrival svg {font-size:17px}
+
+/* In portrait the Toy bar covers the logical left edge. Keep the entire strip reachable. */
+.mobile #overlay[data-outfitting] {
+  --head:calc(40px + var(--pad-t));--margin-x:var(--ui-safe-left,var(--pad-l));
+  --outfitting-back-right:var(--pad-r);
+  padding:0;
+}
+.mobile #overlay[data-outfitting] #mobile-back {
+  top:var(--pad-t);right:var(--outfitting-back-right);left:auto;bottom:auto;width:40px;height:36px;
+}
+.mobile [data-outfitting] .fleet .panel-heading {
+  padding:var(--pad-t) calc(48px + var(--outfitting-back-right)) 4px var(--margin-x);margin:0;
+}
+.mobile [data-outfitting] .fleet h2 {font:500 19px var(--text)}
+.mobile .voyage-steps {gap:4px}
+.mobile .voyage-steps button {font:500 14px var(--text);gap:3px;min-height:34px;padding:2px 5px}
+.mobile #panel .voyage-steps .action-icon {width:1em;height:1em;margin:0}
+.mobile .outfitting {
+  --strip:clamp(51px,min(var(--game-width)*.102,var(--game-height)*.213),106px);--gap:8px;--action:clamp(96px,var(--game-width)*.16,164px);
+  grid-template: minmax(0,1fr) var(--strip)/minmax(0,1.1fr) minmax(0,1fr);
+  padding:4px var(--pad-r) var(--pad-b) var(--margin-x);gap:var(--gap);
+}
+.mobile .outfitting::after {height:calc(var(--strip) + var(--pad-b) + 4px)}
+.mobile .outfitting .boat-view {padding:0;gap:3px}
+.mobile .outfitting .ship-copy {font:400 13px/1.25 var(--text);padding:3px 10px;max-width:100%}
+.mobile .outfitting .boat-info {padding:0 4px 0 6px;margin-top:var(--head)}
+.mobile .outfitting .portraits {margin-top:calc(var(--head)*.66)}
+.mobile .outfitting .voyage-card {top:52%;padding:2px}
+.mobile .outfitting .voyage-card[data-ship] {height:90%}
+.mobile .outfitting .voyage-card::after {box-shadow:inset 0 0 0 1px #022643,inset 0 0 0 2px #fce7b666}
+.mobile .outfitting .vessel-heading {padding-bottom:2px;gap:4px}
+.mobile .outfitting .vessel-heading h3 {font:600 clamp(16px,calc(var(--game-width)*.037),28px)/1.18 var(--text)}
+.mobile .outfitting .vessel-metrics dt {font-size:11px}
+.mobile .outfitting .vessel-metrics dd {font-size:14px}
+.mobile .outfitting .vessel-metrics > div {padding:1px 6px}
+.mobile .outfitting .fitting-preview strong {font:500 clamp(22px,var(--game-width)*.042,42px)/1.25 var(--text)}
+.mobile .outfitting .ship-profile {margin:1px 0}
+.mobile .outfitting .ship-skins:not([hidden]) {margin-top:5px;gap:7px;padding-block:4px 2px}
+.mobile .outfitting .ship-skins button {width:clamp(54px,calc(var(--game-height)*.17),74px);min-height:44px}
+.mobile .outfitting .ship-skins small {padding-block:1px}
+@media (max-width:360px) {
+  /* In a 320px locked viewport the fourth stat wraps. Leave both skin
+     buttons inside the detail pane without shrinking the labels or targets. */
+  .mobile.turned #panel .outfitting .vessel-metrics {row-gap:2px}
+  .mobile.turned #panel .outfitting .vessel-metrics :is(dt,dd) {line-height:1.12}
+  .mobile.turned #panel .outfitting .skill-lines {font-size:12px;line-height:1.2}
+  .mobile.turned #panel .outfitting .ship-skins:not([hidden]) {margin-top:2px;padding-block:1px}
+}
+.mobile .outfitting .ship-profile svg {height:36px}
+.mobile .outfitting .fitting-preview small b {font-weight:500}
+.mobile .outfitting .skill-title {font-size:15px;margin:1px 0}
+.mobile .outfitting .skill-title:has(+ .skill-figure) {width:56%}
+.mobile .outfitting .skill-figure {height:24px;width:40%;margin:-24px 0 0 auto}
+.mobile .outfitting .skill-lines,.mobile .outfitting .bow-skill p {font-size:13px;margin-top:1px;gap:1px}
+.mobile .outfitting .skill-lines li {line-height:1.2}
+.mobile .outfitting .bow-steps>div {display:flex;align-items:center;justify-content:center;gap:2px}
+.mobile .outfitting .bow-steps svg {width:46%;max-height:24px}
+.mobile .outfitting .bow-steps span {margin:0;font-size:12px;gap:2px;white-space:nowrap}
+.mobile .outfitting .bow-steps kbd {display:none}
+.mobile .outfitting .fitting-preview {gap:9px}
+.mobile .outfitting .fitting-preview small {font:400 16px/1.45 var(--text);padding-top:8px}
+.mobile .outfitting [data-slot] button:is([data-vessel],[data-item],[data-empty]) {font-weight:400}
+.mobile .outfitting [data-slot] button[aria-pressed=true] {box-shadow:0 0 0 1px var(--brass)}
+.mobile .outfitting .boat-details .bow-steps {padding:0;margin:1px 0}
+/* Keep the angler's four fish effects on separate lines even at 568 × 320. */
+.mobile .outfitting[data-step=assigned][data-catch-table],
+.mobile .outfitting[data-step=ships][data-profile=passenger] {
+  grid-template-columns:minmax(0,.82fr) minmax(0,1fr);
+}
+@media (max-height:380px), (orientation:portrait) and (max-width:380px) {
+  /* Leave room for the full passenger skill and skin picker on short phones. */
+  .mobile .outfitting[data-step=ships][data-profile=passenger] {
+    grid-template-columns:minmax(0,.7fr) minmax(0,1fr);
+  }
+  .mobile .outfitting[data-profile=passenger] .vessel-heading {display:flex;align-items:center}
+  .mobile .outfitting[data-profile=passenger] .vessel-heading h3 {flex:none;font-size:18px}
+  .mobile .outfitting[data-profile=passenger] .vessel-metrics>div {padding-inline:2px}
+}
+.mobile .outfitting[data-step=assigned][data-catch-table] .fitting-preview {
+  gap:2px;text-shadow:0 1px 3px #001421;
+}
+.mobile .outfitting[data-step=assigned][data-catch-table] .fitting-preview small {
+  padding-top:2px;font-size:clamp(13px,var(--game-height)*.039,17px);line-height:1.17;
+}
+.mobile .catch-table {margin-top:3px;line-height:1.15}
+.mobile .catch-table :is(th,td) {padding:clamp(0px,calc(var(--game-height)*.02 - 6.4px),4px) .65em}
+.mobile #panel.intro {
+  --edge-space:max(var(--pad-r),var(--pw)*.026);
+  --menu-width:clamp(282px,var(--pw)*.423,480px);
+  --poster-height:clamp(81px,min(var(--ph)*.304,var(--pw)*.212),205px);
+  --port-gap:clamp(5px,var(--ph)*.018,10px);
+  padding:var(--pad-t) var(--edge-space) var(--pad-b) max(var(--pad-l),var(--edge-space));
+}
+.mobile.turned #panel.intro {padding-left:var(--ui-safe-left)}
+.mobile #panel.intro .port-header {min-height:44px}
+.mobile #panel.intro h1 {
+  left:max(var(--edge-space),var(--pad-l));top:calc(var(--pad-t) + .152*var(--ph));
+  font-size:min(.093*var(--pw),.156*var(--ph));font-weight:var(--medium);
+}
+@media (orientation:landscape) and (min-width:701px) {
+  .mobile[data-toy-immersive]:not(.turned) #panel.intro {
+    --capsule-height:max(66px,12.5vh);
+    --poster-height:max(54px,calc(clamp(81px,min(var(--ph)*.304,var(--pw)*.212),205px) - (var(--capsule-height) - 44px)));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.intro .port-header {min-height:var(--capsule-height)}
+}
+@media (orientation:landscape) and (max-width:700px) {
+  .mobile[data-toy-immersive] #panel.intro .port-header-tools .port-presence {
+    padding-inline:3px;column-gap:4px;line-height:1.05;
+  }
+  .mobile[data-toy-immersive] #panel.intro .port-header-tools .port-salvage {padding-inline:4px}
+  .mobile[data-toy-immersive] #panel.intro #port-settings svg {margin:0}
+  .mobile[data-toy-immersive] #panel.intro {
+    --extra-toolbar-space:calc(max(0px,var(--toy-host-safe-top,0px) - var(--toy-toolbar-default)) / var(--view-scale));
+    --poster-height:max(44px,calc(clamp(81px,min(var(--ph)*.304,var(--pw)*.212),205px) - var(--extra-toolbar-space) - 23px));
+  }
+  .mobile[data-toy-immersive]:not(.turned) #panel.intro .port-header {min-height:66px}
+}
+.mobile.turned #panel.intro h1 {
+  left:var(--ui-safe-left);
+  font-size:min((var(--pw) - var(--menu-width) - 128px)/4.45,.155*var(--ph));
+}
+.mobile #panel.intro .port-main {padding:0;width:100%}
+.mobile .port-gesture {font-size:12px;gap:5px;top:82%}
+.mobile .port-gesture::before,.mobile .port-gesture::after {width:1.3em}
+.mobile #panel:has(#local-record-tools:not([hidden])) .port-gesture {display:none}
+.mobile #panel.intro .port-modes .port-launch {font-size:clamp(16px,var(--pw)*.024,24px);font-weight:var(--medium);border-top-width:2px}
+.mobile #panel.intro .mode-label {height:37%;padding:0 5%;gap:.26em}
+.mobile #panel.intro .port-service :is(#draw-start,#more-gifts,#build-trial-start,#technology-start,#qq-group) {
+  padding:2px 10px;min-height:clamp(33px,var(--ph)*.10,48px);font-size:15px;font-weight:var(--medium)
+}
+.mobile #panel.intro .port-service :is(#draw-start,#more-gifts,#build-trial-start,#technology-start) {padding-inline:4px;gap:4px;white-space:nowrap;font-size:clamp(13px,var(--pw)*.018,15px)}
+.mobile #panel.intro .port-service :is(#draw-start,#more-gifts,#build-trial-start,#technology-start) svg {width:1.05em;height:1.05em}
+.mobile #panel.intro .port-service #qq-group {padding:2px 6px;gap:5px;font-size:13px}
+.mobile #qq-group .qq-invite {line-height:1.1}
+.mobile #qq-group .qq-badge {width:1.35em;height:1.35em}
+.mobile .panel.catalog {height:100%}
+.mobile .catalog-layout {gap:7px}
+.mobile .catalog-detail {padding:5px 7px}
+.mobile .catalog-heading h3 {font-size:20px}
+.mobile .catalog-description {font-size:14px}
+.mobile .catalog-ship {height:clamp(72px,var(--game-height)*.23,170px)}
+.mobile .catalog-grid img {height:clamp(46px,var(--game-height)*.17,92px)}
+.mobile .catalog-art {width:clamp(66px,var(--game-height)*.24,116px)}
+.mobile .catalog-description dl {padding:4px 0;margin:4px 0}
+.mobile .catalog-description dt,.mobile .catalog-description dd {font-size:14px}
+.mobile #panel.intro .port-footer {left:var(--edge-space);right:auto}
+.mobile.turned #panel.intro .port-footer {left:var(--ui-safe-left)}
+.mobile .outfitting .fitting-list button::after {width:14px;height:14px;font-size:11px;top:0;right:0}
+.mobile .voyage-actions button {font:500 clamp(15px,var(--game-width)*.023,23px) var(--text);height:calc(var(--strip)*.72);padding:0 3%;white-space:nowrap}
+.mobile .voyage-actions .arrow-right {display:none}
+.mobile .voyage-actions .action-icon {width:1.24em;height:1.24em;margin-inline-end:.3em}
+
+/* Keep the compact hit areas and text budget when the desktop posters collapse. */
+.mobile #panel .voyage-steps button {clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
+.mobile #panel .portraits [data-cycle]::before {width:27px;clip-path:none}
+.mobile #panel .portraits [data-cycle]::after {width:11px;border-width:0 2px 2px 0}
+.mobile #panel .refit-tools::after {display:none}
+.mobile #panel .upgrade-heading strong,.mobile #panel .chart-stops .chart-label strong {font-weight:var(--medium)}
+.mobile #panel .upgrade-emblem {clip-path:polygon(15% 0,100% 0,100% 85%,85% 100%,0 100%,0 15%)}
+.mobile #panel .upgrade-cards button {box-shadow:inset 0 2px var(--ink)}
+.mobile #panel .upgrade-cards button:enabled:is(:focus-visible,[aria-pressed=true]) {box-shadow:inset 0 0 0 1px var(--ink)}
+.mobile #panel .voyage-payout[data-outcome] b {gap:4px}
+.mobile #panel.sea-map .chart-stops [data-state=open] button .chart-label {border-bottom-width:1px}
+
+/* Host clearance is measured before laying out these controls in landscape coordinates. */
+.mobile #panel .port-header-tools {--rail:38px;gap:0;padding:0 3px;max-width:100%}
+.mobile #panel .port-header-tools .port-presence {padding:2px 6px;column-gap:8px}
+.mobile #panel .port-header-tools .port-salvage {padding-inline:9px;gap:4px;margin:0}
+.mobile #panel .port-header-tools .port-salvage b {font-size:20px}
+.mobile #panel .port-header-tools .port-salvage svg {width:20px;height:20px}
+.mobile #panel .port-header-tools button svg {width:21px;height:21px}
+.mobile #panel .port-header-tools :is(#catalog-start,#port-news,#port-idea,#port-settings) {padding-inline:7px;gap:3px;font-size:14px;min-height:40px}
+.mobile #settings .volume-row {padding-top:5px}
+.mobile #panel.endless-lobby:has(.endless-archive) {padding:8px 10px}
+.mobile .endless-archive {--berth:clamp(128px,calc(var(--ui-available-height) - 104px),230px);gap:6px}
+.mobile .endless-archive [data-archive] {padding:36px 7px 6px;gap:3px;font-size:15px}
+.mobile .endless-archive .archive-slot {left:6px;top:11px;font-size:12px;letter-spacing:0}
+.mobile .archive-row strong {right:36px;top:11px;font-size:12px}
+.mobile .archive-row [data-delete-save] {right:0;top:0;width:36px;height:36px}
+.mobile .endless-lobby:has(.endless-archive) p {margin:0 0 3px;font-size:13px}
+.mobile .new-voyage-slot {padding:0 2%}
+.mobile #panel [data-preset-new],.mobile #panel .preset-footer button {min-height:40px;font-size:14px;padding:3px 6px}
+.mobile #panel .preset-footer {gap:5px}
+.mobile #panel .preset-footer [data-apply-preset] {min-width:80px;min-height:40px;font-size:16px}
+.mobile .outfitting[data-save-action] {--action:clamp(156px,23vw,210px)}
+.mobile #panel [data-save-action] .voyage-actions button {font-size:14px}
+.mobile .tech-reveal section {width:min(92%,460px);gap:7px;padding:14px}
+.mobile .tech-reveal p {font-size:14px}
+.mobile .tech-reveal button {font-size:16px;min-height:40px}
+
+.mobile .tech-next {font-size:13px;white-space:nowrap}
+.mobile [data-rank-board] #panel.rank-lobby {
+  width:100%;height:min(100%,490px);padding:8px;gap:6px 12px;font-size:15px;
+  grid-template-columns:minmax(155px,34fr) minmax(0,66fr);
+  grid-template-areas:"title title" "pilot tabs" "pilot board" "actions board";
+}
+.mobile #panel.rank-lobby .panel-heading {margin:0;min-height:34px;padding-bottom:3px}
+.mobile #panel .rank-profile {gap:2px;padding:3px;display:grid;line-height:1.1;grid-template-columns:minmax(0,1fr);align-content:center}
+.mobile #panel .rank-profile i {display:none}
+.mobile #panel .rank-profile strong {font-size:16px}
+.mobile #panel .rank-points {justify-content:center;gap:5px}
+.mobile #panel .rank-points b {font-size:24px;line-height:1}
+.mobile #panel .rank-actions {gap:4px}
+.mobile #panel.match-history {height:100%;font-size:15px}
+.mobile #panel.match-history.rates-panel {padding:7px 10px;height:100%}
+.mobile #panel.rates-panel .panel-heading {margin-bottom:5px;padding-bottom:4px}
+.mobile #panel.rates-panel .panel-heading h2 {font-size:22px}
+.mobile.turned .win-rate-board ol {touch-action:pan-x pan-y}
+@container (min-width:415px) and (max-width:924px) and (max-height:420px){
+  .mobile .win-rate-board ol {flex:1;scroll-snap-type:y proximity}
+  .mobile .win-rate-board li {scroll-snap-align:start}
+  .mobile .rate-ships ol {grid-auto-rows:minmax(min-content,25%)}
+  .mobile .rate-builds ol {grid-auto-rows:minmax(min-content,calc(100% / 3))}
+  .mobile .win-rate-board li {padding-block:3px}
+}
+
+.mobile .match-history-sides section {padding:6px 8px;--history-icon-size:23px}
+.mobile #panel .rank-actions button,.mobile #panel .rank-tabs button {font-size:14px;min-height:38px;padding:3px}
+.mobile #panel .rank-list li {padding:7px 8px 7px 2px;gap:5px}
+.mobile #panel.friend-room {max-width:640px;padding:8px 12px;font-size:15px}
+.mobile #panel.friend-room .panel-heading {padding:0 0 4px;margin-bottom:6px}
+.mobile #panel.friend-room :is(form,.friend-seats,.room-create) {margin:6px 0}
+.mobile #panel.friend-room .friend-seats {padding:5px 0}
+.mobile #panel.friend-room [role=status] {margin:3px 0 0;min-height:0;line-height:1.25;font-size:14px}
+.mobile #panel.friend-room .friend-code {gap:5px;white-space:nowrap}
+.mobile #panel.friend-room .friend-code button {padding-inline:6px;font-size:14px}
+.mobile #panel.ranked:has(.queue-search) {padding:8px;max-width:640px}
+.mobile #panel.ranked .queue-vessel {width:min(35%,var(--ui-available-height) - 134px)}
+.mobile #panel.ranked .queue-average {font-size:15px}
+.mobile #panel.ranked:has(.queue-search) .summary-actions {margin-top:5px}
+.mobile #panel.ranked:has(.queue-search) .summary-actions button {min-height:40px}
+@container (max-width:510px){
+  .mobile #panel .port-salvage span {display:none}
+}
+
+.mobile #panel.catalog {height:100%}
+.mobile #panel.catalog .panel-heading {padding-right:48px;gap:6px}
+.mobile #panel.catalog .panel-heading h2 {font-size:18px}
+.mobile #panel.catalog .catalog-wallet {font-size:14px;gap:2px}
+.mobile #panel.catalog .catalog-tabs button {font-size:13px;min-height:38px}
+.mobile #panel.catalog .catalog-tabs .action-icon {width:19px;height:19px}
+.mobile #panel.catalog .catalog-description:has(.catalog-ship) {padding:0}
+
+.mobile #panel.catalog .catalog-description .vessel-metrics :is(dt,dd) {font-size:13px}
+.mobile #panel.catalog .catalog-description :is(p,.skill-lines,.skill-title) {font-size:13px;line-height:1.4;margin-block:2px}
+.mobile #panel.catalog .catalog-description .skill-title:has(+ .skill-figure) {grid-column:1;width:100%}
+.mobile #panel.catalog .catalog-description .skill-title + .skill-figure {grid-column:1;width:100%;height:25px;margin:0}
+.mobile #panel.catalog .catalog-heading h3 {font-size:18px}
+.mobile #panel.catalog .catalog-detail[data-skin] .catalog-ship {max-width:calc(var(--game-height)*.92);height:calc(var(--game-height)*.46)}
+
+.mobile #panel .catalog-layout {grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.mobile #panel .catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mobile #panel .catalog-grid button {font-size:13px}
+.mobile #panel .catalog-grid .card-art {width:min(100%,90px)}
+.mobile #panel .catalog-description {font-size:13px;line-height:1.42}
+.mobile #panel .catalog-detail:not([data-portrait]):has(.catalog-art:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,35fr) minmax(0,65fr);align-content:start;gap:3px 10px;
+}
+.mobile #panel .catalog-heading {grid-column:1/-1}
+.mobile #panel .catalog-detail:not([data-portrait]) .catalog-art {width:100%;max-width:175px}
+.mobile #panel .catalog-detail .catalog-description {min-width:0}
+.mobile #panel .catalog-detail[data-animation]:has(.catalog-art:not([hidden])) {grid-template-columns:minmax(0,52fr) minmax(0,48fr)}
+.mobile #panel .catalog-detail[data-animation] .catalog-art {grid-column:1;width:100%;max-width:none;margin:0}
+.mobile #panel .catalog-detail[data-animation] .catalog-description {grid-column:2;align-self:center;font-size:14px;padding:0;line-height:1.4}
+.mobile #panel .catalog-detail[data-catch-table]:not([data-portrait]) .catalog-description {
+  padding:0;font-size:clamp(13px,var(--game-height)*.039,17px);line-height:1.17
+}
+@media (max-height:370px),(max-width:370px),(max-width:740px) and (max-height:740px) {
+  .mobile #panel .catalog-detail[data-catch-table]:not([data-portrait]):not([hidden]) {
+    display:grid;grid-template-columns:36px minmax(0,1fr);align-content:start;gap:2px 8px;padding-block:3px
+  }
+  .mobile #panel .catalog-detail[data-catch-table]:not([data-portrait]) .catalog-heading {grid-area:1/2;margin:0}
+  .mobile #panel .catalog-detail[data-catch-table]:not([data-portrait]) .catalog-art {grid-area:1/1;margin:0}
+  .mobile #panel .catalog-detail[data-catch-table]:not([data-portrait]) .catalog-description {grid-column:1/-1}
+}
+.mobile #panel .catalog-ship {height:clamp(84px,var(--game-height)*.29,172px)}
+.mobile #panel .catalog-heading {gap:5px}
+.mobile #panel .catalog-heading :is(.catalog-buy,.catalog-cancel) {padding-inline:6px;min-height:38px}
+.mobile #panel .catalog-heading .catalog-source:not([hidden]) {max-width:100%;padding:3px 8px;gap:1px 6px;font-size:14px;line-height:1.24}
+.mobile #panel .news-list ul {font-size:13px;line-height:1.48;gap:5px}
+.mobile #panel .news-letter {font-size:13px}
+.mobile #panel.news .panel-heading h2 {font-size:19px}
+.mobile #panel .news-letter>h3 {font-size:16px;margin-bottom:5px}
+.mobile #panel .news-list {gap:12px}
+.mobile #panel .news-index button {font-size:12px;padding-block:5px}
+.mobile #panel .news-letter:not(.charge-letter) .mail-letter-copy {font-size:14px;padding:9px;line-height:1.5}
+.mobile #panel .news-list li {padding:.45em .65em}
+.mobile #panel .news-list h4 {font-size:15px;margin-bottom:5px}
+.mobile #panel .voyage-steps button {min-height:36px}
+.mobile #toolbar .tool-buttons button {min-height:40px;font-size:14px}
+.mobile #toolbar .tool-buttons #pause {font-size:0;min-width:40px}
+.mobile #toolbar .tool-buttons #pause svg {width:21px;height:21px}
+@media(min-width:370px) and (min-height:370px){
+  .mobile #panel .outfitting .skill-lines,.mobile #panel .outfitting .bow-skill p {font-size:14px}
+}
+
+.mobile #charge-gift header {margin-bottom:6px}
+.mobile #charge-gift h2 {font-size:21px}
+.mobile #charge-gift p {margin:.35em 0;line-height:1.3}
+.mobile #charge-gift .settings-panel {padding-bottom:12px}
+.mobile #port-gifts > .gift-row:not([data-claimed]) :is(#gift-follow,#gift-triple)::after {font-size:clamp(10px,var(--game-height)*.031,14px)}
+.mobile #panel .port-header-tools #port-charge {
+  padding:0 9px;min-height:40px;font-size:16px;gap:3px;margin-inline:2px;border-radius:6px;
+}
+@media (max-width:740px) and (max-height:740px) {
+  .mobile #panel .port-header-tools :is(#catalog-start,#port-news,#port-idea,#port-settings,#port-charge) {padding-inline:4px;gap:2px;font-size:13px}
+  .mobile #panel .port-header-tools #port-charge {margin-inline:0}
+  .mobile #panel .port-header-tools button svg {width:17px;height:18px}
+  .mobile #panel .port-header-tools .port-salvage {padding-inline:4px;gap:2px}
+  .mobile #panel .port-header-tools .port-salvage b {font-size:17px}
+}
+.mobile #panel.intro #port-gifts > .gift-row :is(.bili-follow,.bili-triple) {font-size:13px;white-space:nowrap;padding-inline:2px;gap:2px}
+.mobile #panel.intro #port-gifts #gift-triple strong {font-size:14px}
+.mobile #charge-preview .settings-panel {width:min(700px,var(--game-width) - 26px,var(--game-height)*2 - 222px);padding:8px 12px}
+.mobile #charge-preview header {padding-bottom:4px;margin-bottom:6px}
+.mobile #charge-preview h2 {font-size:21px}
+.mobile #charge-preview .charge-stage {gap:8px;grid-template-columns:1.68fr 1fr}
+.mobile #charge-preview .charge-rate {font-size:16px;min-height:56px;gap:.28em}
+.mobile #charge-preview .charge-rate b {font-size:2.2em}
+.mobile #charge-preview .charge-rules {padding:4px 6px}
+.mobile #charge-preview .charge-rules p {font-size:13px;line-height:1.3;padding:3px 0;gap:4px}
+.mobile #charge-preview .charge-copy {padding:4px 6px}
+.mobile #charge-preview .charge-copy h3 {font-size:15px;margin:0}
+.mobile #charge-preview .charge-copy p {font-size:12px;line-height:1.25}
+.mobile #charge-preview [data-charge-coins] {margin-top:5px;padding-top:5px}
+.mobile #charge-preview [data-charge-coins] [role=status] {font-size:12px;margin:0}
+.mobile #charge-preview .charge-actions button,.mobile #charge-gift .charge-actions button {font-size:15px;font-weight:400;padding:0 8px}
+.mobile #charge-preview .charge-copy p {font-size:14px;line-height:1.26;font-weight:400}
+.mobile #charge-preview .charge-rules {padding:3px;gap:4px}
+.mobile #charge-preview .charge-rate {min-height:46px}
+.mobile #charge-preview .charge-unit {padding:.25em .34em}
+.mobile #charge-preview .charge-rules p {font-weight:500;padding-inline:5px;font-size:12px}
+.mobile #charge-preview [data-close] {font-size:16px;padding:4px 12px}
+.mobile #panel .charge-letter {min-height:184px;padding-block:10px;gap:5px}
+.mobile #panel .charge-letter h3 {font-size:18px}
+.mobile #panel .charge-letter .mail-letter-copy,.mobile #panel .charge-letter .mail-letter-copy p {font-size:13px;line-height:1.3;margin:0}
+.mobile #panel .charge-letter .mail-reward {font-size:25px}
+.mobile #panel .charge-letter .charge-medal {width:min(32%,120px)}
+.mobile #charge-preview .catalog-replay {font-size:12px;min-height:34px}
+.mobile #charge-preview .charge-unavailable {font-size:12px;margin-top:4px}
+.mobile .charge-copy h3 {font-size:22px;margin:2px 0}
+.mobile .charge-copy p,.mobile .charge-copy small {font-size:13px;line-height:1.35}
+.mobile #charge-preview [data-close] {min-height:40px}
+
+.mobile #panel .catalog-detail[data-insignia] {padding:5px 7px;gap:2px 6px}
+.mobile #panel .catalog-detail[data-insignia] .catalog-art {margin:0 auto}
+.mobile #panel .catalog-art .catalog-insignia {max-height:clamp(46px,var(--game-height)*.18,98px)}
+.mobile #panel .catalog-detail[data-insignia] .catalog-heading {margin:0}
+.mobile #panel .catalog-detail[data-insignia] .catalog-buy {min-height:36px;font-size:14px}
+.mobile .catalog-grid [data-insignia]::before {font-size:12px}
+/* Keep the back control inside the mode chooser and reserve only the host corner. */
+.mobile #overlay:has(.duel-modes) #mobile-back {display:none}
+.mobile #panel.rank-lobby:has(.duel-modes) .panel-heading {padding-right:0}
+.mobile #panel.rank-lobby:has(.duel-modes) .panel-back {display:grid;width:42px;min-height:38px}
+.mobile[data-toy-immersive]:not(.turned) #overlay:is([data-screen=friend-room],:has(.duel-modes)) {padding-top:var(--pad-t)}
+.mobile #panel.friend-room .team-roster li {line-height:1.15}
+.mobile #panel.friend-room [role=status]:not(:empty) {font-size:13px}
+
+/* Trial hulls share the top row; tools move below when the row is full. */
+.mobile body[data-trial-hud] {--trial-gap:6px;--trial-mid:calc((var(--game-width) + var(--hull-start) - var(--hull-end)) / 2);--trial-card:min(342px,calc(var(--trial-mid) - var(--hull-start) - var(--trial-gap) / 2))}
+.mobile body[data-trial-hud] #stations :is(#hull-panel,#opponent-hull-panel) {position:absolute;top:var(--pad-t);width:var(--trial-card)}
+.mobile body[data-trial-hud] #stations #hull-panel {left:auto;right:calc(var(--game-width) - var(--trial-mid) + var(--trial-gap) / 2)}
+.mobile body[data-trial-hud] #stations #opponent-hull-panel {left:calc(var(--trial-mid) + var(--trial-gap) / 2)}
+.mobile body:is([data-ranked-hud],[data-trial-hud]) #stations :is(#hull-panel,#opponent-hull-panel) {
+  container:ship-status / inline-size;padding:3px 4px;
+}
+.mobile body:is([data-ranked-hud],[data-trial-hud]) #stations :is(#heel,.opponent-instruments) {
+  grid-template-columns:minmax(0,1fr) 139px;gap:4px;
+}
+.mobile body:is([data-ranked-hud],[data-trial-hud]) #stations :is(#ground-speed,#heel-angle,#opponent-ground-speed,#opponent-heel-angle) {font-size:11px;white-space:nowrap}
+.mobile body:is([data-ranked-hud],[data-trial-hud]) #stations .roll-readout svg {width:15px}
+/* Narrow phones keep armor beside the diagram and share one lower line for motion. */
+@container ship-status (max-width:245px) {
+  .mobile body:is([data-ranked-hud],[data-trial-hud]) #stations :is(#heel,.opponent-instruments) {
+    grid-template-columns:1fr 1fr;gap:2px;
+  }
+  .mobile #stations .trim-readout {display:contents}
+  .mobile #stations :is(#hull-map,#opponent-hull-map) {grid-area:1/1/2/3;width:calc(100% - 64px)}
+  .mobile #stations .armor-readout {grid-area:1/1/2/3;justify-self:end}
+  .mobile #stations .roll-readout {justify-content:end}
+}
+.mobile body[data-trial-hud] #toolbar .tool-buttons {top:var(--trial-tools-y,var(--ui-safe-top,var(--pad-t)));right:var(--battle-right);max-width:none}
+
+.mobile body[data-trial-hud] #hud {top:var(--trial-log-y,var(--pad-t))}
+
+/* Keep the benefits dialog centered; only its close button needs host avoidance. */
+.mobile #video-gifts[open] {padding-top:0}
+.mobile #video-gifts .video-gift-panel {max-height:calc(var(--game-height) - var(--pad-t) - var(--pad-b) - 24px)}
+.mobile #panel.intro > .port-presence:not([hidden]) {left:var(--ui-safe-left,var(--pad-l));bottom:var(--pad-b);max-width:calc(var(--game-width) * .48);font-size:12px}
+.mobile #overlay[data-duel-connecting] #mobile-back {display:none}
+.mobile #overlay:has(.endless-archive,.preset-browser) {padding-top:var(--pad-t)}
+.mobile #overlay:has(.endless-archive[data-infinite]) #mobile-back {display:none}
+.mobile #panel.endless-lobby:has(.endless-archive[data-infinite]) .panel-back {display:grid;width:42px;min-height:38px}
+.mobile #panel.endless-lobby:has(.endless-archive[data-infinite]) .panel-heading {padding-right:0}
+.mobile #panel.endless-lobby:has(.endless-archive[data-infinite]) {height:min(100%,530px);overflow:hidden}
+.mobile #panel .endless-archive[data-infinite] {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;overflow:visible}
+.mobile .endless-archive[data-infinite] [data-archive] {padding:28px 5px 4px;gap:2px}
+.mobile .archive-visuals {gap:3px}
+.mobile .archive-visuals :is(.archive-ship,.archive-fitting) > span:last-child {font-size:clamp(10px,var(--game-height)*.022,13px);line-height:1.1;letter-spacing:0}
+@media(max-width:600px) and (max-height:600px) {
+  .mobile .endless-archive[data-infinite] [data-archive] {padding-inline:2px}
+  .mobile .archive-visuals {gap:2px}
+}
+/* Ordinary matchmaking windows keep their return button in the panel header. */
+.mobile #overlay[data-screen=rank-lobby]:not([data-rank-board]) #mobile-back {display:none}
+.mobile #overlay[data-screen=rank-lobby]:not([data-rank-board]) #panel .panel-heading {padding-right:0}
+.mobile #overlay[data-screen=rank-lobby]:not([data-rank-board]) #panel .panel-back {display:grid;width:42px;min-height:38px}
+.mobile #overlay:has(.voyage-rankings) {padding-top:var(--pad-t)}
+.mobile #panel.endless-lobby:has(.voyage-rankings) .panel-heading {gap:9px;margin-bottom:0}
+.mobile #panel:has(.voyage-rankings) .panel-heading h2 {font-size:18px}
+.mobile .endless-best {font-size:12px;gap:4px}
+.mobile .endless-best b {font-size:18px}
+.mobile .voyage-rankings {gap:8px;grid-template-columns:minmax(122px,34%) minmax(0,1fr)}
+.mobile .voyage-rankings>nav {container-type:inline-size}
+.mobile #panel .voyage-rankings [data-voyage-ship] {min-height:40px;font-size:13px;gap:2px}
+.mobile .voyage-hulls img {height:34px}
+@container (max-width:222px) {
+  .mobile .voyage-hulls {grid-template-columns:1fr}
+}
+.mobile .voyage-rankings section header {padding:5px 10px}
+.mobile .voyage-rankings h3 {font-size:16px}
+.mobile .voyage-rankings header b,.mobile .voyage-rankings li {font-size:13px}
+.mobile .voyage-rankings li {gap:6px;min-height:27px;line-height:18px}
+.mobile #overlay[data-screen=endless-lobby] #mobile-back {display:none}
+.mobile #panel.endless-lobby .panel-heading {padding-right:0}
+.mobile #panel.endless-lobby .panel-back {display:grid;width:42px;min-height:38px}
+
+@media (max-height:360px),(max-width:360px) {
+  .mobile #panel.catalog .catalog-layout:has(.catalog-detail[data-portrait]) .catalog-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mobile #panel.catalog .catalog-detail[data-portrait] .catalog-heading {padding:.25em .32em;gap:3px;flex-wrap:wrap}
+  .mobile #panel.catalog .catalog-detail[data-portrait] .catalog-heading h3 {font-size:15px}
+  .mobile #panel.catalog .catalog-detail[data-portrait] .catalog-source {font-size:11px}
+}
+
+/* Only the insignia list scrolls. The four groups occupy the safe panel height. */
+.mobile #panel.catalog .catalog-layout.insignia-layout {
+  grid-template-columns:clamp(74px,calc(var(--game-width)*.104),116px) minmax(0,42fr) minmax(0,58fr);
+  gap:clamp(4px,calc(var(--game-width)*.008),10px)
+}
+.mobile #panel .insignia-groups {gap:4px;max-height:calc(var(--game-height)*.81)}
+.mobile #panel .insignia-groups button {
+  font-size:clamp(12px,calc(var(--game-width)*.016),16px);gap:.23em;letter-spacing:0
+}
+.mobile #panel .insignia-groups button span {font-size:1em}
+.mobile #panel .insignia-groups .action-icon {width:1.42em;height:1.42em}
+.mobile #panel .insignia-groups button[aria-pressed=true] {box-shadow:inset 3px 0 #ffc873}
+.mobile #panel .insignia-groups button[aria-pressed=true]::after {width:4px;height:8px;top:calc(50% - 4px)}
+.mobile #panel.catalog .insignia-layout .catalog-grid {--medal-gap:5px;padding:2px;gap:var(--medal-gap);grid-auto-rows:clamp(68px,calc((100% + var(--medal-gap)) / var(--medal-rows) - var(--medal-gap)),138px);touch-action:pan-x pan-y}
+.mobile #panel.catalog .insignia-layout .catalog-grid button {gap:2px;padding:5px 2px;font-size:clamp(12px,calc(var(--game-width)*.016),16px)}
+.mobile #panel.catalog .insignia-layout .catalog-grid [data-insignia]::before {font-size:10px;padding:1px 3px}
+.mobile #panel.catalog .insignia-layout .catalog-grid .catalog-lock {font-size:11px;right:1px;top:1px}

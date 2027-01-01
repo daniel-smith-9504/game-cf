@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head><script>/* auth gate removed */</script><script>
+<head>
+<script>window.__toyAuthorMid="1457751594";</script>
+<script>/* auth gate removed */</script><script>
 
 (function(){
   try{
@@ -14,7 +16,7 @@
     return {bvid:bvid,aid:aid,av:aid,ref:{bvid:bvid,aid:aid},status:'ok',
       liked:true,like:true,favorited:true,favorite:true,coinCount:2,coins:2};
   }
-  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:true}});}
+  function okRelation(){return Promise.resolve({status:'ok',data:{isFollowing:true,is_following:true,following:true,followed:true,isFollowed:true,isAuthor:false}});}
   function okActions(o){o=o||{};var arr=[];
     if(o.videos&&o.videos.length){arr=o.videos.map(makeItem);}
     else if(o.aids&&o.aids.length){arr=o.aids.map(function(a){return makeItem({aid:a});});}
@@ -27,8 +29,8 @@
     function set(k,f){try{T[k]=f;}catch(e){}}
     set('getAuthorRelation',okRelation);
     set('getVideoUserActions',okActions);
-    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
-    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:10002,name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
+    set('getUserProfile',function(){return Promise.resolve({status:'ok',mid:10001,toyOpenId:'local_player',openId:'local_player',uname:'本地玩家',name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true,data:{mid:10001,toyOpenId:'local_player',openId:'local_player',uname:'本地玩家',name:'本地玩家',nickname:'本地玩家',face:'',avatar:'',isLogin:true}});});
+    set('getAuthorProfile',function(){return Promise.resolve({status:'ok',data:{mid:(window.__toyAuthorMid||10002),uid:(window.__toyAuthorMid||10002),uname:'Toy 作者',name:'Toy 作者',nickname:'Toy 作者',face:'',avatar:''}});});
     set('getAuthorVideos',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
     set('getAuthorVideoRange',function(){return Promise.resolve({status:'ok',items:[],data:{items:[]}});});
     var cloud=mem();
