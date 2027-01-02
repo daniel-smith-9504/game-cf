@@ -427,4 +427,39 @@ else{W.addEventListener("load",arm,false);}
   }catch(e){}
 })();
 </script>
+<script>
+(function(){try{
+  var W=window; if(W.__toyGateSkip) return; W.__toyGateSkip=1;
+  var PAT=/(验证解锁|检查解锁|重新核验|重新验证|重新检测|验证三连|核验三连|检查三连|验证并解锁|验证并挑战|验证并继续|立即核验|一键解锁)/;
+  var BAD=/检查单|检查表|检查点|检查项|检查舱门|飞行前|起飞前|舱门|验证码|检测设备|检查设备/;
+  var done={}, total=0, t0=Date.now(), last=0;
+  function visible(el){try{var s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'&&r.width>2&&r.height>2;}catch(e){return false;}}
+  function scan(){
+    var now=Date.now(); if(now-t0>30000||total>=3||now-last<250) return false; last=now;
+    var nodes=document.querySelectorAll('button,a,[role=button],div,span');
+    for(var i=0;i<nodes.length;i++){
+      var el=nodes[i];
+      if(el.children.length && el.tagName!=='BUTTON' && el.tagName!=='A') continue;
+      var t=(el.innerText||'').trim();
+      if(!t||t.length>18||/[\n\r]/.test(t)) continue;
+      if(!PAT.test(t)||BAD.test(t)||done[t]) continue;
+      if(el.disabled||el.getAttribute('aria-disabled')==='true') continue;
+      if(!visible(el)) continue;
+      var p=el.parentElement,ctx='';
+      for(var k=0;k<3&&p;k++){ctx+=(p.innerText||'')+' ';p=p.parentElement;}
+      if(!/关注|三连|点赞|投币|收藏|UP主|解锁/.test(ctx)) continue;
+      done[t]=1; total++;
+      try{el.click();}catch(e){}
+      return true;
+    }
+    return false;
+  }
+  function boot(){
+    scan();
+    try{var mo=new MutationObserver(function(){scan();}); if(document.body)mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden']});}catch(e){}
+    var n=0,iv=setInterval(function(){scan();if(++n>100){clearInterval(iv);}},300);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+}catch(e){}})();
+</script>
 </body></html>
